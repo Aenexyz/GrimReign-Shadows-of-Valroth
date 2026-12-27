@@ -135,7 +135,18 @@ const lastName=()=>{try{return tidy(localStorage.getItem(KEY+'name'))}catch(e){r
 function setName(t){P.name=tidy(t);try{localStorage.setItem(KEY+'name',P.name)}catch(e){}}
 // the gear pictures of the areas this hero has reached come in while the game runs, not before it starts
 function gearSheets(){const m=themeOf(P.deep);for(let t=Math.min(9,m+1);t>0;t--)for(const c of[P.cls,'all'])if(GEARART[c].includes(t))load('gear_'+c+'_'+t).catch(()=>{})}
-function save(now){if(!P)return;P.ts=Date.now();slots[P.key]=P;dirty=true;try{localStorage.setItem(KEY+P.key,JSON.stringify(P))}catch(e){}if(now)push()}
+// on the device a save is kept twice, in local storage and in the browser's database, because phones sometimes empty the first.
+// kept: when it last worked, and in how many of the two places
+const kept={at:0,ls:false,db:false};let devDb=null;
+const device=()=>devDb||(devDb=new Promise((r,j)=>{const q=indexedDB.open('grimreign',1);q.onupgradeneeded=()=>q.result.createObjectStore('saves');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);q.onblocked=()=>j(new Error('blocked'))}));
+const inDb=(mode,f)=>device().then(d=>new Promise((r,j)=>{const t=d.transaction('saves',mode),q=f(t.objectStore('saves'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)}));
+function keep(k,s){const j=JSON.stringify(s);try{localStorage.setItem(KEY+k,j);kept.ls=true;kept.at=Date.now()}catch(e){kept.ls=false}inDb('readwrite',o=>o.put(j,k)).then(()=>{kept.db=true;kept.at=Date.now()},()=>{kept.db=false})}
+function drop(k){try{localStorage.removeItem(KEY+k)}catch(e){}return inDb('readwrite',o=>o.delete(k)).catch(()=>{})}
+// the second copy: whatever is missing or older in local storage comes back from here
+async function dbSaves(){try{const got=await Promise.race([inDb('readonly',o=>o.getAllKeys()).then(async K=>Promise.all(K.map(async k=>[k,await inDb('readonly',o=>o.get(k))]))),new Promise(r=>setTimeout(()=>r([]),2500))]);let n=0;for(const[k,j]of got){if(!SAVEIDS.includes(k)||P&&P.key==k)continue;let s=null;try{s=clean(JSON.parse(j))}catch(e){}if(s&&(!slots[k]||s.ts>slots[k].ts)){s.key=k;slots[k]=s;try{localStorage.setItem(KEY+k,j)}catch(e){}n++}}if(n){seat();if(typeof fileCards=='function'&&!running)fileCards()}}catch(e){}
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}}
+const keptText=()=>!kept.at?'This browser does not let the game save on this device.'+(cloud?' Your progress is saved online.':' Copy a save code below to keep your progress.'):`Saved on this device ${Date.now()-kept.at<2500?'just now':Math.round((Date.now()-kept.at)/1000)+' seconds ago'}${cloud?', and online':''}.`;
+function save(now){if(!P)return;P.ts=Date.now();slots[P.key]=P;dirty=true;keep(P.key,P);if(now)push()}
 async function push(){if(!cloud||!dirty||cloudBusy||!P)return;cloudBusy=true;dirty=false;cloudT=0;try{await cloud.db.doc('data/users/'+cloud.id+'/'+P.key).set({save:JSON.stringify(P),ts:P.ts})}catch(e){dirty=true}cloudBusy=false}
 // a save has a key, where it is stored, and a place (pos) among the files on the opening screen. the oldest saves are stored under
 // the name of their class; every newer one under f0, f1 ...
@@ -147,9 +158,9 @@ function localSaves(){for(const c of SAVEIDS)try{const s=clean(JSON.parse(localS
 let cloudDone=false;
 // erases one save here and online. online a small mark stays behind, so that another device of the player drops its copy too
 async function wipe(k){if(window.claude&&claude.use){if(!cloud)return false;const ok=await Promise.race([cloud.db.doc('data/users/'+cloud.id+'/'+k).set({save:'',del:Date.now()}).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),6000))]);if(!ok)return false}
- delete slots[k];try{localStorage.removeItem(KEY+k)}catch(e){}return true}
-async function cloudSaves(){setTimeout(filesReady,6000);try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
-  const got=await Promise.all(SAVEIDS.map(c=>db.doc('data/users/'+id+'/'+c).get()));for(let i=0;i<got.length;i++){const s=got[i],c=SAVEIDS[i];if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(s.exists){const del=s.data().del;if(del){if(slots[c]&&slots[c].ts<=del&&!(P&&P.key==c)){delete slots[c];try{localStorage.removeItem(KEY+c)}catch(e){}}continue}const v=clean(JSON.parse(s.data().save));if(v&&(!slots[c]||v.ts>slots[c].ts)&&!(P&&P.key==c)){v.key=c;if(v.pos==null&&slots[c])v.pos=slots[c].pos;slots[c]=v}}}seat();
+ delete slots[k];drop(k);return true}
+async function cloudSaves(){setTimeout(filesReady,6000);await dbSaves();try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+  const got=await Promise.all(SAVEIDS.map(c=>db.doc('data/users/'+id+'/'+c).get()));for(let i=0;i<got.length;i++){const s=got[i],c=SAVEIDS[i];if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(s.exists){const del=s.data().del;if(del){if(slots[c]&&slots[c].ts<=del&&!(P&&P.key==c)){delete slots[c];drop(c)}continue}const v=clean(JSON.parse(s.data().save));if(v&&(!slots[c]||v.ts>slots[c].ts)&&!(P&&P.key==c)){v.key=c;if(v.pos==null&&slots[c])v.pos=slots[c].pos;slots[c]=v}}}seat();
   cloud={db,id};}catch(e){}finally{filesReady()}}
 function filesReady(){if(cloudDone)return;cloudDone=true;if(typeof fileCards=='function')fileCards()}
 
