@@ -185,21 +185,32 @@ const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 
 // ===================== CLASSES =====================
 // act.t: nova, fan, strike, blast, rain, dash, heal, buff, summon. m = damage per hit, grows 20% per rank.
-const up=(m,n,g=.2)=>m*(1+g*(n-1)),KG=.09;
+const up=(m,n)=>m*(1+.2*(n-1));
 // the Knight's Divine Shield: what it takes, how hard it bursts, how much it heals
-const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+75*(n-1),m:n=>up(1.2,n,KG)};
+const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
+// other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
+const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
  knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Crusade'],sk:{
-  // ten ranks each. up is the growth of a hit a rank (g), pas0 is given once with the first rank, pas with every rank
-  cleave:{n:'Whirlwind',ic:26,b:0,t:0,max:10,mp:14,cd:10,act:{t:'whirl',turns:3,r:2.6,m:1,g:KG},d:n=>`Spin three times with your weapon, hitting everything near you for ${pc(up(1,n,KG))} damage each turn. You can move while you spin.`},
-  mastery:{n:'Weapon Mastery',ic:1,b:0,t:1,max:10,pas0:{dmg:.08},pas:{dmg:.02},d:n=>`+${8+2*n}% damage.`},
-  aslash:{n:'Aura Slash',ic:46,b:0,t:2,max:10,mp:28,cd:25,act:{t:'cone',r:4.6,m:2.5,g:KG,kb:3},d:n=>`Slash a wave of aura forward in a cone. It deals ${pc(up(2.5,n,KG))} damage and throws enemies back 3 meters. Bosses hold their ground.`},
-  smash:{n:'Shield Smash',ic:39,b:1,t:0,max:10,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,g:KG,fx:'smash',stun:1.2},d:n=>`Slam your shield into the ground for ${pc(up(1.3,n,KG))} damage and stun nearby enemies for 1.2 seconds.`},
-  iron:{n:'Iron Fortress',ic:4,b:1,t:1,max:10,pas0:{arm:.12},pas:{arm:.03},d:n=>`+${12+3*n}% armor.`},
-  ashield:{n:'Aura Shield',ic:15,b:1,t:2,max:10,mp:18,cd:15,act:{t:'buff',dur:5,durr:.2,armf:50,armfr:15,block:1},d:n=>`For ${pct2(5+.2*(n-1))} seconds a shield floats around you. It blocks every projectile and gives ${50+15*(n-1)} armor.`},
-  charge:{n:'Righteous Charge',ic:9,b:2,t:0,max:10,mp:14,cd:10,act:{t:'dash',dist:8,m:2,g:KG},d:n=>`Charge up to 8 meters forward, straight through enemies, for ${pc(up(2,n,KG))} damage to each one.`},
-  thirst:{n:'Bloodthirst',ic:25,b:2,t:1,max:10,pas0:{kheal:.018},pas:{kheal:.002},d:n=>`Each kill restores ${pct2(1.8+.2*n)}% of your life.`},
-  divine:{n:'Divine Shield',ic:45,b:2,t:2,max:10,pas:{divine:1},d:n=>`Every 20 seconds you get a shield that takes ${GOLDF(DIV.hp(n))} damage for you. After 8 seconds, or when it breaks, it explodes for ${pc(DIV.m(n))} damage to nearby enemies and heals ${pc(DIV.heal)} of your life 1 second later.`}}},
+  // pas0 is given once with the first rank, pas with every rank. A passive that is only a count (echo, unyield, divine) is worked out in fight.js
+  cleave:{n:'Whirlwind',ic:26,b:0,t:0,mp:14,cd:10,act:{t:'whirl',turns:3,r:2.6,m:1},d:n=>`Spin three times with your weapon, hitting everything near you for ${pc(up(1,n))} damage each turn. You can move while you spin.`},
+  mastery:{n:'Weapon Mastery',ic:1,b:0,t:1,pas0:{dmg:.05},pas:{dmg:.05},d:n=>`+${5+5*n}% damage.`},
+  echo:{n:'Aura Echo',ic:32,b:0,t:1,pas:{echo:1},d:n=>`Every fourth swing sends out a small wave of aura for ${pc(KN.echo(n))} damage.`},
+  aslash:{n:'Aura Slash',ic:46,b:0,t:2,mp:28,cd:25,act:{t:'cone',r:4.6,m:2.5,kb:3},d:n=>`Slash a wave of aura forward in a cone. It deals ${pc(up(2.5,n))} damage and throws enemies back 3 meters. Bosses hold their ground.`},
+  blades:{n:'Circle of Blades',ic:40,b:0,t:3,mp:32,cd:24,act:{t:'orbit',r:2.4,m:.3,dur:8},d:n=>`${['','Three','Three','Four','Four','Five'][n]} swords of aura circle you for 8 seconds and cut whatever they touch for ${pc(up(.3,n))} damage.`},
+  relent:{n:'Relentless',ic:10,b:0,t:3,pas:{relent:.2},d:n=>`Each kill makes all your skills ready ${n==5?'1 second':pct2(.2*n)+' seconds'} sooner.`},
+  smash:{n:'Shield Smash',ic:39,b:1,t:0,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,fx:'smash',stun:1.2},d:n=>`Slam your shield into the ground for ${pc(up(1.3,n))} damage and stun nearby enemies for 1.2 seconds.`},
+  iron:{n:'Iron Fortress',ic:4,b:1,t:1,pas0:{arm:.07},pas:{arm:.08},d:n=>`+${7+8*n}% armor.`},
+  parry:{n:'Perfect Guard',ic:17,b:1,t:1,pas:{parry:.04},d:n=>`${4*n}% chance to block a blow or shot completely. Whoever struck you up close takes ${pc(KN.parry)} damage back.`},
+  ashield:{n:'Aura Shield',ic:15,b:1,t:2,mp:18,cd:15,act:{t:'buff',dur:5,durr:.5,armf:50,armfr:35,block:1},d:n=>`For ${pct2(5+.5*(n-1))} seconds a shield floats around you. It blocks every projectile and gives ${50+35*(n-1)} armor.`},
+  throw:{n:'Shield Throw',ic:13,b:1,t:3,mp:22,cd:12,act:{t:'bounce',n:2,m:1.6,stun:.5},d:n=>`Throw your shield. It leaps between up to ${2+n} enemies for ${pc(up(1.6,n))} damage each, stuns them for half a second and flies back to you.`},
+  unyield:{n:'Unyielding',ic:12,b:1,t:3,pas:{unyield:1},d:n=>`A blow that would kill you leaves you with 20% life instead, and nothing can hurt you for 2 seconds. Works once every ${KN.uny(n)} seconds.`},
+  charge:{n:'Righteous Charge',ic:9,b:2,t:0,mp:14,cd:10,act:{t:'dash',dist:8,m:2},d:n=>`Charge up to 8 meters forward, straight through enemies, for ${pc(up(2,n))} damage to each one.`},
+  thirst:{n:'Bloodthirst',ic:25,b:2,t:1,pas0:{kheal:.015},pas:{kheal:.005},d:n=>`Each kill restores ${pct2(1.5+.5*n)}% of your life.`},
+  holy:{n:'Holy Ground',ic:19,b:2,t:1,mp:20,cd:18,act:{t:'holy',r:2.8,m:.4,dur:6},d:n=>`Bless the ground under you for 6 seconds. Each second it burns enemies on it for ${pc(up(.4,n))} damage and heals you ${pct2(100*KN.holy(n))}% of your life while you stand on it.`},
+  divine:{n:'Divine Shield',ic:45,b:2,t:2,pas:{divine:1},d:n=>`Every 20 seconds you get a shield that takes ${GOLDF(DIV.hp(n))} damage for you. After 8 seconds, or when it breaks, it explodes for ${pc(DIV.m(n))} damage to nearby enemies and heals ${pc(DIV.heal)} of your life 1 second later.`},
+  cross:{n:'Grand Cross',ic:20,b:2,t:3,mp:34,cd:22,act:{t:'cross',r:6,m:3},d:n=>`A cross of light bursts from the ground, 6 meters in four directions, for ${pc(up(3,n))} damage. Bosses take half as much again.`},
+  wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
   multi:{n:'Multishot',ic:8,b:0,t:0,mp:9,cd:3,act:{t:'fan',n:4,m:.9,fx:'arrows',sp:13,w:.16},d:n=>`Fire ${4+n} arrows in a fan, ${pc(up(.9,n))} damage each.`},
   eye:{n:'Keen eye',ic:6,b:0,t:1,pas:{crit:.03},d:n=>`+${3*n}% critical chance.`},
