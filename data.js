@@ -71,9 +71,11 @@ const LEARN={hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amulet:8},rawFirs
  recipeAt=(c,s,b,t,v)=>{if(v==2)return t*10+10;let f=t*10+(s=='main'?[1,3,5][Math.max(0,forgeW(c).indexOf(b))]:v&&LEARN[s]>6?9:LEARN[s]+(v?3:0));const X=extras(c,s,b,t,v);while(f%10&&f%10<9&&!X.every(([k])=>k=='co'||isTro(k)||(s=='main'?rawFirst(k)<=f:rawsAt(f).includes(k))))f++;return f},
  knows=(p,s,b,t,v)=>v==2?p.won.includes(t):p.deep>=recipeAt(p.cls,s,b,t,v);
 // drawn icons: art/gear_<class>_<area>.webp, 5 across and 4 down: three weapons, shield, then helm, armor, gloves, greaves and boots in three versions each. gear_all_<area> holds the three rings and three amulets
-const GEARART={knight:[0],warrior:[0],assassin:[0],ranger:[0],sorcerer:[0],gravecaller:[0],all:[0]},// the plain pair a Gravecaller starts with
+// the areas that have their own pictures for gear and for their material
+const NOPIC={knight2:[3],ranger2:[2,6,9,12,15,18],sorcerer2:[2,6,9,12,15,18],gravecaller2:[2,6,9,12,15,18]}, // still to be drawn
+ GEARART={knight:[0,1,2],warrior:[0,1,2],assassin:[0,1,2],ranger:[0,1,2],sorcerer:[0,1,2],gravecaller:[0,1,2],all:[0,1]},// the plain pair a Gravecaller starts with
  sandals=(it,c)=>c=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
- gearPic=(it,c)=>{if(sandals(it,c))return null;if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0?null:['gear_'+c+'_'+it.t,n]};
+ gearPic=(it,c)=>{if(sandals(it,c))return null;if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
 const MINIS=[
  {name:'Gorrak Splitjaw',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
