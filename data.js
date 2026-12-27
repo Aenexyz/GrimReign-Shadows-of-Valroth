@@ -72,8 +72,8 @@ const LEARN={hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amulet:8},rawFirs
  knows=(p,s,b,t,v)=>v==2?p.won.includes(t):p.deep>=recipeAt(p.cls,s,b,t,v);
 // drawn icons: art/gear_<class>_<area>.webp, 5 across and 4 down: three weapons, shield, then helm, armor, gloves, greaves and boots in three versions each. gear_all_<area> holds the three rings and three amulets
 // the areas that have their own pictures for gear and for their material
-const NOPIC={knight2:[3],ranger2:[2,6,9,12,15,18],sorcerer2:[2,6,9,12,15,18],gravecaller2:[2,6,9,12,15,18]}, // still to be drawn
- GEARART={knight:[0,1,2],warrior:[0,1,2],assassin:[0,1,2],ranger:[0,1,2],sorcerer:[0,1,2],gravecaller:[0,1,2],all:[0,1]},// the plain pair a Gravecaller starts with
+const NOPIC={}, // pictures still to be drawn: class + area -> cells
+ GEARART={knight:[0,1,2,3,4],warrior:[0,1,2,3,4],assassin:[0,1,2,3,4],ranger:[0,1,2,3,4],sorcerer:[0,1,2,3,4],gravecaller:[0,1,2,3,4],all:[0,1,2,3,4]},// the plain pair a Gravecaller starts with
  sandals=(it,c)=>c=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
  gearPic=(it,c)=>{if(sandals(it,c))return null;if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
