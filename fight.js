@@ -2,7 +2,7 @@
 // ===================== INPUT =====================
 const joy={x:0,y:0,id:null},keys={};let hitting=false;
 const paused=()=>!$('pan').hidden&&!trip||!$('talk').hidden;
-const boxOpen=()=>!$('pan').hidden||!$('talk').hidden||!$('sum').hidden;
+const boxOpen=()=>!$('pan').hidden||!$('talk').hidden||!$('sum').hidden||!$('died').hidden;
 function stick(e){let[x,y]=pt(e);x-=joy.cx;y-=joy.cy;const l=Math.hypot(x,y),m=44;if(l>m){x*=m/l;y*=m/l}$('knob').style.transform=`translate(${x}px,${y}px)`;const k=Math.min(1,l/m);joy.x=k<.18?0:x/m;joy.y=k<.18?0:y/m}
 const stopStick=()=>{joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''},release=()=>{hitting=false;$('hit').classList.remove('on')};
 $('game').addEventListener('pointerdown',e=>{const[x,y]=pt(e);if(!running||trip||joy.id!==null||x>W*.6)return;const c=$('stick'),X=c.offsetLeft+62,Y=c.offsetTop+62,near=Math.hypot(x-X,y-Y)<90;joy.id=e.pointerId;joy.cx=near?X:x;joy.cy=near?Y:y;stick(e)});
@@ -13,7 +13,7 @@ $('hit').addEventListener('keydown',e=>{if(e.key=='Enter')press()});
 // on touch, not on click: phones send no click for a second finger while the first is still down
 for(const[i,w]of[['pot','h'],['potm','m']]){$(i).addEventListener('pointerdown',e=>{e.preventDefault();drink(w)});$(i).addEventListener('keydown',e=>{if(e.key=='Enter')drink(w)})}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(!$('sum').hidden){if(k=='escape'){e.preventDefault();sumEnd()}return}if(k=='escape'){if(!$('talk').hidden)bye();else if(!$('pan').hidden)closePanel();return}if(!running)return;if(k=='i'||k=='b'){$('pan').hidden?panel('gear'):closePanel();return}if(boxOpen())return;keys[k]=1;if(k==' '||k.startsWith('arrow'))e.preventDefault();if(k==' '&&!e.repeat)press();if(k=='q'&&!e.repeat)drink('h');if(k=='e'&&!e.repeat)drink('m');if(k>='1'&&k<='3'&&!e.repeat)cast(P.bar[k-1])});
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(!$('died').hidden){if((k=='enter'||k==' ')&&!$('rise').disabled){e.preventDefault();fallen()}return}if(!$('sum').hidden){if(k=='escape'){e.preventDefault();sumEnd()}return}if(k=='escape'){if(!$('talk').hidden)bye();else if(!$('pan').hidden)closePanel();return}if(!running)return;if(k=='i'||k=='b'){$('pan').hidden?panel('gear'):closePanel();return}if(boxOpen())return;keys[k]=1;if(k==' '||k.startsWith('arrow'))e.preventDefault();if(k==' '&&!e.repeat)press();if(k=='q'&&!e.repeat)drink('h');if(k=='e'&&!e.repeat)drink('m');if(k>='1'&&k<='3'&&!e.repeat)cast(P.bar[k-1])});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;stopStick();release()});
 
@@ -157,7 +157,7 @@ function wound(dmg,by,who=hero,src=by){if(who.wall){if(wall)crack(dmg);return}if
  if(n&&hot&&R1()<.35)hero.burn={t:3,d:n*.15};
  if(S.shk&&src&&live(src)&&!(hero.shk>0)&&R1()<S.shk){hero.shk=5;boltAt(src.x,src.y);snd('shock',.5);stun(src,1);hurt(src,dmgNow()*1.5,0,0,{ally:1})}
  if(S.thorns&&by&&live(by))hurt(by,dmgNow()*S.thorns,0,0,{ally:1});
- if(hero.hp<=0){hero.hp=0;over=true;hero.a='die';hero.t=0;snd('herodie');release();stopStick();say('You have fallen');if(!trip)dropAll();setTimeout(fallen,1700)}hud()}
+ if(hero.hp<=0){hero.hp=0;over=true;hero.a='die';hero.t=0;snd('herodie');release();stopStick();if(!trip)dropAll();setTimeout(youDied,1500)}hud()}
 // ---------- losing it all, and getting it back ----------
 // a fall in the dungeon leaves everything on that floor: gold, bag and worn gear. it lies there until the hero comes back for it
 const SCROLLDROP=.02,plain=it=>it&&!it.q&&it.l==1&&!it.u&&!(it.so||[]).some(Boolean);
@@ -174,7 +174,9 @@ function homing(dt){const h=hero.home;if(!h)return false;if(over||hero.hitAt>h.a
 function goHome(c){const q=P.run;P.run=null;town();RISE.t=0;fade(c);burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');save(1);hud();summary(q,q&&(q.to>q.from?`Floors ${q.from} to ${q.to}`:`Floor ${q.from}`))}
 function readScroll(){if(!running||over||!fl||trip||boxOpen()||hero.home)return;if(!P.mats.rs){say('You have no return scroll');return}const w=scrollWait();if(w>0){say(`You were just attacked. Wait ${Math.ceil(w)} s`,1200);return}hero.home={t:0,at:now};hero.a='stance';hero.t=0;hero.dash=hero.spin=0;hero.rel=hero.cut2=null;hero.struck=true;stopStick();release();snd('page',.7);snd('heal',.6)}
 // the fallen wake in the circle in town, whole. After an expedition they still have everything
-function fallen(){if(!over||!running||!fl)return;const t=trip,m=t?`${t.A.name}: ${t.sum||0} beaten`:P.graves.some(q=>q.f==fl)?`Everything you carried lies on floor ${fl}`:`You fell on floor ${fl}`;trip=null;P.run=null;auto=false;if(boxOpen())closePanel();calc();looks=dress();town();hero.x=RISE.x;hero.y=RISE.y;hero.d=6;cam=null;hero.inv=2;RISE.t=0;burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');fade();say(m,5200);save(1);hud()}
+// the death screen stays until the hero is called back to town; the world stands still behind it
+function youDied(){if(!over||!running||!fl)return;$('died').hidden=false;$('rise').disabled=true;setTimeout(()=>{$('rise').disabled=false},1300)}
+function fallen(){$('died').hidden=true;if(!over||!running||!fl)return;const t=trip,m=t?`${t.A.name}: ${t.sum||0} beaten`:P.graves.some(q=>q.f==fl)?`Everything you carried lies on floor ${fl}`:`You fell on floor ${fl}`;trip=null;P.run=null;auto=false;if(boxOpen())closePanel();calc();looks=dress();town();hero.x=RISE.x;hero.y=RISE.y;hero.d=6;cam=null;hero.inv=2;RISE.t=0;burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');fade();say(m,5200);save(1);hud()}
 
 function descend(){const f=fl;
  if(f>=100){goHome();return}dungeon(f+1);fade()}
