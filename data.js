@@ -188,6 +188,8 @@ const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 const up=(m,n)=>m*(1+.2*(n-1));
 // the Knight's Divine Shield: what it takes, how hard it bursts, how much it heals
 const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
+// numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
+const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
 const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
@@ -280,24 +282,25 @@ const FORK={
   dread:{n:'Dread',ic:6,b:2,t:2,mp:18,cd:10,act:{t:'nova',r:3.8,m:.8,fx:'spark',stun:1.6},d:n=>`Nearby enemies freeze in fear for 1.6 seconds and take ${pc(up(.8,n))} damage.`}}};
 Object.assign(CLASSES,{
  assassin:{n:'Assassin',main:'dex',arm:'assassin',wep:['twin','fangs','reds'],hp:1.12,dmg:1.02,ic:5,blurb:'Two short blades and no patience. Gone before the second drop lands.',start:{main:'twin'},trees:['Blades','Shadow','Venom'],sk:{
-  flurry:{n:'Flurry',ic:1,b:0,t:0,mp:9,cd:3,act:{t:'nova',r:2.3,m:1.5,fx:'cleave'},d:n=>`Both blades cut everything around you for ${pc(up(1.5,n))} damage.`},
-  edge2:{n:'Honed edges',ic:44,b:0,t:0,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
-  knives:{n:'Fan of knives',ic:23,b:0,t:1,mp:12,cd:4,act:{t:'fan',n:3,m:1,fx:'knife',sp:14,w:.17},d:n=>`Throw ${3+n} knives, ${pc(up(1,n))} damage each.`},
-  quick:{n:'Quick hands',ic:17,b:0,t:2,pas:{as:.045},d:n=>`+${pct2(4.5*n)}% attack speed.`},
-  mark:{n:'Death mark',ic:16,b:0,t:3,mp:26,cd:10,act:{t:'strike',n:0,m:4.4,fx:'spark',heal:.08},d:n=>`Cut down up to ${n} enem${n>1?'ies':'y'} for ${pc(up(4.4,n))} damage, healing 8% of it.`},
-  blood2:{n:'Bloodlust',ic:25,b:0,t:3,pas:{ls:.006,onkill:.004},d:n=>`Heal ${pct2(.6*n)}% of damage dealt. Each kill restores ${pct2(.4*n)}% life and mana.`},
-  step:{n:'Shadow step',ic:9,b:1,t:0,mp:9,cd:4.5,act:{t:'dash',m:1.5,stun:.6},d:n=>`Slip through enemies unharmed for ${pc(up(1.5,n))} damage and a short stun.`},
-  light:{n:'Light step',ic:13,b:1,t:0,pas:{spd:.03,hp:.03},d:n=>`+${3*n}% run speed, +${3*n}% life.`},
-  vanish:{n:'Vanish',ic:20,b:1,t:1,mp:16,cd:15,act:{t:'buff',dur:5,def:.4,defr:.05,spd:.25},d:n=>`For 5 seconds: ${40+5*(n-1)}% less damage taken, +25% speed.`},
-  cruel:{n:'Cruel aim',ic:6,b:1,t:2,pas:{crit:.03,cd:.05},d:n=>`+${3*n}% critical chance, +${5*n}% critical damage.`},
-  dance:{n:'Blade dance',ic:40,b:1,t:3,mp:28,cd:12,act:{t:'nova',r:4,m:3,fx:'cleave'},d:n=>`A storm of steel hits everything near you for ${pc(up(3,n))} damage.`},
-  ghost:{n:'Ghost',ic:12,b:1,t:3,pas:{last:.08,spd:.02},d:n=>`Below 35% life, take ${8*n}% less damage. +${2*n}% run speed.`},
-  coat:{n:'Coated blades',ic:38,b:2,t:0,pas:{poison:.07},d:n=>`Hits poison for ${7*n}% damage each second for 3 seconds.`},
-  trap2:{n:'Caltrops',ic:21,b:2,t:0,mp:13,cd:8,act:{t:'nova',r:3.2,m:.8,fx:'spark',stun:1.3},d:n=>`Everything near you is stunned for 1.3 seconds and takes ${pc(up(.8,n))} damage.`},
-  cloud:{n:'Choking cloud',ic:42,b:2,t:1,mp:18,cd:9,act:{t:'nova',r:4,m:.7,fx:'spark',curse:.22,curser:.05},d:n=>`Nearby enemies take +${22+5*(n-1)}% damage for 8 seconds.`},
-  brew:{n:'Bitter brew',ic:11,b:2,t:2,mp:18,cd:16,act:{t:'heal',p:.24,pr:.05},d:n=>`Heal ${24+5*(n-1)}% of your life.`},
-  rush:{n:'Killing mood',ic:10,b:2,t:3,mp:24,cd:18,act:{t:'buff',dur:8,as:.3,asr:.05,dmg:.12,dmgr:.03},d:n=>`For 8 seconds: +${30+5*(n-1)}% attack speed, +${12+3*(n-1)}% damage.`},
-  rot:{n:'Deep rot',ic:27,b:2,t:3,pas:{poison:.08,crit:.015},d:n=>`Poison deals ${8*n}% more damage each second. +${pct2(1.5*n)}% critical chance.`}}},
+  // sh marks the shadow skills. The numbers that are more than a single stat are in AS
+  blades6:{n:'Blade Tempest',ic:23,b:0,t:0,mp:14,cd:15,act:{t:'tempest',r:4.4,m:.8},d:n=>`Six spinning blades fly out around you. Each cuts every enemy in its path for ${pc(up(.8,n))} damage.`},
+  precise:{n:'Lethal Precision',ic:16,b:0,t:0,pas0:{crit:.06},pas:{crit:.02},d:n=>`+${6+2*n}% critical chance.`},
+  mark:{n:'Death Mark',ic:6,b:0,t:1,mp:12,cd:20,act:{t:'mark'},d:n=>`Mark one enemy for 6 seconds. It takes ${pc(AS.mark(n))} more damage from you, and your critical hits on it deal ${pc(AS.markc(n))} more.`},
+  instinct:{n:'Deadly Instinct',ic:5,b:0,t:2,pas0:{cd:.2},pas:{cd:.1},d:n=>`+${20+10*n}% critical damage.`},
+  execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Appear behind one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
+  merc:{n:'Merciless Executioner',ic:12,b:0,t:3,pas0:{merc:.19},pas:{merc:.06},d:n=>`Your skills and critical hits deal ${19+6*n}% more damage to enemies below 30% life.`},
+  sdash:{n:'Shadow Dash',ic:9,b:1,t:0,mp:12,cd:12,act:{t:'dash',dist:8,m:1,back:1,sh:1},d:n=>`Dash up to 8 meters for ${pc(up(1,n))} damage and leave a shadow behind. Use it again within 4 seconds to return, for ${pc(up(1.8,n))} on the way. The return always strikes critically, or poisons instead while Venomous Blades is active.`},
+  affin:{n:'Shadow Affinity',ic:13,b:1,t:0,pas0:{spd:.085,shadow:.09},pas:{spd:.015,shadow:.06},d:n=>`+${pct2(8.5+1.5*n)}% run speed, +${9+6*n}% damage with shadow skills.`},
+  veil2:{n:'Shadow Veil',ic:29,b:1,t:1,mp:16,cd:20,act:{t:'veil',dur:4,durr:.5,sh:1},d:n=>`Enemies cannot see you for ${pct2(4+.5*(n-1))} seconds. Your next attack is a sure critical hit for ${pc(AS.veil(n))} damage or more, and ends the veil.`},
+  silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{back:.19,invis:.15},pas:{back:.06,invis:.05},d:n=>`+${19+6*n}% damage from behind, +${15+5*n}% damage while invisible.`},
+  phantom:{n:'Phantom Strike',ic:20,b:1,t:3,mp:26,cd:25,act:{t:'clones',r:9,m:1,dur:4,sh:1},d:n=>`Two shadow clones attack your target together for 4 seconds, once each second, for ${pc(up(1,n))} damage each. They go for a marked enemy first.`},
+  linger:{n:'Lingering Shadow',ic:27,b:1,t:3,pas:{linger:1},d:n=>`A shadow skill leaves a shadow that cuts nearby enemies for ${pc(up(.5,n))} damage each second for 3 seconds. Once every 8 seconds.`},
+  venblade:{n:'Venomous Blades',ic:38,b:2,t:0,mp:14,cd:18,act:{t:'buff',dur:8,durr:.5,coat:.2,coatr:.03},d:n=>`For ${pct2(8+.5*(n-1))} seconds your attacks and skills poison enemies for ${20+3*(n-1)}% damage each second for 5 seconds. Stacks up to 5 times.`},
+  venspec:{n:'Venom Specialist',ic:28,b:2,t:0,pas0:{vdmg:.17,vdur:1.5},pas:{vdmg:.08,vdur:.5},d:n=>`Your poisons deal ${17+8*n}% more damage and last ${pct2(1.5+.5*n)} seconds longer.`},
+  bomb:{n:'Plague Bomb',ic:42,b:2,t:1,mp:24,cd:22,act:{t:'bomb',r:2.7,m:1.5,dot:.15},d:n=>`Throw a bomb for ${pc(up(1.5,n))} damage. Its toxic cloud stays for 5 seconds and poisons everything inside for ${pc(up(.15,n))} damage each second for 6 seconds.`},
+  toxic:{n:'Toxic Harvest',ic:25,b:2,t:2,pas0:{harvH:.025,harvM:.04},pas:{harvH:.005,harvM:.01},d:n=>`When a poisoned enemy dies you regain ${pct2(2.5+.5*n)}% life and ${4+n}% mana.`},
+  bloom:{n:'Death Blossom',ic:14,b:2,t:3,mp:38,cd:45,act:{t:'bloom',r:5,m:3.5},d:n=>`Release all venom and shadow around you for ${pc(up(3.5,n))} damage within 5 meters. Poisoned enemies take twice as much and lose their poison.`},
+  embrace:{n:'Death’s Embrace',ic:10,b:2,t:3,pas0:{embrace:.15},pas:{embrace:.05},d:n=>`Five critical hits in a row give you +${15+5*n}% attack speed for 5 seconds. Once every 10 seconds.`}}},
  warrior:{n:'Warrior',main:'str',arm:'warrior',wep:['gsword','zwei','claymore'],hp:1.3,dmg:1.02,ic:33,blurb:'One sword, both hands. Whatever it reaches does not get up.',start:{main:'gsword'},trees:['Fury','Might','Will'],sk:{
   reap:{n:'Reaping swing',ic:32,b:0,t:0,mp:10,cd:3.2,act:{t:'nova',r:3,m:1.35,fx:'cleave'},d:n=>`Swing the great blade all the way round for ${pc(up(1.35,n))} damage.`},
   rage:{n:'Rage',ic:31,b:0,t:0,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
