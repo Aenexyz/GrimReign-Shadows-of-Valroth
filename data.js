@@ -1,0 +1,317 @@
+"use strict";
+// ===================== CONTENT: everything here is safe to edit =====================
+const ICONS=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,64,65,68,69,70,71,88,96,97,98,99,100,101,102,103,104,105,106,107,109,110,111,112,113,114,115,117,118,119,120,121,122,123,129,130,131,132,136,137,138,139,140,144,145,146,147,148,152,153,154,155,156,160,161,162,163,164,224,225,226,901,902,903,910,911,920,921,922,923,924,925,926,927,928,929,919,930,931,932,933,934,935,936,937,938,939,198,199,200,201,202,203,204,205,206,207,212,213,214,215,950,951];
+const pct2=v=>String(Math.round(v*10)/10);
+const ids=(p,a,b)=>Array.from({length:b-a+1},(_,i)=>p+(a+i));
+const pc=v=>Math.round(v*100)+'%';
+
+// ---------- monsters: hp and dmg are multipliers on the floor's base numbers ----------
+const FOES={
+ goblin:{n:'Goblin',hp:.8,dmg:.85,sp:2.3,snd:'goblin'},horn_goblin:{n:'Horned goblin',hp:1.1,dmg:1,sp:2.1,snd:'goblin'},antlion_small:{n:'Antling',hp:.7,dmg:.8,sp:2.6,snd:'antlion'},
+ zombie:{n:'Risen',hp:1.15,dmg:1,sp:1.3,snd:'z'},grave_fiend:{n:'Grave fiend',hp:1.3,dmg:1.1,sp:1.6,snd:'z'},cursed_grave:{n:'Cursed grave',hp:1.1,dmg:.8,sp:0,snd:'grave',shot:'plasmaball',a:'cast'},
+ antlion:{n:'Antlion',hp:1.25,dmg:1.1,sp:1.9,snd:'antlion'},venom_antlion:{n:'Venom antling',hp:.75,dmg:.95,sp:2.7,snd:'antlion',sc:1.15},
+ ice_ant:{n:'Ice antlion',hp:1.2,dmg:1.05,sp:2,snd:'antlion'},frozen_zombie:{n:'Frozen dead',hp:1.35,dmg:1.05,sp:1.3,snd:'z'},skeleton_mage_ice:{n:'Frost mage',hp:.85,dmg:.9,sp:1.7,snd:'sk',shot:'icicle',a:'cast'},frost_fiend:{n:'Frost fiend',hp:1.05,dmg:1.1,sp:2.3,snd:'goblin'},
+ skeleton:{n:'Skeleton',hp:1.05,dmg:1,sp:2.1,snd:'sk'},skeleton_archer:{n:'Skeleton archer',hp:.8,dmg:.85,sp:1.9,snd:'sk',shot:'arrows',a:'shoot'},bone_knight:{n:'Bone knight',hp:1.6,dmg:1.2,sp:1.9,snd:'sk'},
+ fire_ant:{n:'Fire antlion',hp:1.15,dmg:1.1,sp:2.2,snd:'antlion'},cinder_imp:{n:'Cinder imp',hp:.8,dmg:1,sp:2.7,snd:'goblin',sc:1.2},skeleton_mage_fire:{n:'Ember mage',hp:.85,dmg:.95,sp:1.7,snd:'sk',shot:'fireball',a:'cast'},
+ plague_zombie:{n:'Plague dead',hp:1.4,dmg:1.05,sp:1.5,snd:'z'},spore_ant:{n:'Spore wing',hp:1.1,dmg:1.1,sp:2.3,snd:'antlion'},blight_brute:{n:'Blight brute',hp:1.5,dmg:1.25,sp:1.9,snd:'goblin',sc:1.3},
+ skeleton_mage:{n:'Vault mage',hp:.9,dmg:.95,sp:1.7,snd:'sk',shot:'fireball',a:'cast'},zombie_ghost:{n:'Pale shade',hp:1,dmg:1.05,sp:2.2,snd:'z'},gargoyle:{n:'Gargoyle',hp:1.6,dmg:1.2,sp:2.1,snd:'goblin',sc:1.35},
+ hobgoblin:{n:'Hobgoblin',hp:1.2,dmg:1.1,sp:2.1,snd:'goblin',sc:1.1},hobgoblin_archer:{n:'Hobgoblin archer',hp:.9,dmg:.9,sp:1.9,snd:'goblin',shot:'arrows',a:'shoot',sc:1.1},horned_brute:{n:'Horned brute',hp:1.7,dmg:1.3,sp:2.2,snd:'goblin',sc:1.4},
+ abyss_knight:{n:'Abyss knight',hp:1.5,dmg:1.2,sp:2.2,snd:'sk'},void_imp:{n:'Void imp',hp:.9,dmg:1.1,sp:2.9,snd:'goblin',sc:1.25},abyss_caller:{n:'Abyss caller',hp:1,dmg:1,sp:1.8,snd:'sk',shot:'plasmaball',a:'cast'}};
+// ---------- bosses: vol = fan of shots, ring = shots all round, call = summons, rush = charges, slam = ground strikes ----------
+const BOSSES=[
+ {name:'Grubnak, King of Crumbs',k:'boss_grubnak',sp:2,sc:1.7,snd:'goblin',vol:'stone',call:'goblin'},
+ {name:'The Gravelord',k:'boss_gravelord',sp:1.7,sc:1.4,m:.85,snd:'z',call:'grave_fiend',slam:3},
+ {name:'The Burrow Queen',k:'boss_queen',sp:1.9,sc:1,m:.78,snd:'antlion',vol:'spit',call:'antlion_small'},
+ {name:'Rimewing',k:'wyvern_water',sp:2.1,sc:1.3,snd:'wyvern',vol:'icicle',a:'cast',slam:3},
+ {name:'The Crypt Warden',k:'skeleton_knight_boss',sp:1.9,sc:1.15,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
+ {name:'Cinderwing',k:'wyvern_fire',sp:2.2,sc:1.3,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
+ {name:'Rotmaw',k:'boss_rotmaw',sp:2.2,sc:1.3,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4},
+ {name:'The Hollow Magus',k:'skeleton_mage_high_boss',sp:1.7,sc:1.1,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
+ {name:'Asterion, the Minotaur',k:'minotaur',sp:2.1,sc:1.25,snd:'minotaur',rush:1,slam:4},
+ {name:'Valroth, the Digging King',k:'boss_vharoth',sp:2.2,sc:1.2,snd:'minotaur',rush:1,vol:'plasmaball',ring:1,call:'void_imp',slam:6}];
+// ---------- raw materials: name and place in art/mats.webp; then where they turn up, and how often ----------
+const RAW={wo:['Wood',3],hi:['Raw hide',4],cu:['Copper ore',5],fe:['Iron ore',6],si:['Animal sinew',7],am:['Raw amber',8],sc:['Monster scales',9],bh:['Beast hide',10],my:['Mythril ore',11],di:['Dark iron',12],co:['Monster core',13],ch:['Chitin carapace',14],ob:['Obsidian shard',15],ci:['Cold iron',16],ru:['Runestone',17]};
+// which floors carry them: [floors 1 to 9 of the area, added from the 4th floor on]. boss floors have none. any monster there can drop them
+// monster cores fall from everything on every floor: [normal, mini boss, boss]
+const COREDROP=[.03,.05,.1];
+// how enhancing goes: the chance of each step, and what one try costs
+const ENH=[.8,.6,.4,.3,.25,.2,.17,.14,.12,.1,.08,.07,.06,.05,.04],enhGold=u=>[200,300,450,650,900,1200,1600,2100,2700,3400,4300,5400,6700,8200,10000][u];
+const RAWFLOOR=[[['wo','cu','si'],['hi']],[['fe','hi','si'],['bh']],[['am','si','ch'],['sc']],[['hi','ci'],['bh','ru']],[['wo','si'],['di']],[['am','ch','ob'],['ru']],[['si','sc'],['bh']],[['my','ru'],['ob']],[['wo','cu','si','di'],['bh','sc']],[['my','di','ob'],['ru']]],
+ RAWRATE={wo:.04,hi:.04,cu:.04,fe:.04,ch:.04,ci:.04,si:.03,am:.03,sc:.03,bh:.03,ob:.03,ru:.03,di:.025,my:.015},
+ rawsAt=f=>{const L=RAWFLOOR[(f-1)/10|0],n=f%10;return!L||!n?[]:n<4?L[0]:L[0].concat(L[1])},
+ rawSpans=(k,t)=>{const q=[];for(let f=t==null?1:t*10+1;f<(t==null?101:t*10+10);f++)if(rawsAt(f).includes(k)){const l=q[q.length-1];if(l&&f==l[1]+1)l[1]=f;else q.push([f,f])}return q.map(a=>a.join('–'))};
+// what Harl smelts: two pieces of the first for all of the rest. each metal is made from the one before it, and none of it costs gold
+const SMELTN=2,SMELT=[[0],['cu',0],['fe','cu'],[2,'fe'],['ci',2],[4,'ci'],['di',4],['ob','di'],['my','ob'],[9,'my']].map(([k,from])=>[k,[['s',5],...(from==null?[]:[[from,5]])]]);
+// what armor costs, the same for every class: [the area's own material, metal scrap], and then one more material found in that same area
+const ARMORCOST={head:[6,3],chest:[12,6],hands:[5,3],legs:[8,4],feet:[6,3]},ARMORX=['head','chest','hands','legs','feet'],
+ ARMOREXTRA=['cu2 hi4 si2 cu3 hi2','fe2 bh4 hi2 fe3 si2','am2 ch4 si2 sc3 ch2','ru2 ci4 hi2 ci3 bh2','di2 di4 si2 si3 wo2','ru2 ob4 am2 ob3 ch2','co2 sc4 si2 sc3 bh2','ru2 my4 ru2 ob3 co2','di2 sc4 bh2 di3 bh2','co2 my4 ru2 di3 ob2'].map(r=>r.split(' ').map(q=>[q.slice(0,2),+q.slice(2)]));
+// ---------- recipes ----------
+// every class has three weapons and three versions of each armor piece in every area. armor costs the same for all classes.
+// version 1 is the plain one, 2 the class's own better make, 3 takes something from the area's boss
+const ARMORX2=['si2 cu3 cu2 hi2 wo2','hi2 fe3 si2 si2 bh2','ch2 sc3 am2 si2 am2','ci2 ru2 bh2 bh2 ci2','si2 wo3 wo2 di2 si2','am2 ch3 ob2 am2 ob2','bh2 co2 sc2 bh2 si2','my2 ru3 ob2 co2 ru2','sc2 di3 si2 sc2 si2','ru2 di3 ob2 co2 di2'].map(r=>r.split(' ').map(q=>[q.slice(0,2),+q.slice(2)])),
+ // the other materials of the three weapons, area by area; some come from earlier floors
+ WEPX=Object.fromEntries(Object.entries({
+  steel:['cu3|wo3|cu3 hi2','fe3|si3|fe3 bh2','ch3|fe3|ch3 sc2','ci3|hi3|ci3 ru2','wo3|ci3|di3 si2','ob3|ch3|ob3 ru2','sc3|di3|sc3 co2','ob3|my2|my3 ru2','di3|sc3|di3 bh2','ob3|my3|my3 co2'],
+  wood:['wo3|si3|wo3 hi2','si3|hi3|wo3 bh2','si3|am3|ch3 sc2','hi3|ci3|wo3 ru2','wo3|si3|wo3 di2','am3|wo3|ch3 ru2','si3|sc3|sc3 bh2','wo3|ru3|ru2 my2','wo3|si3|wo3 di2','ob3|ru3|ob3 my2'],
+  magic:['wo3|cu3|wo3 hi2','wo3|fe3|wo3 bh2','am3|ch3|am3 sc2','wo3|am3|ru3 ci2','wo3|am3|ru2 di2','am3|ob3|am3 ru2','co2|am3|co3 bh2','ru3|ob3|ru3 my2','wo3|ru3|ru2 co2','ru3|ob3|co3 my2']}).map(([k,L])=>[k,L.map(r=>r.split('|').map(w=>w.split(' ').map(q=>[q.slice(0,2),+q.slice(2)])))])),
+ WEPKIND={ranger:'wood',sorcerer:'magic',gravecaller:'magic'},FORGEW={sorcerer:['wand','rod','greatstaff'],gravecaller:['wand','staff','greatstaff']},forgeW=c=>FORGEW[c]||CLASSES[c].wep,
+ ARMV=[1,1.08,1.18],
+ // what each class calls its armor
+ PIECE={knight:{head:'greathelm',chest:'plate',hands:'gauntlets',legs:'greaves',feet:'sabatons',w:'bulwark'},warrior:{head:'warhelm',chest:'harness',hands:'fists',legs:'legguards',feet:'warboots',w:'berserker'},assassin:{head:'cowl',chest:'vest',hands:'grips',legs:'leggings',feet:'softboots',w:'shadow'},ranger:{head:'hood',chest:'jerkin',hands:'bracers',legs:'breeches',feet:'boots',w:'hunter'},sorcerer:{head:'cap',chest:'robe',hands:'gloves',legs:'skirt',feet:'slippers',w:'arcane'},gravecaller:{head:'veil',chest:'vestments',hands:'wraps',legs:'shroud',feet:'treads',w:'dread'}},
+ BOSSOF=['Grubnak’s','Gravelord’s','Burrow Queen’s','Rimewing’s','Crypt Warden’s','Cinderwing’s','Rotmaw’s','Magus’s','Asterion’s','Valroth’s'],
+ // rings and amulets: the first extra material, and the one version 2 adds. the same for every class
+ ACCX={ring:['cu2 si2','fe2 si2','am2 ch2','ci2 ru2','di2 si2','ob2 am2','co2 sc2','my2 ru2','di2 cu2','ob2 ru2'],amulet:['si2 wo2','hi2 bh2','sc2 am2','ru2 ci2','wo2 di2','am2 ru2','sc2 co2','ru2 co2','bh2 sc2','co2 my2']},ACCN={ring:['ring','lucky ring','signet'],amulet:['amulet','hero’s amulet','pendant']},
+ hasV=s=>!!(ARMORCOST[s]||ACCX[s]),
+ // the materials besides the area's own and scrap
+ extras=(c,s,b,t,v)=>{const i=ARMORX.indexOf(s);if(s=='main'){const w=Math.max(0,forgeW(c).indexOf(b)),X=WEPX[WEPKIND[c]||'steel'][t][w];return w==2?[...X,['t'+t,1]]:X}const Q=ACCX[s]&&ACCX[s][t].split(' ').map(q=>[q.slice(0,2),+q.slice(2)]);if(i<0&&!Q)return[];const[k,n]=Q?Q[0]:ARMOREXTRA[t][i];return!v?[[k,n]]:v==1?[[k,Math.ceil(n*1.5)],Q?Q[1]:ARMORX2[t][i]]:[[k,n*2],['t'+t,1]]};
+// recipes open one by one: the floor of each area on which Bram learns the piece, or later if a material turns up later. version 3 opens when the boss is beaten
+// the third weapon and every version 3 are made with the boss's own material
+const needsBoss=(c,s,b,v)=>v==2||s=='main'&&forgeW(c).indexOf(b)==2;
+const LEARN={hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amulet:8},rawFirst=k=>k=='co'?1:+rawSpans(k)[0].split('–')[0],
+ recipeAt=(c,s,b,t,v)=>{if(v==2)return t*10+10;let f=t*10+(s=='main'?[1,3,5][Math.max(0,forgeW(c).indexOf(b))]:v&&LEARN[s]>6?9:LEARN[s]+(v?3:0));const X=extras(c,s,b,t,v);while(f%10&&f%10<9&&!X.every(([k])=>k=='co'||isTro(k)||(s=='main'?rawFirst(k)<=f:rawsAt(f).includes(k))))f++;return f},
+ knows=(p,s,b,t,v)=>v==2?p.won.includes(t):p.deep>=recipeAt(p.cls,s,b,t,v);
+// drawn icons: art/gear_<class>_<area>.webp, 5 across and 4 down: three weapons, shield, then helm, armor, gloves, greaves and boots in three versions each. gear_all_<area> holds the three rings and three amulets
+const GEARART={knight:[0],warrior:[0],assassin:[0],ranger:[0],sorcerer:[0],gravecaller:[0],all:[0]},// the plain pair a Gravecaller starts with
+ sandals=(it,c)=>c=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
+ gearPic=(it,c)=>{if(sandals(it,c))return null;if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0?null:['gear_'+c+'_'+it.t,n]};
+// ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
+const MINIS=[
+ {name:'Gorrak Splitjaw',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
+ {name:'The Pale Widow',k:'zombie_ghost',sp:2.1,sc:1.6,snd:'z',vol:'plasmaball'},{name:'Captain Rusk',k:'bone_knight',sp:2.1,sc:1.5,snd:'sk',rush:1},
+ {name:'Cindertooth',k:'cinder_imp',sp:2.4,sc:2,snd:'goblin',vol:'fireball'},{name:'Frostmaw',k:'frost_fiend',sp:2.3,sc:1.75,snd:'goblin',vol:'icicle'},
+ {name:'The Grinning Idol',k:'gargoyle',sp:2.1,sc:1.8,snd:'goblin',rush:1},{name:'The Ashen Choir',k:'skeleton_mage_fire',sp:1.8,sc:1.5,snd:'sk',vol:'fireball',a:'cast'},
+ {name:'Venomspine',k:'venom_antlion',sp:2.5,sc:1.9,snd:'antlion',vol:'spit'},{name:'Sir Morrow the Hollow',k:'abyss_knight',sp:2.2,sc:1.5,snd:'sk',rush:1}].map(b=>({...b,mini:1,h:.42,m:.86}));
+// what each boss (t0 to t9, named in THEMES) and each mini boss (u0 to u9) leaves behind, and how often. pictures: art/troph.webp
+const MINITRO=['Splitjaw’s tusk','Mother Husk’s spore sac','Pale Widow’s silk','Rusk’s insignia','Cindertooth’s horn','Frostmaw’s ice fang','Grinning Idol’s stone eye','Ashen Choir’s ember cinder','Venomspine’s barb','Sir Morrow’s abyss shard'],TRODROP={boss:.5,mini:.25,trip:1},
+ isTro=k=>/^[tu]\d$/.test(k),troName=k=>k[0]=='u'?MINITRO[k[1]]:THEMES[k[1]].tro,troAt=k=>+k[1]+(k[0]=='u'?10:0),troFrom=k=>(k[0]=='u'?MINIS:BOSSES)[k[1]].name,
+ troOf=b=>b.mini?'u'+MINIS.findIndex(q=>q.name==b.name):'t'+BOSSES.findIndex(q=>q.name==b.name);
+// gear from bosses. odds: Common, Uncommon, Rare, Epic, Legendary. n: how many pieces, or the chance of one on an expedition
+// treasure chests: from which floor, the chance that a floor has one, and the rarity of the piece inside
+const CHESTS=[[50,.30,[.30,.25,.25,.10,.10]],[1,.10,[.50,.30,.10,.08,.02]]],chestRow=f=>CHESTS.find(c=>f>=c[0]);
+const GEARDROP={mini:{n:1,q:[0,.5,.33,.14,.03]},boss:{n:2,q:[0,.15,.45,.3,.1]},tripMini:{n:.35,q:[.45,.35,.15,.045,.005]},tripBoss:{n:.7,q:[.2,.4,.28,.1,.02]}};
+// ---------- ten floor themes, ten floors each ----------
+const THEMES=[
+ {name:'Goblin Cellars',adj:'Cellar',mat:'Goblin iron',tro:'Grubnak’s jaw',c:'#9a9a9a',amb:[74,66,62],lamp:'d151',mus:'wild',fl:ids('d',16,47),wall:['r223','r224','r225','r226'],prop:['g96','g98','g100','d128','d129','r285'],decor:['d176','d177','d178','d179'],foes:['goblin','antlion_small','horn_goblin']},
+ {name:'Old Catacombs',adj:'Gravebone',mat:'Grave bone',tro:'Gravelord’s rib',c:'#cec4aa',amb:[56,58,78],lamp:'d151',mus:'wild',fl:ids('d',16,47),wall:['r223','r227','r228','r226'],prop:['g140','g141','g142','g143','d128','r291'],decor:['d176','d177','d178','d179','d180','d181'],foes:['zombie','cursed_grave','grave_fiend']},
+ {name:'The Hive',adj:'Chitin',mat:'Chitin plate',tro:'Burrow Queen’s mandible',c:'#a0623a',amb:[90,70,54],lamp:'d151',mus:'cave',fl:ids('c',16,31),alt:ids('c',48,55),wall:['c145','c146','c147','c144','c153'],prop:['c132','c133','c151','c152','c153','c145'],decor:['c134','c150','d179'],foes:['antlion_small','antlion','venom_antlion']},
+ {name:'Frozen Halls',adj:'Frost',mat:'Frost shard',tro:'Rimewing’s claw',c:'#82c8f0',amb:[60,76,112],lamp:'d151',mus:'cave',fl:ids('s',16,31),alt:['s574','s576','s578','s580'],wall:['s554','s555','s556','s557'],prop:['s552','s558','s559','s532','s533'],decor:['s124','s125','s126','s127'],foes:['frozen_zombie','ice_ant','frost_fiend','skeleton_mage_ice']},
+ {name:'Hall of Lanterns',adj:'Warden',mat:'Warden steel',tro:'Warden’s shackle',c:'#96a8c4',amb:[62,66,80],lamp:'d151',mus:'wild',fl:ids('r',153,166),wall:['r229','r230','r231','r232','r233','r234'],prop:['r241','r243','r245','r246','r274','r278'],decor:['d176','d180','r187','r189'],foes:['skeleton','skeleton_archer','bone_knight']},
+ {name:'Ember Forge',adj:'Ember',mat:'Ember core',tro:'Cinderwing’s feather',c:'#f56e24',amb:[104,60,44],lamp:'g102',mus:'cave',fl:ids('r',104,119),wall:['c153','c145','c147','c146'],prop:['c151','c152','c145','c128','c130'],decor:['c150','d176','d179'],foes:['fire_ant','cinder_imp','skeleton_mage_fire']},
+ {name:'Blight Garden',adj:'Blight',mat:'Blight sap',tro:'Rotmaw’s bile tooth',c:'#80b234',amb:[66,86,56],lamp:'d151',mus:'deep',fl:ids('g',16,31),wall:['g244','g245','g246','g247','g248','g250'],prop:['g128','g130','g136','g244','g246','g98'],decor:['g112','g114','g118','g120','g122','g124','g126'],foes:['plague_zombie','spore_ant','blight_brute']},
+ {name:'Rune Vault',adj:'Rune',mat:'Rune dust',tro:'Magus’s void focus',c:'#6878f0',amb:[60,66,100],lamp:'d151',mus:'magic',fl:[...ids('r',24,31),'r38','r40','r42'],alt:['r74','r75','r76'],wall:['r229','r230','r232','r234'],prop:['r152','r185','r186','r242','r244','r293'],decor:['r188','r192','r312','r316'],foes:['zombie_ghost','skeleton_mage','gargoyle']},
+ {name:'The Labyrinth',adj:'Horn',mat:'Bull horn',tro:'Asterion’s horn',c:'#c4a070',amb:[88,74,62],lamp:'d151',mus:'deep',fl:ids('r',153,166),wall:['r223','r226','r228','r225'],prop:['r152','r185','r242','r274','d128'],decor:['d178','d180','r188','r192'],foes:['hobgoblin','hobgoblin_archer','horned_brute']},
+ {name:'The Abyss',adj:'Abyss',mat:'Abyss glass',tro:'Valroth’s digging claw',c:'#8440b0',amb:[70,46,88],lamp:'d151',mus:'magic',fl:ids('d',16,47),alt:['r74','r75','r76'],wall:['r229','r231','r233','r234'],prop:['r241','r245','r246','r186','d129'],decor:['d176','d177','d180','d181'],foes:['void_imp','abyss_knight','abyss_caller']}];
+const themeOf=f=>Math.min(9,(f-1)/10|0);
+
+// ---------- weapons and armor. look = art per crafting tier ----------
+const rep=(...a)=>a.flatMap(([l,n])=>Array(n).fill(l));
+const WEAPONS={
+ sword:{n:'Sword',cls:'knight',note:'Balanced',m:1,as:1,look:rep(['shortsword',3],['longsword',3],['greatsword',2],['zweihander',2])},
+ axe:{n:'Axe',cls:'knight',note:'+6% critical chance',m:1.02,as:.95,crit:.06,look:rep(['hand_axe',3],['infantry_axe',3],['battle_axe',4])},
+ hammer:{n:'Hammer',cls:'knight',note:'Slow and heavy, may stun',m:1.38,as:.74,stun:.12,look:rep(['smith_hammer',2],['mace',3],['war_hammer',2],['maul',3])},
+ shortbow:{n:'Shortbow',cls:'ranger',note:'Fast',m:.8,as:1.28,rng:{a:'shoot',fx:'arrows',sp:12,s:'shoot',off:1},look:rep(['shortbow',10])},
+ longbow:{n:'Longbow',cls:'ranger',note:'Balanced',m:1,as:1,rng:{a:'shoot',fx:'arrows',sp:14,s:'shoot',off:1},look:rep(['longbow',10])},
+ greatbow:{n:'Greatbow',cls:'ranger',note:'Slow, arrows pierce',m:1.3,as:.74,rng:{a:'shoot',fx:'arrows',sp:16,s:'shoot',off:1,pierce:1},look:rep(['greatbow',10])},
+ wand:{n:'Wand',cls:'mage',note:'Fast ice bolts',m:.82,as:1.24,rng:{a:'swing',fx:'icicle',k:.62,sp:10,s:'ice'},look:rep(['wand',10])},
+ rod:{n:'Rod',cls:'mage',note:'Fireballs that burst',m:.88,as:.95,rng:{a:'swing',fx:'fireball',k:.75,sp:9,s:'fireball',aoe:1.5},look:rep(['rod',10])},
+ staff:{n:'Staff',cls:'mage',note:'Balanced venom bolts',m:1.03,as:1,rng:{a:'swing',fx:'spit',k:.7,sp:10,s:'shock'},look:rep(['staff',10])},
+ greatstaff:{n:'Greatstaff',cls:'mage',note:'Slow, wide bursts',m:1.22,as:.74,rng:{a:'swing',fx:'plasmaball',k:.7,sp:9,s:'shock',aoe:2},look:rep(['greatstaff',10])},
+ // two shortswords: every swing lands twice. two-handed swords: long reach, wide arc
+ twin:{n:'Twin shortswords',cls:'assassin',note:'Two fast hits',m:.86,as:1.42,twin:'off_steel',look:rep(['shortsword',10])},
+ fangs:{n:'Venom shortswords',cls:'assassin',note:'Two fast hits that poison',m:.78,as:1.42,poison:.16,twin:'off_venom',look:rep(['as_venom',10])},
+ reds:{n:'Bloodletters',cls:'assassin',note:'Two hits, +8% critical chance',m:.92,as:1.2,crit:.08,twin:'off_blood',look:rep(['as_blood',10])},
+ gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['greatsword',10])},
+ zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, stuns',m:1.8,as:.6,stun:.16,reach:2.55,look:rep(['zweihander',10])},
+ claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
+// the Gravecaller's wand is a bone wand: shadow instead of ice
+const BONEWAND={...WEAPONS.wand,n:'Bone wand',note:'Fast shadow bolts',rng:{a:'swing',fx:'shadow',k:1,sp:8.5,s:'shadow'}};
+const wepOf=(b,c)=>b=='wand'&&c=='gravecaller'?BONEWAND:WEAPONS[b];
+const SLOTS={head:'Head',chest:'Chest',hands:'Hands',main:'Weapon',legs:'Legs',feet:'Feet',off:'Shield',amulet:'Amulet',ring:'Ring'};
+const ARMW={head:.8,chest:1.4,hands:.6,legs:1,feet:.6,off:1.3};
+const PARTS=(set,h,c,g,l,b)=>({head:set+'_'+h,chest:set+'_'+c,hands:set+'_'+g,legs:set+'_'+l,feet:set+'_'+b});
+const LEATHER=PARTS('leather','hood','chest','gloves','pants','boots'),CHAIN=PARTS('chain','coif','cuirass','gloves','greaves','boots'),PLATE=PARTS('plate','helm','cuirass','gauntlets','greaves','boots'),MAGE=PARTS('mage','hood','vest','sleeves','skirt','boots'),CLOTH={...PARTS('cloth','','shirt','gloves','pants','sandals'),head:'leather_hood'};
+const ARMOR={knight:rep([LEATHER,2],[CHAIN,3],[PLATE,5]),ranger:rep([CLOTH,2],[LEATHER,5],[CHAIN,3]),mage:rep([CLOTH,2],[MAGE,8])};
+const PRE=(p,o)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,p+v]));
+ARMOR.assassin=rep([{...PRE('as_',CLOTH),hands:'cloth_gloves',feet:'cloth_sandals'},2],[PRE('as_',LEATHER),8]);
+ARMOR.warrior=rep([{...CLOTH,head:'leather_hood',chest:'wa_cloth_shirt',feet:'leather_boots',hands:'leather_gloves'},1],[PRE('wa_',CHAIN),4],[PRE('wa_',PLATE),5]);
+// recolored art keeps the frames of the sheet it came from
+const SAMEAS={as_:['leather_hood','leather_chest','leather_gloves','leather_pants','leather_boots','cloth_shirt','cloth_pants'],wa_:['chain_coif','chain_cuirass','chain_gloves','chain_greaves','chain_boots','plate_helm','plate_cuirass','plate_gauntlets','plate_greaves','plate_boots','cloth_shirt']};
+const SHIELD=rep(['buckler',2],['iron_buckler',3],['shield',2],['kite_shield',3]);
+const LOOKI={dagger:96,shortsword:97,longsword:98,greatsword:99,zweihander:100,smith_hammer:101,war_hammer:102,maul:103,wand:104,rod:105,staff:106,greatstaff:107,club:109,reinforced_club:110,mace:111,slingshot:112,shortbow:113,longbow:114,greatbow:115,hand_axe:117,infantry_axe:118,battle_axe:119,buckler:120,iron_buckler:121,kite_shield:122,shield:123,cloth_shirt:129,cloth_gloves:130,cloth_pants:131,cloth_sandals:132,mage_hood:136,mage_vest:137,mage_sleeves:138,mage_skirt:139,mage_boots:140,leather_hood:144,leather_chest:145,leather_gloves:146,leather_pants:147,leather_boots:148,chain_coif:152,chain_cuirass:153,chain_gloves:154,chain_greaves:155,chain_boots:156,plate_helm:160,plate_cuirass:161,plate_gauntlets:162,plate_greaves:163,plate_boots:164,angel_wings:901,raven_wings:902,demon_wings:903};
+for(const p in SAMEAS)for(const n of SAMEAS[p])LOOKI[p+n]=LOOKI[n];LOOKI.as_venom=LOOKI.as_blood=LOOKI.shortsword;LOOKI.wa_black=LOOKI.greatsword;
+const WINGS={angel_wings:['Angel wings',.12],raven_wings:['Raven wings',.18],demon_wings:['Demon wings',.25]};
+// rarity: name, colour, strength of the piece itself. A piece has one stat more for every step up.
+const RAR=[['Common','#f4f0e6',1],['Uncommon','#6fd35f',1.1],['Rare','#5c9dff',1.22],['Epic','#bf7bff',1.38],['Legendary','#ff9a3c',1.6]];
+// chance to come with sockets, and how many: [chance, fewest, most]
+// the most gem slots a found piece can have, and how many Bram will bring a piece up to, one at a time
+const MAXSLOT=3,MAXCUT=2;
+const SOCK=[[.05,1,1],[.25,1,1],[.3,1,2],[.4,1,3],[.5,2,3]];
+// ---------- random stats. v(l,r): how much, for a level l piece with a roll r of .75 to 1.25 ----------
+const pts=(l,r)=>(2+.35*l)*r;
+const STAT={
+ str:{n:'Strength',v:pts},dex:{n:'Dexterity',v:pts},int:{n:'Intelligence',v:pts},luck:{n:'Luck',v:pts},
+ hp:{n:'life',v:(l,r)=>BAL.life(l)*.045*r},arm:{n:'armor',v:(l,r)=>BAL.armor(l)*.4*r},as:{n:'attack speed',pc:1,v:(l,r)=>(.02+.0003*l)*r},
+ dodge:{n:'dodge',pc:1,v:(l,r)=>(.012+.00018*l)*r},mp:{n:'mana',v:(l,r)=>BAL.mana(l)*.07*r},reg:{n:'mana a second',d:1,v:(l,r)=>(.08+.005*l)*r}};
+const GEARSTATS=['int','dex','str','hp','arm','as','dodge','mp','reg'],ACCSTATS=['luck','str','dex','int'];
+const isAcc=it=>it.s=='ring'||it.s=='amulet';
+// what one point of each attribute does. Your class's own attribute also adds damage.
+const ATTR={hp:1.5,arm:.45,as:.0007,dodge:.0005,mp:.6,reg:.02,crit:.0005,drop:.0025,dmg:.0025};
+// ---------- gems: effect at grade g (1 to 6) ----------
+const GRADE=['','Chipped','Flawed','Polished'];
+// Every gem has two or three possible effects and is found with one of them. v = strength at each quality, cap = most you can stack.
+const FIRE=new Set(['fire_ant','cinder_imp','skeleton_mage_fire','wyvern_fire']); // these can set you on fire
+const GEMS={
+ ruby:{n:'Ruby',ic:70,c:'#ff6a55',k:'burnc',v:[0,.06,.10,.15],cap:.75,d:p=>`${p}% chance for normal attacks to burn for 90% damage over 3 seconds.`,t:'burn chance'},
+ ruby2:{n:'Ruby',ic:70,c:'#ff6a55',k:'fres',v:[0,.08,.14,.2],cap:.75,d:p=>`${p}% less damage from fire and burning.`,t:'burn resistance'},
+ topaz:{n:'Topaz',ic:910,c:'#ffc84a',k:'bolt',v:[0,.04,.07,.10],cap:.6,d:p=>`${p}% chance with each attack to strike one enemy with lightning for 100% damage.`,t:'lightning chance'},
+ topaz2:{n:'Topaz',ic:910,c:'#ffc84a',k:'gas',v:[0,.02,.035,.05],cap:.5,d:p=>`+${p}% attack speed.`,t:'attack speed'},
+ topaz3:{n:'Topaz',ic:910,c:'#ffc84a',k:'shk',v:[0,.1,.18,.25],cap:1,d:p=>`${p}% chance when hit to shock the attacker for 150% damage and stun it for 1 second. Once every 5 seconds.`,t:'shock when hit'},
+ sapphire:{n:'Sapphire',ic:68,c:'#6fa8ff',k:'cdr',v:[0,.02,.035,.05],cap:.4,d:p=>`Skills recharge ${p}% sooner.`,t:'shorter cooldowns'},
+ sapphire2:{n:'Sapphire',ic:68,c:'#6fa8ff',k:'gsk',v:[0,.03,.05,.08],cap:1,d:p=>`+${p}% skill damage.`,t:'skill damage'},
+ emerald:{n:'Emerald',ic:69,c:'#5fd07a',k:'emer',v:[0,.02,.035,.05],cap:1,d:p=>`+${p}% max life.`,t:'max life'},
+ emerald2:{n:'Emerald',ic:69,c:'#5fd07a',k:'hrec',v:[0,.05,.09,.14],cap:2,d:p=>`+${p}% healing received, potions included.`,t:'healing received'},
+ amethyst:{n:'Amethyst',ic:911,c:'#c08aff',k:'gls',v:[0,.004,.007,.01],cap:.1,d:p=>`Heal ${p}% of the damage you deal.`,t:'life steal'},
+ amethyst2:{n:'Amethyst',ic:911,c:'#c08aff',k:'mhit',v:[0,.004,.007,.01],cap:.1,d:p=>`Normal attacks that hit restore ${p}% of your mana.`,t:'mana on hit'},
+ diamond:{n:'Diamond',ic:71,c:'#f2f6ff',k:'dr',v:[0,.015,.025,.04],cap:.4,d:p=>`Take ${p}% less damage.`,t:'less damage taken'},
+ diamond2:{n:'Diamond',ic:71,c:'#f2f6ff',k:'gdmg',v:[0,.02,.035,.05],cap:1,d:p=>`+${p}% attack damage.`,t:'attack damage'}};
+// where a gem sits in art/gems.webp: one column for each stone, rows for Chipped, Flawed and Polished
+const GEMCOL=k=>['ruby','topaz','sapphire','emerald','amethyst','diamond'].indexOf(k.replace(/\d/,''));
+// a random gem: every kind equally likely, then one of its effects
+const anyGem=n=>{const K=Object.keys(GEMS);n=n||K.filter(k=>!/\d/.test(k))[Math.random()*6|0];const L=K.filter(k=>GEMS[k].n==GEMS[n].n);return L[Math.random()*L.length|0]};
+const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?4:o.k=='gem'?o.g:0,lootC=o=>RAR[lootQ(o)][1];
+const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
+
+// ===================== CLASSES =====================
+// act.t: nova, fan, strike, blast, rain, dash, heal, buff, summon. m = damage per hit, grows 20% per rank.
+const up=(m,n)=>m*(1+.2*(n-1));
+const CLASSES={
+ knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Banner'],sk:{
+  cleave:{n:'Whirlwind',ic:46,b:0,t:0,mp:10,cd:3,act:{t:'nova',r:2.6,m:1.4,fx:'cleave'},d:n=>`Spin and hit everything around you for ${pc(up(1.4,n))} damage.`},
+  heavy:{n:'Heavy hand',ic:31,b:0,t:1,pas:{dmg:.06},d:n=>`+${6*n}% damage.`},
+  charge:{n:'Charge',ic:9,b:0,t:2,mp:12,cd:6,act:{t:'dash',m:1.8,stun:1.2},d:n=>`Rush forward unharmed, hit for ${pc(up(1.8,n))} and stun for 1.2 seconds.`},
+  quake:{n:'Earthbreaker',ic:39,b:0,t:3,mp:30,cd:11,act:{t:'nova',r:4.2,m:3.2,fx:'quake',stun:1.5},d:n=>`Split the ground for ${pc(up(3.2,n))} damage and stun for 1.5 seconds.`},
+  iron:{n:'Iron skin',ic:4,b:1,t:1,pas:{arm:.1},d:n=>`+${10*n}% armor.`},
+  wall:{n:'Shield wall',ic:15,b:1,t:0,mp:15,cd:14,act:{t:'buff',dur:5,def:.35,defr:.05},d:n=>`Take ${35+5*(n-1)}% less damage for 5 seconds.`},
+  thorns:{n:'Thorned mail',ic:21,b:1,t:2,pas:{thorns:.25},d:n=>`Attackers take ${25*n}% of your damage back.`},
+  stand:{n:'Last stand',ic:12,b:1,t:3,pas:{last:.09},d:n=>`Below 35% life, take ${9*n}% less damage.`},
+  cry:{n:'War cry',ic:10,b:2,t:0,mp:14,cd:16,act:{t:'buff',dur:8,dmg:.25,dmgr:.05},d:n=>`+${25+5*(n-1)}% damage for 8 seconds.`},
+  vigor:{n:'Vigor',ic:25,b:2,t:1,pas:{hp:.07},d:n=>`+${7*n}% life.`},
+  wind:{n:'Second wind',ic:11,b:2,t:2,mp:22,cd:18,act:{t:'heal',p:.28,pr:.06},d:n=>`Heal ${28+6*(n-1)}% of your life.`},
+  judge:{n:'Judgement',ic:36,b:2,t:3,mp:30,cd:12,act:{t:'strike',n:4,m:2.6,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.6,n))} damage.`}}},
+ ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
+  multi:{n:'Multishot',ic:8,b:0,t:0,mp:9,cd:3,act:{t:'fan',n:4,m:.9,fx:'arrows',sp:13,w:.16},d:n=>`Fire ${4+n} arrows in a fan, ${pc(up(.9,n))} damage each.`},
+  eye:{n:'Keen eye',ic:6,b:0,t:1,pas:{crit:.03},d:n=>`+${3*n}% critical chance.`},
+  pierce:{n:'Piercing shot',ic:23,b:0,t:2,mp:14,cd:5,act:{t:'fan',n:0,one:1,m:3,fx:'arrows',sp:18,pierce:1},d:n=>`One arrow that passes through everything for ${pc(up(3,n))} damage.`},
+  rain:{n:'Rain of arrows',ic:41,b:0,t:3,mp:30,cd:11,act:{t:'rain',r:2.6,h:7,m:.8,fx:'arrows'},d:n=>`Arrows fall for 2 seconds, hitting 7 times for ${pc(up(.8,n))} damage.`},
+  tumble:{n:'Tumble',ic:9,b:1,t:0,mp:8,cd:4,act:{t:'dash',m:.8},d:n=>`Roll out of danger, hitting for ${pc(up(.8,n))}.`},
+  feet:{n:'Light feet',ic:13,b:1,t:1,pas:{spd:.04,as:.03},d:n=>`+${4*n}% run speed, +${3*n}% attack speed.`},
+  trap:{n:'Frost trap',ic:24,b:1,t:2,mp:18,cd:9,act:{t:'blast',r:3,m:1.2,fx:'freeze',fz:2},d:n=>`Freeze enemies around your target for ${(2+.25*(n-1)).toFixed(2).replace(/0$/,'')} seconds, ${pc(up(1.2,n))} damage.`},
+  extra:{n:'Second string',ic:19,b:1,t:3,pas:{multi:.09},d:n=>`${9*n}% chance to fire an extra arrow with every shot.`},
+  bear:{n:'Call bear',ic:950,b:2,t:0,mp:30,cd:20,act:{t:'summon',pet:1,k:'bear',max:1,dur:15,m:1.15},d:n=>`A bear fights for you for 15 seconds, swiping for ${pc(up(1.15,n))} damage. Every 10 seconds its roar draws all nearby enemies. ${BEARGEAR[n]}`},
+  venom:{n:'Venom tips',ic:38,b:2,t:0,pas:{poison:.08},d:n=>`Hits poison for ${8*n}% damage each second for 3 seconds.`},
+  focus:{n:"Hunter's focus",ic:16,b:2,t:1,mp:14,cd:16,act:{t:'buff',dur:7,as:.35,asr:.07},d:n=>`+${35+7*(n-1)}% attack speed for 7 seconds.`},
+  mend:{n:'Moss and honey',ic:11,b:2,t:2,mp:20,cd:16,act:{t:'heal',p:.26,pr:.06},d:n=>`Heal ${26+6*(n-1)}% of your life.`},
+  storm:{n:'Stormcaller',ic:36,b:2,t:3,mp:28,cd:11,act:{t:'strike',n:4,m:2.4,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.4,n))} damage.`}}},
+ sorcerer:{n:'Sorcerer',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1,dmg:1.06,ic:2,blurb:'Fire, frost and storm. Very little armor, very few survivors.',start:{main:'staff'},trees:['Fire','Frost','Storm'],sk:{
+  burst:{n:'Fire burst',ic:34,b:0,t:0,mp:12,cd:3.5,act:{t:'fan',n:3,m:1,fx:'fireball',sp:9,w:.2},d:n=>`Throw ${3+n} fireballs, ${pc(up(1,n))} damage each.`},
+  kindle:{n:'Kindling',ic:37,b:0,t:1,pas:{burn:.1,sk:.03},d:n=>`Hits burn for ${10*n}% damage. +${3*n}% skill damage.`},
+  power:{n:'Burning will',ic:18,b:0,t:2,pas:{dmg:.06},d:n=>`+${6*n}% damage.`},
+  meteor:{n:'Meteor',ic:45,b:0,t:3,mp:32,cd:10,act:{t:'blast',r:3.2,m:4.2,fx:'blast',delay:.5},d:n=>`A falling star hits the area around your target for ${pc(up(4.2,n))} damage.`},
+  ring:{n:'Frost ring',ic:24,b:1,t:0,mp:20,cd:9,act:{t:'nova',r:3.8,m:.9,fx:'freeze',fz:1.8,fzr:.25},d:n=>`Freeze nearby enemies for ${(1.8+.25*(n-1)).toFixed(2).replace(/0$/,'')} seconds and deal ${pc(up(.9,n))} damage.`},
+  cold:{n:'Deep well',ic:43,b:1,t:1,pas:{mp:.12,reg:.08},d:n=>`+${12*n}% mana, +${8*n}% mana recovery.`},
+  spears:{n:'Ice spears',ic:35,b:1,t:2,mp:16,cd:5,act:{t:'fan',n:2,m:1.3,fx:'icicle',sp:12,w:.14,pierce:1},d:n=>`Throw ${2+n} piercing spears, ${pc(up(1.3,n))} damage each.`},
+  ward:{n:'Frozen ward',ic:15,b:1,t:3,mp:20,cd:15,act:{t:'buff',dur:6,def:.4,defr:.05},d:n=>`Take ${40+5*(n-1)}% less damage for 6 seconds.`},
+  bolt:{n:'Thunderstorm',ic:36,b:2,t:0,mp:22,cd:7,act:{t:'strike',n:3,m:1.9,fx:'thunder'},d:n=>`Lightning hits up to ${2+n} enemies for ${pc(up(1.9,n))} damage.`},
+  blink:{n:'Blink',ic:20,b:2,t:1,mp:10,cd:5,act:{t:'dash',m:1},d:n=>`Flash forward, hitting what you pass for ${pc(up(1,n))}.`},
+  mind:{n:'Clear mind',ic:29,b:2,t:2,pas:{sk:.07},d:n=>`+${7*n}% skill damage.`},
+  tempest:{n:'Tempest',ic:7,b:2,t:3,mp:34,cd:12,act:{t:'rain',r:3.4,h:8,m:1,fx:'thunder'},d:n=>`A storm strikes 8 times in 2.4 seconds for ${pc(up(1,n))} damage.`}}},
+ gravecaller:{n:'Gravecaller',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1.1,dmg:1.06,ic:27,blurb:'Never fights alone. The dead are patient, loyal and free.',start:{main:'wand'},trees:['Bone','Blood','Shade'],sk:{
+  raise:{n:'Raise skeleton',ic:12,b:0,t:0,mp:30,cd:20,act:{t:'summon',k:'skeleton',corpse:5,dur:15,durr:3,m:.9},d:n=>`Turn ${n>2?`up to ${1+(n>2)+(n>4)} nearby corpses`:'a nearby corpse'} into ${n>2?'skeletons that fight':'a skeleton that fights'} for ${15+3*(n-1)} seconds, ${pc(up(.9,n))} damage a hit. Each hit heals you for 10% of its damage.`},
+  might:{n:'Grave might',ic:44,b:0,t:1,pas:{minion:.15},d:n=>`Your dead have +${15*n}% life and damage.`},
+  archer:{n:'Bone archer',ic:3,b:0,t:2,mp:20,cd:8,act:{t:'summon',k:'skeleton_archer',max:1,dur:45,m:.6,shot:'arrows'},d:n=>`Raise an archer that shoots for ${pc(up(.6,n))} damage. Up to ${1+(n>2)} at once.`},
+  army:{n:'Army of the dead',ic:27,b:0,t:3,mp:40,cd:28,act:{t:'summon',k:'zombie_ghost',max:4,all:1,dur:14,m:.8},d:n=>`Four shades fight for 14 seconds, ${pc(up(.8,n))} damage each.`},
+  drain:{n:'Blood drain',ic:5,b:1,t:0,mp:12,cd:4,act:{t:'strike',n:1,m:1.9,fx:'spark',heal:.35},d:n=>`Tear at up to ${n+1} enemies for ${pc(up(1.9,n))} damage and heal 35% of it.`},
+  pact:{n:'Blood pact',ic:25,b:1,t:1,pas:{ls:.006,hp:.04},d:n=>`Heal ${(.6*n).toFixed(1)}% of damage dealt. +${4*n}% life.`},
+  boil:{n:'Blood nova',ic:42,b:1,t:2,mp:20,cd:7,act:{t:'nova',r:3.4,m:2,fx:'spark',heal:.06},d:n=>`Burst for ${pc(up(2,n))} damage around you, healing 6% of it.`},
+  harvest:{n:'Soul harvest',ic:32,b:1,t:3,pas:{onkill:.012},d:n=>`Each kill restores ${(1.2*n).toFixed(1)}% life and mana.`},
+  hex:{n:'Hex bolts',ic:26,b:2,t:0,mp:12,cd:3.5,act:{t:'fan',n:2,m:1.1,fx:'plasmaball',sp:9,w:.2},d:n=>`Throw ${2+n} bolts, ${pc(up(1.1,n))} damage each.`},
+  lore:{n:'Dark lore',ic:28,b:2,t:1,pas:{sk:.07},d:n=>`+${7*n}% skill damage.`},
+  curse:{n:'Curse',ic:21,b:2,t:2,mp:18,cd:12,act:{t:'nova',r:5,m:.5,fx:'spark',curse:.25,curser:.05},d:n=>`Nearby enemies take +${25+5*(n-1)}% damage for 8 seconds.`},
+  wraith:{n:'Wraith form',ic:20,b:2,t:3,mp:22,cd:18,act:{t:'buff',dur:7,def:.3,defr:.05,dmg:.2,dmgr:.05,spd:.25},d:n=>`For 7 seconds: +${20+5*(n-1)}% damage, ${30+5*(n-1)}% less damage taken, +25% speed.`},
+  // ultimate: b 3 belongs to no branch, it opens once one branch is mastered. gu = shield of the hero, gur more a rank; cdr = seconds off a rank
+  boneguard:{n:'Bone Guard',ic:'bg',b:3,t:4,ult:1,max:10,mp:40,cd:20,cdr:1,act:{t:'summon',ward:1,k:'bone_guard',m:2,gu:100,gur:100,dur:3,durr:4/9},d:n=>`For ${pct2(3+(n-1)*4/9)} seconds a giant Bone Guard floats around you, his ribs a shield that takes ${GOLDF(100*n)} damage for you. His scythe sweeps every enemy near you for ${pc(2)} damage. If the shield breaks first, he falls apart early.`,up:n=>`Lasts ${pct2(3+(n-1)*4/9)} seconds, shield ${GOLDF(100*n)}, ready again after ${21-n} seconds.`}}}};
+
+// second skill of a tier: this is what makes the branches split. Each class splits in different places.
+const FORK={
+ knight:{
+  edge:{n:'Keen edge',ic:5,b:0,t:1,pas:{crit:.025},d:n=>`+${pct2(2.5*n)}% critical chance.`},
+  execute:{n:'Executioner',ic:33,b:0,t:3,pas:{cd:.12,onkill:.004},d:n=>`+${12*n}% critical damage. Each kill restores ${pct2(.4*n)}% life and mana.`},
+  grit:{n:'Grit',ic:17,b:1,t:1,pas:{hp:.05,reg:.05},d:n=>`+${5*n}% life, +${5*n}% mana recovery.`},
+  bash:{n:'Ground slam',ic:45,b:1,t:3,mp:22,cd:9,act:{t:'nova',r:3,m:1.6,fx:'quake',stun:2},d:n=>`Slam the floor for ${pc(up(1.6,n))} damage and stun everything near you for 2 seconds.`},
+  drill:{n:'Battle drill',ic:1,b:2,t:1,pas:{as:.03,spd:.02},d:n=>`+${3*n}% attack speed, +${2*n}% run speed.`},
+  standard:{n:'Raise the banner',ic:40,b:2,t:3,mp:26,cd:20,act:{t:'buff',dur:10,as:.2,asr:.04,def:.15,defr:.03},d:n=>`For 10 seconds: +${20+4*(n-1)}% attack speed and ${15+3*(n-1)}% less damage taken.`}},
+ ranger:{
+  draw:{n:'Strong draw',ic:31,b:0,t:1,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
+  weak:{n:'Weak spots',ic:5,b:0,t:2,pas:{cd:.14},d:n=>`+${14*n}% critical damage.`},
+  smoke:{n:'Smoke cloud',ic:42,b:1,t:1,mp:14,cd:14,act:{t:'buff',dur:5,def:.3,defr:.05,spd:.2},d:n=>`For 5 seconds: ${30+5*(n-1)}% less damage taken, +20% speed.`},
+  snare:{n:'Snare',ic:21,b:1,t:2,mp:18,cd:9,act:{t:'nova',r:3.4,m:1,fx:'spark',stun:1.6},d:n=>`Catch everything near you for ${pc(up(1,n))} damage and stun it for 1.6 seconds.`},
+  bark:{n:'Bark skin',ic:4,b:2,t:1,pas:{hp:.05,arm:.05},d:n=>`+${5*n}% life, +${5*n}% armor.`},
+  feral:{n:'Feral blood',ic:25,b:2,t:2,pas:{ls:.005,as:.02},d:n=>`Heal ${pct2(.5*n)}% of damage dealt. +${2*n}% attack speed.`}},
+ sorcerer:{
+  wave:{n:'Flame wave',ic:46,b:0,t:2,mp:18,cd:6,act:{t:'nova',r:3.4,m:2,fx:'quake'},d:n=>`Fire bursts out around you for ${pc(up(2,n))} damage.`},
+  wild:{n:'Wildfire',ic:41,b:0,t:3,pas:{burn:.12,crit:.02},d:n=>`Hits burn for ${12*n}% damage. +${2*n}% critical chance.`},
+  bitter:{n:'Bitter cold',ic:14,b:1,t:2,pas:{freeze:.025},d:n=>`${pct2(2.5*n)}% chance to freeze with every hit.`},
+  blizzard:{n:'Ice tomb',ic:23,b:1,t:3,mp:30,cd:12,act:{t:'blast',r:3.6,m:2.4,fx:'freeze',fz:2.4},d:n=>`Bury the area around your target in ice for ${pc(up(2.4,n))} damage, freezing it for ${pct2(2.4+.25*(n-1))} seconds.`},
+  static:{n:'Static',ic:10,b:2,t:2,pas:{chain:.03,chainm:.1},d:n=>`${3*n}% chance to call lightning on 3 enemies for ${10*n}% damage.`},
+  over:{n:'Overcharge',ic:26,b:2,t:3,mp:26,cd:18,act:{t:'buff',dur:8,as:.25,asr:.05,dmg:.15,dmgr:.03},d:n=>`For 8 seconds: +${25+5*(n-1)}% attack speed, +${15+3*(n-1)}% damage.`}},
+ gravecaller:{
+  // hp of the wall is for the whole wall, hw = half its width in tiles
+  shard:{n:'Bone wall',ic:'bx',b:0,t:0,mp:18,cd:20,cdr:.75,act:{t:'wall',hp:100,dur:5,durr:1.5,hw:2.1},d:n=>`Raise a wall of bones with ${100*n} life for ${pct2(5+1.5*(n-1))} seconds. It stops enemies and their shots until it is broken. Only your undead can walk through it.`,up:n=>`${100*n} life, stands for ${pct2(5+1.5*(n-1))} seconds, ready again after ${20-.75*(n-1)} seconds.`},
+  marrow:{n:'Marrow plate',ic:4,b:0,t:2,pas:{revive:.05},d:n=>`When one of your dead is struck down, it has a ${5*n}% chance to rise again with full life. Each can rise again only once.`},
+  thick:{n:'Thick blood',ic:38,b:1,t:0,pas:{hp:.05},d:n=>`+${5*n}% life.`},
+  frenzy:{n:'Blood frenzy',ic:22,b:1,t:2,mp:18,cd:16,act:{t:'buff',dur:7,as:.25,asr:.05,dmg:.1,dmgr:.03},d:n=>`For 7 seconds: +${25+5*(n-1)}% attack speed, +${10+3*(n-1)}% damage.`},
+  dusk:{n:'Dusk well',ic:46,b:2,t:0,pas:{mp:.08,reg:.06},d:n=>`+${8*n}% mana, +${6*n}% mana recovery.`},
+  dread:{n:'Dread',ic:6,b:2,t:2,mp:18,cd:10,act:{t:'nova',r:3.8,m:.8,fx:'spark',stun:1.6},d:n=>`Nearby enemies freeze in fear for 1.6 seconds and take ${pc(up(.8,n))} damage.`}}};
+Object.assign(CLASSES,{
+ assassin:{n:'Assassin',main:'dex',arm:'assassin',wep:['twin','fangs','reds'],hp:1.12,dmg:1.02,ic:5,blurb:'Two short blades and no patience. Gone before the second drop lands.',start:{main:'twin'},trees:['Blades','Shadow','Venom'],sk:{
+  flurry:{n:'Flurry',ic:1,b:0,t:0,mp:9,cd:3,act:{t:'nova',r:2.3,m:1.5,fx:'cleave'},d:n=>`Both blades cut everything around you for ${pc(up(1.5,n))} damage.`},
+  edge2:{n:'Honed edges',ic:44,b:0,t:0,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
+  knives:{n:'Fan of knives',ic:23,b:0,t:1,mp:12,cd:4,act:{t:'fan',n:3,m:1,fx:'knife',sp:14,w:.17},d:n=>`Throw ${3+n} knives, ${pc(up(1,n))} damage each.`},
+  quick:{n:'Quick hands',ic:17,b:0,t:2,pas:{as:.045},d:n=>`+${pct2(4.5*n)}% attack speed.`},
+  mark:{n:'Death mark',ic:16,b:0,t:3,mp:26,cd:10,act:{t:'strike',n:0,m:4.4,fx:'spark',heal:.08},d:n=>`Cut down up to ${n} enem${n>1?'ies':'y'} for ${pc(up(4.4,n))} damage, healing 8% of it.`},
+  blood2:{n:'Bloodlust',ic:25,b:0,t:3,pas:{ls:.006,onkill:.004},d:n=>`Heal ${pct2(.6*n)}% of damage dealt. Each kill restores ${pct2(.4*n)}% life and mana.`},
+  step:{n:'Shadow step',ic:9,b:1,t:0,mp:9,cd:4.5,act:{t:'dash',m:1.5,stun:.6},d:n=>`Slip through enemies unharmed for ${pc(up(1.5,n))} damage and a short stun.`},
+  light:{n:'Light step',ic:13,b:1,t:0,pas:{spd:.03,hp:.03},d:n=>`+${3*n}% run speed, +${3*n}% life.`},
+  vanish:{n:'Vanish',ic:20,b:1,t:1,mp:16,cd:15,act:{t:'buff',dur:5,def:.4,defr:.05,spd:.25},d:n=>`For 5 seconds: ${40+5*(n-1)}% less damage taken, +25% speed.`},
+  cruel:{n:'Cruel aim',ic:6,b:1,t:2,pas:{crit:.03,cd:.05},d:n=>`+${3*n}% critical chance, +${5*n}% critical damage.`},
+  dance:{n:'Blade dance',ic:40,b:1,t:3,mp:28,cd:12,act:{t:'nova',r:4,m:3,fx:'cleave'},d:n=>`A storm of steel hits everything near you for ${pc(up(3,n))} damage.`},
+  ghost:{n:'Ghost',ic:12,b:1,t:3,pas:{last:.08,spd:.02},d:n=>`Below 35% life, take ${8*n}% less damage. +${2*n}% run speed.`},
+  coat:{n:'Coated blades',ic:38,b:2,t:0,pas:{poison:.07},d:n=>`Hits poison for ${7*n}% damage each second for 3 seconds.`},
+  trap2:{n:'Caltrops',ic:21,b:2,t:0,mp:13,cd:8,act:{t:'nova',r:3.2,m:.8,fx:'spark',stun:1.3},d:n=>`Everything near you is stunned for 1.3 seconds and takes ${pc(up(.8,n))} damage.`},
+  cloud:{n:'Choking cloud',ic:42,b:2,t:1,mp:18,cd:9,act:{t:'nova',r:4,m:.7,fx:'spark',curse:.22,curser:.05},d:n=>`Nearby enemies take +${22+5*(n-1)}% damage for 8 seconds.`},
+  brew:{n:'Bitter brew',ic:11,b:2,t:2,mp:18,cd:16,act:{t:'heal',p:.24,pr:.05},d:n=>`Heal ${24+5*(n-1)}% of your life.`},
+  rush:{n:'Killing mood',ic:10,b:2,t:3,mp:24,cd:18,act:{t:'buff',dur:8,as:.3,asr:.05,dmg:.12,dmgr:.03},d:n=>`For 8 seconds: +${30+5*(n-1)}% attack speed, +${12+3*(n-1)}% damage.`},
+  rot:{n:'Deep rot',ic:27,b:2,t:3,pas:{poison:.08,crit:.015},d:n=>`Poison deals ${8*n}% more damage each second. +${pct2(1.5*n)}% critical chance.`}}},
+ warrior:{n:'Warrior',main:'str',arm:'warrior',wep:['gsword','zwei','claymore'],hp:1.3,dmg:1.02,ic:33,blurb:'One sword, both hands. Whatever it reaches does not get up.',start:{main:'gsword'},trees:['Fury','Might','Will'],sk:{
+  reap:{n:'Reaping swing',ic:32,b:0,t:0,mp:10,cd:3.2,act:{t:'nova',r:3,m:1.35,fx:'cleave'},d:n=>`Swing the great blade all the way round for ${pc(up(1.35,n))} damage.`},
+  rage:{n:'Rage',ic:31,b:0,t:0,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
+  leap:{n:'Leap',ic:9,b:0,t:1,mp:14,cd:6,act:{t:'dash',m:2,stun:1},d:n=>`Crash through enemies for ${pc(up(2,n))} damage and stun them for 1 second.`},
+  frenzy2:{n:'Battle heat',ic:18,b:0,t:1,pas:{as:.04},d:n=>`+${4*n}% attack speed.`},
+  rend:{n:'Rend',ic:5,b:0,t:2,pas:{burn:.12},d:n=>`Wounds bleed for ${12*n}% damage over 3 seconds.`},
+  storm2:{n:'Blade storm',ic:46,b:0,t:3,mp:32,cd:12,act:{t:'nova',r:4.4,m:3.3,fx:'cleave'},d:n=>`A huge spinning cut hits everything near you for ${pc(up(3.3,n))} damage.`},
+  tough:{n:'Thick hide',ic:4,b:1,t:0,pas:{arm:.06,hp:.03},d:n=>`+${6*n}% armor, +${3*n}% life.`},
+  slam:{n:'Ground breaker',ic:39,b:1,t:0,mp:16,cd:7,act:{t:'nova',r:3,m:1.2,fx:'quake',stun:1.2},d:n=>`Break the ground for ${pc(up(1.2,n))} damage and stun for 1.2 seconds.`},
+  brute:{n:'Brute force',ic:44,b:1,t:1,pas:{cd:.12},d:n=>`+${12*n}% critical damage.`},
+  crush:{n:'Crushing blows',ic:33,b:1,t:1,pas:{stun:.03},d:n=>`+${3*n}% chance to stun with every hit.`},
+  stoneskin:{n:'Stone skin',ic:15,b:1,t:2,mp:16,cd:14,act:{t:'buff',dur:6,def:.35,defr:.05},d:n=>`Take ${35+5*(n-1)}% less damage for 6 seconds.`},
+  fall:{n:'Skyfall',ic:45,b:1,t:3,mp:32,cd:11,act:{t:'blast',r:3.2,m:4,fx:'blast',delay:.45,stun:1},d:n=>`Your blade comes down on the area around your target for ${pc(up(4,n))} damage and a stun.`},
+  shout:{n:'War shout',ic:10,b:2,t:0,mp:14,cd:16,act:{t:'buff',dur:8,dmg:.22,dmgr:.05,as:.1},d:n=>`For 8 seconds: +${22+5*(n-1)}% damage, +10% attack speed.`},
+  heart:{n:'Big heart',ic:25,b:2,t:0,pas:{hp:.06},d:n=>`+${6*n}% life.`},
+  breath:{n:'Deep breath',ic:11,b:2,t:1,mp:20,cd:17,act:{t:'heal',p:.28,pr:.06},d:n=>`Heal ${28+6*(n-1)}% of your life.`},
+  spikes:{n:'Pay it back',ic:21,b:2,t:1,pas:{thorns:.2},d:n=>`Attackers take ${20*n}% of your damage back.`},
+  unbroken:{n:'Unbroken',ic:12,b:2,t:2,pas:{last:.08},d:n=>`Below 35% life, take ${8*n}% less damage.`},
+  thunder2:{n:'Thunder oath',ic:36,b:2,t:3,mp:30,cd:12,act:{t:'strike',n:4,m:2.6,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.6,n))} damage.`}}}});
+for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
+const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
+const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Full armor and a helm: 40% less damage taken.'];
+const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>K.cd-(K.cdr||0)*(Math.max(1,n)-1),TOP=5,TIERREQ=[0,3,8,14];
