@@ -69,9 +69,9 @@ const worn=()=>Object.values(P.eq).filter(Boolean);
 const wep=()=>P.eq.main?wepOf(P.eq.main.b,P.cls):{n:'Fists',m:.5,as:1};
 // S = totals from gear, gems and passive skills
 const bearArt=()=>'bear'+Math.max(1,Math.min(5,P.sk.bear||1));
-function calc(){if(P&&P.sk.bear)load(bearArt());const C=cls(),t={dmg:0,hp:0,mp:0,arm:0,crit:.06,cd:.75,sk:0,ls:0,spd:0,as:0,reg:0,gold:0,thorns:0,burn:0,poison:0,freeze:0,chain:0,chainm:0,minion:0,multi:0,last:0,onkill:0,str:0,dex:0,int:0,luck:0,hpF:0,armF:0,mpF:0,regF:0,luckF:0,dodge:0,burnc:0,bolt:0,cdr:0,emer:0,gls:0,dr:0,fres:0,gas:0,shk:0,gsk:0,hrec:0,mhit:0,gdmg:0};
+function calc(){if(P&&P.sk.bear)load(bearArt());const C=cls(),t={dmg:0,hp:0,mp:0,arm:0,crit:.06,cd:.75,sk:0,ls:0,spd:0,as:0,reg:0,gold:0,thorns:0,burn:0,poison:0,freeze:0,chain:0,chainm:0,minion:0,multi:0,last:0,onkill:0,kheal:0,divine:0,str:0,dex:0,int:0,luck:0,hpF:0,armF:0,mpF:0,regF:0,luckF:0,dodge:0,burnc:0,bolt:0,cdr:0,emer:0,gls:0,dr:0,fres:0,gas:0,shk:0,gsk:0,hrec:0,mhit:0,gdmg:0};
  const add=(o,n=1)=>{for(const k in o)t[k]=(t[k]||0)+o[k]*n};
- for(const k in P.sk)if(C.sk[k]&&C.sk[k].pas)add(C.sk[k].pas,P.sk[k]);
+ for(const k in P.sk)if(C.sk[k]&&C.sk[k].pas){add(C.sk[k].pas,P.sk[k]);if(P.sk[k]&&C.sk[k].pas0)add(C.sk[k].pas0)}
  let ar=0;for(const it of worn()){if(it.s!='main')ar+=power(it);for(const[k,r]of statsOf(it))t[{hp:'hpF',arm:'armF',mp:'mpF',reg:'regF'}[k]||k]+=statV(it,k,r);for(const g of it.so||[])if(g)t[GEMS[g[0]].k]+=GEMS[g[0]].v[g[1]]}
  for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
  t.spd+=.12; // base run speed
@@ -86,7 +86,7 @@ const inTree=b=>Object.entries(P.sk).reduce((a,[k,n])=>a+(sksOf()[k].b==b?n:0),0
 // a skill opens when the branch has enough points and something right above it is learned
 const above=k=>{const T=sksOf(),K=T[k];return Object.keys(T).filter(j=>T[j].b==K.b&&T[j].t==K.t-1)};
 // a branch is mastered when every skill in it is at the top
-const mastered=b=>Object.keys(sksOf()).every(k=>sksOf()[k].b!=b||(P.sk[k]||0)>=TOP),branchMax=b=>Object.values(sksOf()).filter(K=>K.b==b).length*TOP;
+const mastered=b=>Object.keys(sksOf()).every(k=>sksOf()[k].b!=b||(P.sk[k]||0)>=topOf(k)),branchMax=b=>Object.keys(sksOf()).reduce((a,k)=>a+(sksOf()[k].b==b?topOf(k):0),0);
 const skOpen=k=>{const K=sksOf()[k];if(K.ult)return[0,1,2].some(mastered);return!K.t||inTree(K.b)>=TIERREQ[K.t]&&above(k).some(j=>P.sk[j]>0)};
 // fnd = every material the player has ever held. Harl only offers those
 const known=k=>!!(P.fnd&&P.fnd[k]);

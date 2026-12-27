@@ -185,21 +185,21 @@ const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 
 // ===================== CLASSES =====================
 // act.t: nova, fan, strike, blast, rain, dash, heal, buff, summon. m = damage per hit, grows 20% per rank.
-const up=(m,n)=>m*(1+.2*(n-1));
+const up=(m,n,g=.2)=>m*(1+g*(n-1)),KG=.09;
+// the Knight's Divine Shield: what it takes, how hard it bursts, how much it heals
+const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+75*(n-1),m:n=>up(1.2,n,KG)};
 const CLASSES={
- knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Banner'],sk:{
-  cleave:{n:'Whirlwind',ic:46,b:0,t:0,mp:10,cd:3,act:{t:'nova',r:2.6,m:1.4,fx:'cleave'},d:n=>`Spin and hit everything around you for ${pc(up(1.4,n))} damage.`},
-  heavy:{n:'Heavy hand',ic:31,b:0,t:1,pas:{dmg:.06},d:n=>`+${6*n}% damage.`},
-  charge:{n:'Charge',ic:9,b:0,t:2,mp:12,cd:6,act:{t:'dash',m:1.8,stun:1.2},d:n=>`Rush forward unharmed, hit for ${pc(up(1.8,n))} and stun for 1.2 seconds.`},
-  quake:{n:'Earthbreaker',ic:39,b:0,t:3,mp:30,cd:11,act:{t:'nova',r:4.2,m:3.2,fx:'quake',stun:1.5},d:n=>`Split the ground for ${pc(up(3.2,n))} damage and stun for 1.5 seconds.`},
-  iron:{n:'Iron skin',ic:4,b:1,t:1,pas:{arm:.1},d:n=>`+${10*n}% armor.`},
-  wall:{n:'Shield wall',ic:15,b:1,t:0,mp:15,cd:14,act:{t:'buff',dur:5,def:.35,defr:.05},d:n=>`Take ${35+5*(n-1)}% less damage for 5 seconds.`},
-  thorns:{n:'Thorned mail',ic:21,b:1,t:2,pas:{thorns:.25},d:n=>`Attackers take ${25*n}% of your damage back.`},
-  stand:{n:'Last stand',ic:12,b:1,t:3,pas:{last:.09},d:n=>`Below 35% life, take ${9*n}% less damage.`},
-  cry:{n:'War cry',ic:10,b:2,t:0,mp:14,cd:16,act:{t:'buff',dur:8,dmg:.25,dmgr:.05},d:n=>`+${25+5*(n-1)}% damage for 8 seconds.`},
-  vigor:{n:'Vigor',ic:25,b:2,t:1,pas:{hp:.07},d:n=>`+${7*n}% life.`},
-  wind:{n:'Second wind',ic:11,b:2,t:2,mp:22,cd:18,act:{t:'heal',p:.28,pr:.06},d:n=>`Heal ${28+6*(n-1)}% of your life.`},
-  judge:{n:'Judgement',ic:36,b:2,t:3,mp:30,cd:12,act:{t:'strike',n:4,m:2.6,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.6,n))} damage.`}}},
+ knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Crusade'],sk:{
+  // ten ranks each. up is the growth of a hit a rank (g), pas0 is given once with the first rank, pas with every rank
+  cleave:{n:'Whirlwind',ic:26,b:0,t:0,max:10,mp:14,cd:10,act:{t:'whirl',turns:3,r:2.6,m:1,g:KG},d:n=>`Spin three times with your weapon, hitting everything near you for ${pc(up(1,n,KG))} damage each turn. You can move while you spin.`},
+  mastery:{n:'Weapon Mastery',ic:1,b:0,t:1,max:10,pas0:{dmg:.08},pas:{dmg:.02},d:n=>`+${8+2*n}% damage.`},
+  aslash:{n:'Aura Slash',ic:46,b:0,t:2,max:10,mp:28,cd:25,act:{t:'cone',r:4.6,m:2.5,g:KG,kb:3},d:n=>`Slash a wave of aura forward in a cone. It deals ${pc(up(2.5,n,KG))} damage and throws enemies back 3 meters. Bosses hold their ground.`},
+  smash:{n:'Shield Smash',ic:39,b:1,t:0,max:10,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,g:KG,fx:'smash',stun:1.2},d:n=>`Slam your shield into the ground for ${pc(up(1.3,n,KG))} damage and stun nearby enemies for 1.2 seconds.`},
+  iron:{n:'Iron Fortress',ic:4,b:1,t:1,max:10,pas0:{arm:.12},pas:{arm:.03},d:n=>`+${12+3*n}% armor.`},
+  ashield:{n:'Aura Shield',ic:15,b:1,t:2,max:10,mp:18,cd:15,act:{t:'buff',dur:5,durr:.2,armf:50,armfr:15,block:1},d:n=>`For ${pct2(5+.2*(n-1))} seconds a shield floats around you. It blocks every projectile and gives ${50+15*(n-1)} armor.`},
+  charge:{n:'Righteous Charge',ic:9,b:2,t:0,max:10,mp:14,cd:10,act:{t:'dash',dist:8,m:2,g:KG},d:n=>`Charge up to 8 meters forward, straight through enemies, for ${pc(up(2,n,KG))} damage to each one.`},
+  thirst:{n:'Bloodthirst',ic:25,b:2,t:1,max:10,pas0:{kheal:.018},pas:{kheal:.002},d:n=>`Each kill restores ${pct2(1.8+.2*n)}% of your life.`},
+  divine:{n:'Divine Shield',ic:45,b:2,t:2,max:10,pas:{divine:1},d:n=>`Every 20 seconds you get a shield that takes ${GOLDF(DIV.hp(n))} damage for you. After 8 seconds, or when it breaks, it explodes for ${pc(DIV.m(n))} damage to nearby enemies and heals ${pc(DIV.heal)} of your life 1 second later.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
   multi:{n:'Multishot',ic:8,b:0,t:0,mp:9,cd:3,act:{t:'fan',n:4,m:.9,fx:'arrows',sp:13,w:.16},d:n=>`Fire ${4+n} arrows in a fan, ${pc(up(.9,n))} damage each.`},
   eye:{n:'Keen eye',ic:6,b:0,t:1,pas:{crit:.03},d:n=>`+${3*n}% critical chance.`},
@@ -245,13 +245,6 @@ const CLASSES={
 
 // second skill of a tier: this is what makes the branches split. Each class splits in different places.
 const FORK={
- knight:{
-  edge:{n:'Keen edge',ic:5,b:0,t:1,pas:{crit:.025},d:n=>`+${pct2(2.5*n)}% critical chance.`},
-  execute:{n:'Executioner',ic:33,b:0,t:3,pas:{cd:.12,onkill:.004},d:n=>`+${12*n}% critical damage. Each kill restores ${pct2(.4*n)}% life and mana.`},
-  grit:{n:'Grit',ic:17,b:1,t:1,pas:{hp:.05,reg:.05},d:n=>`+${5*n}% life, +${5*n}% mana recovery.`},
-  bash:{n:'Ground slam',ic:45,b:1,t:3,mp:22,cd:9,act:{t:'nova',r:3,m:1.6,fx:'quake',stun:2},d:n=>`Slam the floor for ${pc(up(1.6,n))} damage and stun everything near you for 2 seconds.`},
-  drill:{n:'Battle drill',ic:1,b:2,t:1,pas:{as:.03,spd:.02},d:n=>`+${3*n}% attack speed, +${2*n}% run speed.`},
-  standard:{n:'Raise the banner',ic:40,b:2,t:3,mp:26,cd:20,act:{t:'buff',dur:10,as:.2,asr:.04,def:.15,defr:.03},d:n=>`For 10 seconds: +${20+4*(n-1)}% attack speed and ${15+3*(n-1)}% less damage taken.`}},
  ranger:{
   draw:{n:'Strong draw',ic:31,b:0,t:1,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
   weak:{n:'Weak spots',ic:5,b:0,t:2,pas:{cd:.14},d:n=>`+${14*n}% critical damage.`},

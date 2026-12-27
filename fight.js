@@ -59,7 +59,7 @@ function release1(){const f=hero.rel;hero.rel=null;if(f&&!over)f()}
 // corpses the Gravecaller can still use, nearest first
 const bodies=r=>foes.filter(f=>f.a=='die'&&!f.used&&f.t>.5&&dist(f,hero)<r).sort((a,b)=>dist(a,hero)-dist(b,hero));
 const corpseT=()=>P.cls=='gravecaller'?16:8;
-function cast(k){if(!running||over||hero.home||!k||!P.sk[k]||boxOpen()&&!(auto&&fl)||cool[k]>0||hero.dash>0||!fl)return false;const K=sksOf()[k],n=P.sk[k],A=K.act,M=A.m?up(A.m,n):0,D=skillDmg()*M;
+function cast(k){if(!running||over||hero.home||!k||!P.sk[k]||boxOpen()&&!(auto&&fl)||cool[k]>0||hero.dash>0||hero.wh||!fl)return false;const K=sksOf()[k],n=P.sk[k],A=K.act,M=A.m?up(A.m,n,A.g):0,D=skillDmg()*M;
  if(hero.mp<K.mp){if(!auto)float(hero,'No mana','#8fb4ff');return false}if(A.t=='heal'&&hero.hp>=S.maxhp){if(!auto)float(hero,'Full life','#8fce7c');return false}
  const tg=near(hero,9)[0];if((A.t=='strike'||A.t=='blast'||A.t=='rain')&&!tg){if(!auto)float(hero,'No enemies near','#8fb4ff');return false}
  if(A.corpse&&!bodies(A.corpse).length){if(!auto)float(hero,'No corpse nearby','#cfcadb');return false}
@@ -69,17 +69,20 @@ function cast(k){if(!running||over||hero.home||!k||!P.sk[k]||boxOpen()&&!(auto&&
  const hitAll=(L,o={})=>{let sum=0;for(const f of L){const d=dist(f,hero)||1;sum+=hurt(f,D,(f.x-hero.x)/d,(f.y-hero.y)/d,{skill:1});if(A.stun)stun(f,A.stun);if(A.fz)stun(f,A.fz+(A.fzr||.25)*(n-1),1);if(A.curse){f.cu=8;f.cuv=A.curse+A.curser*(n-1)}}if(A.heal)heal(sum*A.heal,1)};
  const T=A.t;
  if(T=='nova'){if(A.fx=='cleave'){hero.a='swing';hero.spin=.4;hero.d0=hero.d;snd('swing',.7);for(const d of[0,2,4,6])burst('fx_cleave',hero.x,hero.y,1.25*A.r/2.6,-34,d)}
+  else if(A.fx=='smash'){hero.a='swing';snd('metal',.8);snd('gravehit',.8);shake=12;waves.push({k:'ring',x:hero.x,y:hero.y,r:A.r,t:0,l:.5,crack:R1(6)});dust(A.r)}
   else if(A.fx=='freeze'){snd('ice',.8);for(let i=0;i<14;i++){const w=i*Math.PI/7;burst('fx_freeze',hero.x+Math.cos(w)*A.r*.7,hero.y+Math.sin(w)*A.r*.7,.7,-24)}}
   else if(A.fx=='quake'){snd('roar',.5);snd('fireball',.7);shake=12;for(let i=0;i<10;i++){const w=i*Math.PI/5;burst('fx_blast',hero.x+Math.cos(w)*A.r*.6,hero.y+Math.sin(w)*A.r*.6,.4,-16)}}
   else{snd('shock',.8);for(let i=0;i<12;i++){const w=i*Math.PI/6;burst('fx_spark_blue',hero.x+Math.cos(w)*A.r*.7,hero.y+Math.sin(w)*A.r*.7,1.1,0)}}
   shake=Math.max(shake,5);hitAll(near(hero,A.r))}
+ else if(T=='whirl'){hero.wh={t:0,n:0,D,r:A.r,turns:A.turns,d0:hero.d};hero.cd=A.turns*WHT+.1}
+ else if(T=='cone'){const w=Math.atan2(dy,dx);hero.a='swing';hero.relT=.16;hero.rel=()=>{snd('swing',.9);snd('fireball',.5);shake=Math.max(shake,8);waves.push({k:'cone',x:hero.x,y:hero.y,w,r:A.r,t:0,l:.45});for(const f of near(hero,A.r)){const l=dist(f,hero)||1,ux=(f.x-hero.x)/l,uy=(f.y-hero.y)/l;if(ux*dx+uy*dy<.55&&l>.8)continue;hurt(f,D,ux,uy,{skill:1});if(live(f)&&!f.b)f.kb={x:ux,y:uy,t:KBT,v:A.kb/KBT}}}}
  else if(T=='fan'){const c=A.one?1:A.n+n,b=Math.atan2(dy,dx);if(hero.a=='cast'&&wep().rng)hero.a='swing';hero.relT=.2;hero.rel=()=>{const from=muzzle();for(let i=0;i<c;i++){const w=b+(i-(c-1)/2)*(A.w||0);shoot(hero.x,hero.y,Math.cos(w),Math.sin(w),A.fx,A.sp,D,0,{pierce:A.pierce,skill:1,big:A.one,k:A.one?1:.8,from,to:tg&&live(tg)?tg:0})}snd({arrows:'shoot',fireball:'fireball',icicle:'ice'}[A.fx]||'shock',.7)}}
  else if(T=='strike'){const L=near(hero,8.5).slice(0,A.n+n-(A.fx=='spark'?0:1));snd('shock',.9);shake=Math.max(shake,7);for(const f of L)A.fx=='thunder'?boltAt(f.x,f.y):burst('fx_spark_blue',f.x,f.y,1.6,30);hitAll(L)}
  else if(T=='blast'){zones.push({x:tg.x,y:tg.y,r:A.r,t:A.delay||.12,mine:1,D,A,n})}
  else if(T=='rain')zones.push({x:tg.x,y:tg.y,r:A.r,t:.15,mine:1,D,A,n,rain:A.h})
- else if(T=='dash'){hero.a='run';hero.dash=.22;hero.vx=dx;hero.vy=dy;hero.inv=.45;hero.cut=new Set();hero.cutD=D;hero.cutS=A.stun;snd('swing',.7)}
+ else if(T=='dash'){hero.a='run';hero.dash=A.dist?A.dist/17:.22;if(A.dist)waves.push({k:'trail',x:hero.x,y:hero.y,t:0,l:hero.dash+.35,run:hero.dash});hero.vx=dx;hero.vy=dy;hero.inv=hero.dash+.23;hero.cut=new Set();hero.cutD=D;hero.cutS=A.stun;snd('swing',.7)}
  else if(T=='heal'){heal(S.maxhp*(A.p+A.pr*(n-1)),1);burst('fx_heal',hero.x,hero.y,1,0);snd('heal')}
- else if(T=='buff'){const b={k,t:A.dur};for(const s of['dmg','def','as','spd'])if(A[s])b[s]=A[s]+(A[s+'r']||0)*(n-1);hero.buffs=hero.buffs.filter(o=>o.k!=k).concat(b);burst('fx_heal',hero.x,hero.y,1.2,0);snd('roar',.5);float(hero,K.n,'#ecc65c')}
+ else if(T=='buff'){const b={k,t:A.dur+(A.durr||0)*(n-1)};b.T=b.t;if(A.block)b.block=1;for(const s of['dmg','def','as','spd','armf'])if(A[s])b[s]=A[s]+(A[s+'r']||0)*(n-1);hero.buffs=hero.buffs.filter(o=>o.k!=k).concat(b);burst('fx_heal',hero.x,hero.y,1.2,0);snd('roar',.5);float(hero,K.n,'#ecc65c')}
  else if(T=='wall'){const l=tg?dist(tg,hero):9;let q=Math.max(.9,Math.min(1.8,l*.6));while(q>.5&&!free(hero.x+dx*q,hero.y+dy*q,.1))q-=.1;const w={x:hero.x+dx*q,y:hero.y+dy*q,ux:-dy,uy:dx,hp:A.hp*n,mhp:A.hp*n,life:A.dur+A.durr*(n-1),up:0,flash:0},run=s=>{let t=0;while(t<A.hw&&free0(w.x+w.ux*s*(t+.1),w.y+w.uy*s*(t+.1),.05))t+=.1;return t},a=run(1),b=run(-1);w.x+=w.ux*(a-b)/2;w.y+=w.uy*(a-b)/2;w.h=Math.max(.3,(a+b)/2);wall=null;for(const f of foes)if(live(f)){const s=(f.x-w.x)*dx+(f.y-w.y)*dy,t=(f.x-w.x)*w.ux+(f.y-w.y)*w.uy;if(Math.abs(t)<w.h+.3&&s>-.2&&s<.6)move(f,dx*(.65-s),dy*(.65-s))}wall=w;load('bone_wall');snd('gravehit',1);shake=Math.max(shake,6);for(let i=-2;i<3;i++)burst('fx_spark_blue',w.x+w.ux*w.h*i/2.5,w.y+w.uy*w.h*i/2.5,1,4)}
  else if(A.ward){for(const a of allies)if(a.ward){a.t=9;a.a='die'}const hp=A.gu+A.gur*(n-1);load(A.k);allies.push({id:k,k:A.k,x:hero.x,y:hero.y,hp,mhp:hp,m:A.m,d:hero.d,a:'stance',t:0,up:0,cd:.3,life:A.dur+A.durr*(n-1),ward:1});burst('fx_spark_blue',hero.x,hero.y,2.2,40);snd('gravehit',1);snd('roar',.4);shake=Math.max(shake,7);float(hero,`Shield ${GOLDF(hp)}`,'#9fd8ff')}
  else if(A.pet){for(const a of allies)if(a.pet&&live(a))a.life=0;const hp=S.maxhp*(1.25+.25*(n-1))*(1+S.minion);let x=hero.x+dx*1.2,y=hero.y+dy*1.2;if(!free(x,y)){x=hero.x;y=hero.y}load(bearArt());allies.push({id:k,k:bearArt(),x,y,hp,mhp:hp,m:M,life:A.dur,rise:0,sp:3.7,sc:1,d:hero.d,a:'stance',t:0,cd:.2,atk:'swing',pet:1,guard:.1*(n-1),roar:.25});burst('fx_heal',x,y,1.2,0)}
@@ -103,6 +106,7 @@ function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const crit=!o.dot&&R1()<S.
 const rate=()=>auto?BAL.AUTO:1;
 function kill(f){f.a='die';f.t=0;f.fz=f.st=0;snd(f.snd+'die');slain++;P.kills++;if(P.run)P.run.kills++;const ti=f.mt??themeOf(f.th),q=rate(),lucky=(p)=>R1()<p*q;
  gainXp(Math.max(trip?0:1,Math.round(BAL.xp(f.th)*(f.b?f.b.mini?6:14:f.champ?3.2:FOES[f.k].hp)*q+R1()*(trip?.9:0))));
+ if(S.kheal&&!over)heal(S.maxhp*S.kheal,1);
  if(S.onkill&&!over){heal(S.maxhp*S.onkill);hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.onkill)}
  if(trip)tripKill();else{tick4('kill',q,ti);if(f.champ)tick4('champ',q)}
  const G=BAL.gold(f.th)*(1+S.gold);
@@ -149,11 +153,24 @@ function pick2(o){o.got=1;if(o.k=='grave')dig(o.q);else if(o.k=='pot'){addPot(o.
 // src = who did it, also for shots and ground strikes; fire can leave you burning
 // the Bone Guard's shield: what he has left is taken before the hero's life. Only an empty shield fells him
 const warder=()=>allies.find(a=>a.ward&&live(a));
-function soak(n){const w=warder();if(!w||n<=0)return n;const q=Math.min(w.hp,n);w.hp-=q;w.flash=.25;float(hero,'-'+q,'#9fd8ff');if(w.hp<=0){w.a='die';w.t=0;float(w,'Shield broken','#9fd8ff');snd('gravehit',1);burst('fx_spark_blue',hero.x,hero.y,1.8,30)}return n-q}
+function soak(n){const v=hero.ds;if(v&&n>0){const q=Math.min(v.hp,n);v.hp-=q;v.flash=.25;float(hero,'-'+q,'#ffe08a');n-=q;if(v.hp<=0)divineEnd()}const w=warder();if(!w||n<=0)return n;const q=Math.min(w.hp,n);w.hp-=q;w.flash=.25;float(hero,'-'+q,'#9fd8ff');if(w.hp<=0){w.a='die';w.t=0;float(w,'Shield broken','#9fd8ff');snd('gravehit',1);burst('fx_spark_blue',hero.x,hero.y,1.8,30)}return n-q}
+// Divine Shield: comes by itself every 20 seconds below ground, bursts when it ends or breaks, and heals a second later
+let divT=0;
+function divine(dt){if(!fl||!S.divine)return;if(hero.mend>0&&(hero.mend-=dt)<=0){heal(S.maxhp*DIV.heal,1);burst('fx_heal',hero.x,hero.y,1,0);snd('heal',.6)}
+ const v=hero.ds;if(v){v.up+=dt;if(v.flash>0)v.flash-=dt;if((v.t-=dt)<=0)divineEnd()}
+ if((divT-=dt)<=0){divT=DIV.every;const hp=DIV.hp(S.divine);hero.ds={hp,mhp:hp,t:DIV.dur,up:0};snd('level',.3);float(hero,`Shield ${GOLDF(hp)}`,'#ffe08a')}}
+function divineEnd(){hero.ds=null;hero.mend=1;waves.push({k:'ring',x:hero.x,y:hero.y,r:DIV.r,t:0,l:.55,holy:1});snd('shock',.6);snd('fireball',.6);shake=Math.max(shake,8);const D=skillDmg()*DIV.m(S.divine);for(const f of near(hero,DIV.r)){const l=dist(f,hero)||1;hurt(f,D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})}}
+// Whirlwind: full turns, one hit each, and the hero keeps walking
+const WHT=.36,KBT=.24;let waves=[];
+function whirl(dt,sx,sy){const w=hero.wh;w.t+=dt;while(w.n<w.turns&&w.t>=w.n*WHT+.1){w.n++;snd('swing',.7);shake=Math.max(shake,3);waves.push({k:'spin',t:0,l:.34,r:w.r,w:w.n*2});for(const d of[0,2,4,6])burst('fx_cleave',hero.x,hero.y,1.25*w.r/2.6,-34,d);for(const f of near(hero,w.r)){const l=dist(f,hero)||1;hurt(f,w.D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})}}
+ if(w.t>=w.turns*WHT){hero.wh=null;hero.a='stance';hero.t=0;return}
+ hero.a='swing';hero.struck=true;hero.rate=1;hero.t=w.t%WHT;hero.d=(w.d0+(w.t/WHT*8|0))&7;
+ if(Math.hypot(sx,sy)>.1){const q=1+S.spd+buff('spd'),vx=sx*330*q*dt,vy=sy*215*q*dt;move(hero,(vx/96+vy/48)/2,(vy/48-vx/96)/2)}}
+function dust(r){for(let i=0;i<30;i++){const w=R1(6.28),q=R1(r*.8);sparks.push({x:hero.x+Math.cos(w)*q,y:hero.y+Math.sin(w)*q,z:4,vx:Math.cos(w)*1.5,vy:Math.sin(w)*1.5,vz:60+R1(130),t:.6,c:any(['#8d8172','#6b6056','#c9b27a'])})}}
 function crack(n){const w=wall;if(!w)return;w.hp-=Math.max(1,Math.round(n));w.flash=.2;snd('skhit',.5);if(w.hp<=0)crumble()}
 function crumble(){const w=wall;wall=null;snd('skdie',.8);for(let i=0;i<34;i++){const t=(R1(2)-1)*w.h;sparks.push({x:w.x+w.ux*t,y:w.y+w.uy*t,z:10+R1(90),vx:R1(3)-1.5,vy:R1(3)-1.5,vz:R1(80),t:.8,c:R1()<.5?'#efe4c6':'#b9a98a'})}}
 function wound(dmg,by,who=hero,src=by){if(who.wall){if(wall)crack(dmg);return}if(who!==hero){if(who.ward)return;who.hp-=Math.round(dmg*(who.pet?.75*(1-who.guard):.6));if(who.hp<=0&&live(who)){if(!who.pet&&!who.back&&R1()<S.revive){who.back=1;who.hp=who.mhp;who.rise=.8;who.a='stance';who.t=0;who.cd=.3;who.life=Math.max(who.life,12);float(who,'Risen again','#dcd6ea');burst('fx_spark_blue',who.x,who.y,1.6,30);snd('gravehit',.6)}else{who.a='die';who.t=0}}return}
- if(!over)hero.hitAt=now;if(over||hero.inv>0)return;if(R1()<S.dodge){hero.inv=.25;float(hero,'Dodge','#bfe0ff');return}let k=BAL.armorK(fl)/(BAL.armorK(fl)+S.arm);k*=(1-Math.min(.75,buff('def')))*(1-S.dr);const hot=src&&FIRE.has(src.k);if(hot)k*=1-S.fres;if(hero.hp<S.maxhp*.35)k*=1-S.last;const n=soak(Math.max(1,Math.round(dmg*(.85+R1(.3))*k)));hero.inv=.3;if(n){hero.hp-=n;shake=Math.max(shake,4);float(hero,'-'+n,'#ff6a55');snd('hurt',.45);if(hero.a=='stance'||hero.a=='run'){hero.a='hit';hero.t=0}}else snd('gravehit',.3)
+ if(!over)hero.hitAt=now;if(over||hero.inv>0)return;if(R1()<S.dodge){hero.inv=.25;float(hero,'Dodge','#bfe0ff');return}let k=BAL.armorK(fl)/(BAL.armorK(fl)+S.arm+buff('armf'));k*=(1-Math.min(.75,buff('def')))*(1-S.dr);const hot=src&&FIRE.has(src.k);if(hot)k*=1-S.fres;if(hero.hp<S.maxhp*.35)k*=1-S.last;const n=soak(Math.max(1,Math.round(dmg*(.85+R1(.3))*k)));hero.inv=.3;if(n){hero.hp-=n;shake=Math.max(shake,4);float(hero,'-'+n,'#ff6a55');snd('hurt',.45);if(hero.a=='stance'||hero.a=='run'){hero.a='hit';hero.t=0}}else snd('gravehit',.3)
  if(n&&hot&&R1()<.35)hero.burn={t:3,d:n*.15};
  if(S.shk&&src&&live(src)&&!(hero.shk>0)&&R1()<S.shk){hero.shk=5;boltAt(src.x,src.y);snd('shock',.5);stun(src,1);hurt(src,dmgNow()*1.5,0,0,{ally:1})}
  if(S.thorns&&by&&live(by))hurt(by,dmgNow()*S.thorns,0,0,{ally:1});
@@ -172,7 +189,7 @@ const SCROLLT=5,scrollWait=()=>Math.max(0,SCROLLT-(now-(hero.hitAt??-99))),bossD
 const HOMET=2.6;
 function homing(dt){const h=hero.home;if(!h)return false;if(over||hero.hitAt>h.at){hero.home=null;if(!over)say('You were attacked. The scroll was not used');return false}h.t+=dt;if(!h.up&&h.t>.75){h.up=1;snd('level',.6)}if(h.t>1&&!(frame%3))sparks.push({x:hero.x+R1(1.6)-.8,y:hero.y+R1(1.6)-.8,z:10,vx:0,vy:0,vz:260+R1(160),t:.5,c:'#cfeeff'});if(h.t<HOMET)return false;hero.home=null;mat('rs',-1);goHome('#d9f1ff');return true}
 function goHome(c){const q=P.run;P.run=null;town();RISE.t=0;fade(c);burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');save(1);hud();summary(q,q&&(q.to>q.from?`Floors ${q.from} to ${q.to}`:`Floor ${q.from}`))}
-function readScroll(){if(!running||over||!fl||trip||boxOpen()||hero.home)return;if(!P.mats.rs){say('You have no return scroll');return}const w=scrollWait();if(w>0){say(`You were just attacked. Wait ${Math.ceil(w)} s`,1200);return}hero.home={t:0,at:now};hero.a='stance';hero.t=0;hero.dash=hero.spin=0;hero.rel=hero.cut2=null;hero.struck=true;stopStick();release();snd('page',.7);snd('heal',.6)}
+function readScroll(){if(!running||over||!fl||trip||boxOpen()||hero.home)return;if(!P.mats.rs){say('You have no return scroll');return}const w=scrollWait();if(w>0){say(`You were just attacked. Wait ${Math.ceil(w)} s`,1200);return}hero.wh=null;hero.home={t:0,at:now};hero.a='stance';hero.t=0;hero.dash=hero.spin=0;hero.rel=hero.cut2=null;hero.struck=true;stopStick();release();snd('page',.7);snd('heal',.6)}
 // the fallen wake in the circle in town, whole. After an expedition they still have everything
 // the death screen stays until the hero is called back to town; the world stands still behind it
 function youDied(){if(!over||!running||!fl)return;$('died').hidden=false;$('rise').disabled=true;setTimeout(()=>{$('rise').disabled=false},1300)}
@@ -185,6 +202,7 @@ function descend(){const f=fl;
 let now=0;
 function update(dt){
  if(shake>0)shake=Math.max(0,shake-dt*24);P.time+=dt;if(trip)tripStep(dt);
+ for(const w of waves)w.t+=dt;waves=waves.filter(w=>w.t<w.l);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<.9);
  for(const s of sparks){s.t+=dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);if(s.z>0){s.x+=s.vx*dt;s.y+=s.vy*dt}}sparks=sparks.filter(s=>s.t<1.4);
  if(!fl&&!over){const d=Math.hypot(exit.x-hero.x,exit.y-hero.y)<.62?'gate':Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<.75?'exped':'';if(d&&d!=atDoor){atDoor=d;panel(d);return}if(!d)atDoor=''}
@@ -192,6 +210,7 @@ function update(dt){
  hero.t+=dt;hero.cd-=dt;hero.inv-=dt;hero.pcd-=dt;hero.mcd-=dt;if(hero.shk>0)hero.shk-=dt;
  if(hero.burn&&!over){const q=hero.burn;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hero.hitAt=now;const n=soak(Math.max(1,Math.round(q.d*.75)));if(n){hero.hp=Math.max(1,hero.hp-n);float(hero,'-'+n,'#ff9a4a')}hud()}if(q.t<=0)hero.burn=0}for(const k in cool)cool[k]-=dt;for(const b of hero.buffs)b.t-=dt;hero.buffs=hero.buffs.filter(b=>b.t>0);
  if(homing(dt))return;
+ if(!over)divine(dt);
  if(!over)hero.mp=Math.min(S.maxmp,hero.mp+S.reg*dt*(fl?1:5));
  if(!over){
   let sx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),sy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
@@ -201,7 +220,7 @@ function update(dt){
   if(hero.dash>0){hero.dash-=dt;hero.a='run';sx=sy=0;const v=17*dt;move(hero,hero.vx*v,hero.vy*v);for(const f of foes)if(live(f)&&!hero.cut.has(f)&&dist(f,hero)<1.2){hero.cut.add(f);hurt(f,hero.cutD,hero.vx,hero.vy,{skill:1});if(hero.cutS)stun(f,hero.cutS)}for(let i=0;i<2;i++)sparks.push({x:hero.x,y:hero.y,z:30+R1(60),vx:0,vy:0,vz:20,t:1,c:'#f3efe2'})}
   else if((hitting!==false||keys[' '])&&hero.cd<=0&&!chat()&&fl&&!trip&&!hero.home)swing();
   if(hero.rel&&(hero.relT-=dt)<=0)release1();if(hero.cut2&&(hero.second-=dt)<=0){const c=hero.cut2;hero.cut2=null;snd('swing',.35);c()}
-  if(hero.dash>0);else if(hero.a=='swing'||hero.a=='shoot'||hero.a=='cast'){const q=hero.t*(hero.rate||1);if(!hero.struck&&q>.2){hero.struck=true;strike()}if(q>.4){hero.a='stance';hero.t=0}}
+  if(hero.dash>0);else if(hero.wh)whirl(dt,sx,sy);else if(hero.a=='swing'||hero.a=='shoot'||hero.a=='cast'){const q=hero.t*(hero.rate||1);if(!hero.struck&&q>.2){hero.struck=true;strike()}if(q>.4){hero.a='stance';hero.t=0}}
   else if(hero.a=='hit'&&hero.t<.1);
   else if(l>.1){if(hero.a!='run'){hero.a='run';hero.t=0}hero.d=(Math.round(Math.atan2(sy,sx)/(Math.PI/4))+4)&7;
    const sp=1+S.spd+buff('spd'),vx=sx*330*sp*dt,vy=sy*215*sp*dt;move(hero,(vx/96+vy/48)/2,(vy/48-vx/96)/2);hero.step-=dt;if(hero.step<=0){hero.step=.27;snd(R1()<.5?'step1':'step2',.18)}}
@@ -223,6 +242,7 @@ function update(dt){
  for(const s of shots){if(!s.go){s.go=1;continue}s.t+=dt;s.x+=s.dx*s.sp*dt;s.y+=s.dy*s.sp*dt;const c=col[s.y|0]&&col[s.y|0][s.x|0];
   if(c===undefined||c==1||s.t>1.5){s.gone=1;boom(s);continue}
   if(s.foe&&wall&&wallCut(s.x-s.dx*s.sp*dt,s.y-s.dy*s.sp*dt,s.x,s.y)){s.gone=1;boom(s);crack(s.dmg);continue}
+  if(s.foe&&!over&&Math.hypot(s.x-hero.x,s.y-hero.y)<.95&&buff('block')){s.gone=1;boom(s);hero.blk=.2;snd('metal',.35);continue}
   if(s.foe){if(!over&&Math.hypot(s.x-hero.x,s.y-hero.y)<.5){s.gone=1;boom(s);wound(s.dmg,0,hero,s.by)}else for(const a of allies)if(live(a)&&!a.ward&&dist(a,s)<.5){s.gone=1;boom(s);wound(s.dmg,0,a);break}}
   else for(const f of foes)if(live(f)&&!s.hit.has(f)&&Math.hypot(s.x-f.x,s.y-f.y)<.55*Math.max(1,f.sc)+.1){if(s.proc&&!s.hit.size)manaHit();s.hit.add(f);if(!s.pierce){s.gone=1;boom(s)}const o={proc:s.proc,skill:s.skill,ally:s.ally};if(s.aoe){for(const e of near(s,s.aoe,0))hurt(e,e==f?s.dmg:s.dmg*.6,s.dx,s.dy,e==f?o:{skill:1})}else hurt(f,s.dmg,s.dx,s.dy,o);if(s.gone)break}}
  shots=shots.filter(s=>!s.gone);
@@ -244,6 +264,7 @@ function ally(a,dt){if(a.ward)return guardian(a,dt);if(a.rise>0&&live(a)){a.rise
  if(!to)to=sees(a,hero)?[hero.x,hero.y]:field&&toward(a)||[hero.x,hero.y];const dx=to[0]-a.x,dy=to[1]-a.y,l=Math.hypot(dx,dy)||1;if(a.a!='run'){a.a='run';a.t=0}a.d=face(dx,dy);let ex=0,ey=0;for(const b of allies)if(b!==a){const q=dist(a,b);if(q<.8&&q>.01){ex+=(a.x-b.x)/q;ey+=(a.y-b.y)/q}}move(a,(dx/l+ex*.7)*a.sp*dt,(dy/l+ey*.7)*a.sp*dt)}
 function mob(f,dt){if(!live(f)){f.t+=dt;return}
  if(f.cu>0)f.cu-=dt;
+ if(f.kb){const q=f.kb,z=Math.min(dt,q.t);move(f,q.x*q.v*z,q.y*q.v*z);if((q.t-=dt)<=0)f.kb=0;f.t+=dt;return}
  for(const[k,c]of[['burn','#ff9a4a'],['pois','#8fd35a']]){const q=f[k];if(!q)continue;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hurt(f,q.d*.75,0,0,{dot:1,c});if(!live(f))return}if(q.t<=0)f[k]=0}
  if(f.fz>0)f.fz-=dt;if(f.st>0){f.st-=dt;return}
  let tg=hero,d=dist(f,hero);if(d>(trip?40:16)){return}if(over){if(f.a!='stance'){f.a='stance';f.t=0}f.t+=dt;return}

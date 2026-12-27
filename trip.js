@@ -47,7 +47,7 @@ function tripKill(){const t=trip;t.kills++;if(++t.safe%50==0){t.cap++;t.most=Mat
 function think(){bot.x=bot.y=0;if(over||!trip)return;const hp=hero.hp/S.maxhp,w=wep().rng,L=near(hero,8.5);if(hp<.35&&P.bring&&!byHand('h'))drink();if(hero.mp<S.maxmp*.25&&P.bringm&&!byHand('m'))drink('m');
  const ox=trip.cx-hero.x,oy=trip.cy-hero.y;if(Math.hypot(ox,oy)>.3){const sx=(ox-oy)*96,sy=(ox+oy)*48,l=Math.hypot(sx/330,sy/215)||1;bot.x=sx/330/l;bot.y=sy/215/l;return}
  if(hero.cd<=0&&hero.dash<=0)for(const k of P.bar){const K=sksOf()[k],A=K&&K.act;if(!A||byHand(k)||A.t=='dash'||cool[k]>0||hero.mp<K.mp)continue;const c=near(hero,(A.r||3)).length;
-  if(A.t=='heal'?hp<.55:A.t=='nova'?c>=(A.r>3?2:1):A.t=='buff'?L.length>1&&dist(L[0],hero)<(w?6:3):A.t=='wall'?!wall&&L[0]&&dist(L[0],hero)<5:A.ward?near(hero,3.5).length&&!(warder()&&warder().hp>warder().mhp*.35):A.t=='summon'?L.length&&(A.corpse||allies.filter(a=>a.id==k&&live(a)).length<(A.all?1:A.max)):w||A.t!='fan'?L.length:L[0]&&dist(L[0],hero)<4){if(cast(k))return}}
+  if(A.t=='heal'?hp<.55:A.t=='whirl'?c:A.t=='cone'?c>1||c&&L[0].b:A.t=='nova'?c>=(A.r>3?2:1):A.t=='buff'?L.length>1&&dist(L[0],hero)<(w?6:3):A.t=='wall'?!wall&&L[0]&&dist(L[0],hero)<5:A.ward?near(hero,3.5).length&&!(warder()&&warder().hp>warder().mhp*.35):A.t=='summon'?L.length&&(A.corpse||allies.filter(a=>a.id==k&&live(a)).length<(A.all?1:A.max)):w||A.t!='fan'?L.length:L[0]&&dist(L[0],hero)<4){if(cast(k))return}}
  if(L[0]&&dist(L[0],hero)<(w?7:(wep().reach||1.85)-.1)+(L[0].sc-1)*.3)swing()}
 const bot={x:0,y:0};
 // ---------- weather in front of the scene ----------
