@@ -190,6 +190,8 @@ const up=(m,n)=>m*(1+.2*(n-1));
 const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 // numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
+// numbers of the Warrior
+const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
 const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
@@ -302,24 +304,25 @@ Object.assign(CLASSES,{
   bloom:{n:'Death Blossom',ic:14,b:2,t:3,mp:38,cd:45,act:{t:'bloom',r:5,m:3.5},d:n=>`Release all venom and shadow around you for ${pc(up(3.5,n))} damage within 5 meters. Poisoned enemies take twice as much and lose their poison.`},
   embrace:{n:'Death’s Embrace',ic:10,b:2,t:3,pas0:{embrace:.15},pas:{embrace:.05},d:n=>`Five critical hits in a row give you +${15+5*n}% attack speed for 5 seconds. Once every 10 seconds.`}}},
  warrior:{n:'Warrior',main:'str',arm:'warrior',wep:['gsword','zwei','claymore'],hp:1.3,dmg:1.02,ic:33,blurb:'One sword, both hands. Whatever it reaches does not get up.',start:{main:'gsword'},trees:['Fury','Might','Will'],sk:{
-  reap:{n:'Reaping swing',ic:32,b:0,t:0,mp:10,cd:3.2,act:{t:'nova',r:3,m:1.35,fx:'cleave'},d:n=>`Swing the great blade all the way round for ${pc(up(1.35,n))} damage.`},
-  rage:{n:'Rage',ic:31,b:0,t:0,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
-  leap:{n:'Leap',ic:9,b:0,t:1,mp:14,cd:6,act:{t:'dash',m:2,stun:1},d:n=>`Crash through enemies for ${pc(up(2,n))} damage and stun them for 1 second.`},
-  frenzy2:{n:'Battle heat',ic:18,b:0,t:1,pas:{as:.04},d:n=>`+${4*n}% attack speed.`},
-  rend:{n:'Rend',ic:5,b:0,t:2,pas:{burn:.12},d:n=>`Wounds bleed for ${12*n}% damage over 3 seconds.`},
-  storm2:{n:'Blade storm',ic:46,b:0,t:3,mp:32,cd:12,act:{t:'nova',r:4.4,m:3.3,fx:'cleave'},d:n=>`A huge spinning cut hits everything near you for ${pc(up(3.3,n))} damage.`},
-  tough:{n:'Thick hide',ic:4,b:1,t:0,pas:{arm:.06,hp:.03},d:n=>`+${6*n}% armor, +${3*n}% life.`},
-  slam:{n:'Ground breaker',ic:39,b:1,t:0,mp:16,cd:7,act:{t:'nova',r:3,m:1.2,fx:'quake',stun:1.2},d:n=>`Break the ground for ${pc(up(1.2,n))} damage and stun for 1.2 seconds.`},
-  brute:{n:'Brute force',ic:44,b:1,t:1,pas:{cd:.12},d:n=>`+${12*n}% critical damage.`},
-  crush:{n:'Crushing blows',ic:33,b:1,t:1,pas:{stun:.03},d:n=>`+${3*n}% chance to stun with every hit.`},
-  stoneskin:{n:'Stone skin',ic:15,b:1,t:2,mp:16,cd:14,act:{t:'buff',dur:6,def:.35,defr:.05},d:n=>`Take ${35+5*(n-1)}% less damage for 6 seconds.`},
-  fall:{n:'Skyfall',ic:45,b:1,t:3,mp:32,cd:11,act:{t:'blast',r:3.2,m:4,fx:'blast',delay:.45,stun:1},d:n=>`Your blade comes down on the area around your target for ${pc(up(4,n))} damage and a stun.`},
-  shout:{n:'War shout',ic:10,b:2,t:0,mp:14,cd:16,act:{t:'buff',dur:8,dmg:.22,dmgr:.05,as:.1},d:n=>`For 8 seconds: +${22+5*(n-1)}% damage, +10% attack speed.`},
-  heart:{n:'Big heart',ic:25,b:2,t:0,pas:{hp:.06},d:n=>`+${6*n}% life.`},
-  breath:{n:'Deep breath',ic:11,b:2,t:1,mp:20,cd:17,act:{t:'heal',p:.28,pr:.06},d:n=>`Heal ${28+6*(n-1)}% of your life.`},
-  spikes:{n:'Pay it back',ic:21,b:2,t:1,pas:{thorns:.2},d:n=>`Attackers take ${20*n}% of your damage back.`},
-  unbroken:{n:'Unbroken',ic:12,b:2,t:2,pas:{last:.08},d:n=>`Below 35% life, take ${8*n}% less damage.`},
-  thunder2:{n:'Thunder oath',ic:36,b:2,t:3,mp:30,cd:12,act:{t:'strike',n:4,m:2.6,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.6,n))} damage.`}}}});
+  // one = a skill for a single enemy. The numbers that are more than a single stat are in WA
+  bfrenzy:{n:'Blood Frenzy',ic:40,b:0,t:0,mp:14,cd:15,act:{t:'frenzy',one:1,r:3.2,m:.8,hits:5,dur:3},d:n=>`For 3 seconds your blade tears at one enemy by itself, 5 hits of ${pc(up(.8,n))} damage, while you keep fighting. You heal 5% of the damage.`},
+  feast:{n:'Feast of Blood',ic:25,b:0,t:0,pas:{feast:1},d:n=>`Each kill restores ${pct2(100*WA.feast(n))}% life and gives +${pc(WA.feastas(n))} attack speed for 4 seconds. Stacks up to 5 times.`},
+  brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,dmg:.4,dmgr:.05,as:.3,asr:.03},d:n=>`Give up 10% of the life you have left. For 8 seconds: +${40+5*(n-1)}% damage, +${30+3*(n-1)}% attack speed.`},
+  bersblood:{n:'Blood of the Berserker',ic:29,b:0,t:1,pas0:{bers:.045},pas:{bers:.005},d:n=>`+${pct2(4.5+.5*n)}% damage for every 10% of your life that is missing, up to +${pct2(9*(4.5+.5*n))}%.`},
+  drinker:{n:'Blood Drinker',ic:5,b:0,t:2,pas0:{drink:.04},pas:{drink:.01},d:n=>`Heal ${4+n}% of the damage your hits deal. Half as much from bosses.`},
+  unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. No blow can make you flinch.`},
+  rupture:{n:'Rupture',ic:38,b:1,t:0,mp:12,cd:14,act:{t:'rupture',one:1,r:3.2,m:2,dot:.3,dur:6},d:n=>`Tear one enemy open for ${pc(up(2,n))} damage. It bleeds for ${pc(up(.3,n))} damage each second for 6 seconds. Half as much again if you are below 40% life.`},
+  ruthless:{n:'Ruthless Carnage',ic:1,b:1,t:0,pas:{ruth:1},d:n=>`A critical hit has a ${pc(WA.ruth(n))} chance to strike again for ${pc(up(1,n))} damage. At most once every 2 seconds.`},
+  skull:{n:'Skull Crusher',ic:39,b:1,t:1,mp:16,cd:18,act:{t:'skull',one:1,r:3.2,m:2.8,stun:2},d:n=>`Smash one enemy for ${pc(up(2.8,n))} damage, break off its attack and stagger it for 2 seconds. Stunned enemies take 40% more. Bosses recover sooner.`},
+  fury:{n:'Unyielding Rage',ic:37,b:1,t:1,pas:{fury:1},d:n=>`Every 1% of your life you lose gives 2 Rage. At 100 Rage your next attack skill deals +${pc(WA.fury(n))} damage. Rage fades after 5 seconds without a fight.`},
+  ewrath:{n:'Executioner’s Wrath',ic:33,b:1,t:2,mp:22,cd:20,act:{t:'ewrath',one:1,r:3.2,m:3.5},d:n=>`A brutal strike at one enemy for ${pc(up(3.5,n))} damage. Below 30% life it takes twice as much. If it dies from the blow, you regain 15% life.`},
+  cata:{n:'Cataclysm',ic:45,b:1,t:3,mp:34,cd:35,act:{t:'cata',r:5,m:4,kb:2},d:n=>`Leap up and crash down for ${pc(up(4,n))} damage within 5 meters, throwing enemies back 2 meters. Half as much again if you are below 30% life.`},
+  wcry:{n:'War Cry',ic:10,b:2,t:0,mp:16,cd:25,act:{t:'cry',r:8,dur:8,dmg:.25,dmgr:.03,as:.2,asr:.03},d:n=>`For 8 seconds: +${25+3*(n-1)}% damage, +${20+3*(n-1)}% attack speed, and enemies within 8 meters deal ${pc(WA.weak(n))} less damage. Gives 20 Rage if you know Unyielding Rage.`},
+  thick2:{n:'Thick Skin',ic:4,b:2,t:0,pas:{thick:1},d:n=>`Regain ${pct2(100*WA.thick(n))}% life every 5 seconds, and half as much again below 40% life.`},
+  wind2:{n:'Second Wind',ic:11,b:2,t:1,mp:18,cd:35,act:{t:'wind',dur:5},d:n=>`Heal ${pc(WA.wind(n))} of your life at once and ${pct2(100*WA.windr(n))}% more each second for 5 seconds.`},
+  primal:{n:'Primal Regeneration',ic:14,b:2,t:1,pas0:{primal:.42},pas:{primal:.08},d:n=>`All life you regain over time is ${42+8*n}% higher. While you are not fighting you also regain 1% life every 5 seconds.`},
+  titan:{n:'Titan’s Blood',ic:17,b:2,t:2,pas0:{hp:.2,titan:1},pas:{hp:.05},d:n=>`+${20+5*n}% life. When you fall below 30%, you gain another 10% until you have recovered.`},
+  undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`}}}});
 for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
 const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
 const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Full armor and a helm: 40% less damage taken.'];
