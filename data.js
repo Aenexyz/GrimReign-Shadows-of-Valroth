@@ -191,7 +191,7 @@ const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 // numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
-const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
+const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
 const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
@@ -289,12 +289,12 @@ Object.assign(CLASSES,{
   precise:{n:'Lethal Precision',ic:16,b:0,t:0,pas0:{crit:.06},pas:{crit:.02},d:n=>`+${6+2*n}% critical chance.`},
   mark:{n:'Death Mark',ic:6,b:0,t:1,mp:12,cd:20,act:{t:'mark'},d:n=>`Mark one enemy for 6 seconds. It takes ${pc(AS.mark(n))} more damage from you, and your critical hits on it deal ${pc(AS.markc(n))} more.`},
   instinct:{n:'Deadly Instinct',ic:5,b:0,t:2,pas0:{cd:.2},pas:{cd:.1},d:n=>`+${20+10*n}% critical damage.`},
-  execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Appear behind one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
+  execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Leap out of the shadows at one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
   merc:{n:'Merciless Executioner',ic:12,b:0,t:3,pas0:{merc:.19},pas:{merc:.06},d:n=>`Your skills and critical hits deal ${19+6*n}% more damage to enemies below 30% life.`},
   sdash:{n:'Shadow Dash',ic:9,b:1,t:0,mp:12,cd:12,act:{t:'dash',dist:8,m:1,back:1,sh:1},d:n=>`Dash up to 8 meters for ${pc(up(1,n))} damage and leave a shadow behind. Use it again within 4 seconds to return, for ${pc(up(1.8,n))} on the way. The return always strikes critically, or poisons instead while Venomous Blades is active.`},
   affin:{n:'Shadow Affinity',ic:13,b:1,t:0,pas0:{spd:.085,shadow:.09},pas:{spd:.015,shadow:.06},d:n=>`+${pct2(8.5+1.5*n)}% run speed, +${9+6*n}% damage with shadow skills.`},
   veil2:{n:'Shadow Veil',ic:29,b:1,t:1,mp:16,cd:20,act:{t:'veil',dur:4,durr:.5,sh:1},d:n=>`Enemies cannot see you for ${pct2(4+.5*(n-1))} seconds. Your next attack is a sure critical hit for ${pc(AS.veil(n))} damage or more, and ends the veil.`},
-  silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{back:.19,invis:.15},pas:{back:.06,invis:.05},d:n=>`+${19+6*n}% damage from behind, +${15+5*n}% damage while invisible.`},
+  silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{fresh:.19,invis:.15},pas:{fresh:.06,invis:.05},d:n=>`+${19+6*n}% damage to enemies above 70% life, +${15+5*n}% damage while invisible.`},
   phantom:{n:'Phantom Strike',ic:20,b:1,t:3,mp:26,cd:25,act:{t:'clones',r:9,m:1,dur:4,sh:1},d:n=>`Two shadow clones attack your target together for 4 seconds, once each second, for ${pc(up(1,n))} damage each. They go for a marked enemy first.`},
   linger:{n:'Lingering Shadow',ic:27,b:1,t:3,pas:{linger:1},d:n=>`A shadow skill leaves a shadow that cuts nearby enemies for ${pc(up(.5,n))} damage each second for 3 seconds. Once every 8 seconds.`},
   venblade:{n:'Venomous Blades',ic:38,b:2,t:0,mp:14,cd:18,act:{t:'buff',dur:8,durr:.5,coat:.2,coatr:.03},d:n=>`For ${pct2(8+.5*(n-1))} seconds your attacks and skills poison enemies for ${20+3*(n-1)}% damage each second for 5 seconds. Stacks up to 5 times.`},
@@ -310,17 +310,17 @@ Object.assign(CLASSES,{
   brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,dmg:.4,dmgr:.05,as:.3,asr:.03},d:n=>`Give up 10% of the life you have left. For 8 seconds: +${40+5*(n-1)}% damage, +${30+3*(n-1)}% attack speed.`},
   bersblood:{n:'Blood of the Berserker',ic:29,b:0,t:1,pas0:{bers:.045},pas:{bers:.005},d:n=>`+${pct2(4.5+.5*n)}% damage for every 10% of your life that is missing, up to +${pct2(9*(4.5+.5*n))}%.`},
   drinker:{n:'Blood Drinker',ic:5,b:0,t:2,pas0:{drink:.04},pas:{drink:.01},d:n=>`Heal ${4+n}% of the damage your hits deal. Half as much from bosses.`},
-  unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. No blow can make you flinch.`},
+  unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. Each kill makes it last 1 second longer, up to 5 seconds more.`},
   rupture:{n:'Rupture',ic:38,b:1,t:0,mp:12,cd:14,act:{t:'rupture',one:1,r:3.2,m:2,dot:.3,dur:6},d:n=>`Tear one enemy open for ${pc(up(2,n))} damage. It bleeds for ${pc(up(.3,n))} damage each second for 6 seconds. Half as much again if you are below 40% life.`},
   ruthless:{n:'Ruthless Carnage',ic:1,b:1,t:0,pas:{ruth:1},d:n=>`A critical hit has a ${pc(WA.ruth(n))} chance to strike again for ${pc(up(1,n))} damage. At most once every 2 seconds.`},
   skull:{n:'Skull Crusher',ic:39,b:1,t:1,mp:16,cd:18,act:{t:'skull',one:1,r:3.2,m:2.8,stun:2},d:n=>`Smash one enemy for ${pc(up(2.8,n))} damage, break off its attack and stagger it for 2 seconds. Stunned enemies take 40% more. Bosses recover sooner.`},
   fury:{n:'Unyielding Rage',ic:37,b:1,t:1,pas:{fury:1},d:n=>`Every 1% of your life you lose gives 2 Rage. At 100 Rage your next attack skill deals +${pc(WA.fury(n))} damage. Rage fades after 5 seconds without a fight.`},
   ewrath:{n:'Executioner’s Wrath',ic:33,b:1,t:2,mp:22,cd:20,act:{t:'ewrath',one:1,r:3.2,m:3.5},d:n=>`A brutal strike at one enemy for ${pc(up(3.5,n))} damage. Below 30% life it takes twice as much. If it dies from the blow, you regain 15% life.`},
   cata:{n:'Cataclysm',ic:45,b:1,t:3,mp:34,cd:35,act:{t:'cata',r:5,m:4,kb:2},d:n=>`Leap up and crash down for ${pc(up(4,n))} damage within 5 meters, throwing enemies back 2 meters. Half as much again if you are below 30% life.`},
-  wcry:{n:'War Cry',ic:10,b:2,t:0,mp:16,cd:25,act:{t:'cry',r:8,dur:8,dmg:.25,dmgr:.03,as:.2,asr:.03},d:n=>`For 8 seconds: +${25+3*(n-1)}% damage, +${20+3*(n-1)}% attack speed, and enemies within 8 meters deal ${pc(WA.weak(n))} less damage. Gives 20 Rage if you know Unyielding Rage.`},
+  wcry:{n:'War Cry',ic:10,b:2,t:0,mp:16,cd:25,act:{t:'cry',r:8,dur:8,dmg:.25,dmgr:.03,as:.2,asr:.03},d:n=>`For 8 seconds: +${25+3*(n-1)}% damage, +${20+3*(n-1)}% attack speed, and enemies within 8 meters deal ${pc(WA.weak(n))} less damage. Your next attack skill in that time deals ${pc(WA.next(n))} more.`},
   thick2:{n:'Thick Skin',ic:4,b:2,t:0,pas:{thick:1},d:n=>`Regain ${pct2(100*WA.thick(n))}% life every 5 seconds, and half as much again below 40% life.`},
   wind2:{n:'Second Wind',ic:11,b:2,t:1,mp:18,cd:35,act:{t:'wind',dur:5},d:n=>`Heal ${pc(WA.wind(n))} of your life at once and ${pct2(100*WA.windr(n))}% more each second for 5 seconds.`},
-  primal:{n:'Primal Regeneration',ic:14,b:2,t:1,pas0:{primal:.42},pas:{primal:.08},d:n=>`All life you regain over time is ${42+8*n}% higher. While you are not fighting you also regain 1% life every 5 seconds.`},
+  primal:{n:'Primal Regeneration',ic:14,b:2,t:1,pas0:{primal:.42},pas:{primal:.08,primr:1},d:n=>`Regain ${pct2(100*WA.prim(n))}% life every 5 seconds, twice as much while you are not fighting. Your other healing over time is ${42+8*n}% stronger.`},
   titan:{n:'Titan’s Blood',ic:17,b:2,t:2,pas0:{hp:.2,titan:1},pas:{hp:.05},d:n=>`+${20+5*n}% life. When you fall below 30%, you gain another 10% until you have recovered.`},
   undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`}}}});
 for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
