@@ -194,6 +194,8 @@ const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a trap kill, reach of the bear's taunt
 const RA={keep:n=>.7625+.0375*n,wait:n=>11-n,mana:n=>2.5+.5*n,taunt:n=>3+.5*(n-1)};
+// growth of an ultimate, ten ranks
+const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
 const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
@@ -216,7 +218,8 @@ const CLASSES={
   holy:{n:'Holy Ground',ic:19,b:2,t:1,mp:20,cd:18,act:{t:'holy',r:2.8,m:.4,dur:6},d:n=>`Bless the ground under you for 6 seconds. Each second it burns enemies on it for ${pc(up(.4,n))} damage and heals you ${pct2(100*KN.holy(n))}% of your life while you stand on it.`},
   divine:{n:'Divine Shield',ic:45,b:2,t:2,pas:{divine:1},d:n=>`Every 20 seconds you get a shield that takes ${GOLDF(DIV.hp(n))} damage for you. After 8 seconds, or when it breaks, it explodes for ${pc(DIV.m(n))} damage to nearby enemies and heals ${pc(DIV.heal)} of your life 1 second later.`},
   cross:{n:'Grand Cross',ic:20,b:2,t:3,mp:34,cd:22,act:{t:'cross',r:6,m:3},d:n=>`A cross of light bursts from the ground, 6 meters in four directions, for ${pc(up(3,n))} damage. Bosses take half as much again.`},
-  wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`}}},
+  wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`},
+  dawn:{n:'Sword of Dawn',ic:'u0',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'dawn'},d:n=>`A sword as tall as a tower falls from heaven for ${pc(ug(8,n))} damage within 5 meters and stuns for 1 second. It stands for 6 seconds: each second it burns enemies near it for ${pc(ug(.6,n))}, and beside it you heal 2% life and take a quarter less damage.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
   // arrow: flies at the strongest enemy (or straight ahead); trap 1 = a trap. The numbers that are more than a single stat are in RA
   parrow:{n:'Piercing Arrow',ic:23,b:0,t:0,mp:12,cd:10,act:{t:'arrow',fx:'arrows',sp:18,m:1.2,pierce:1},d:n=>`An arrow that passes through enemies up to 9 meters away for ${pc(up(1.2,n))} damage, a quarter more to the first. It loses 30% of its force with each enemy.`},
@@ -236,20 +239,29 @@ const CLASSES={
   hawk:{n:'Hawkstrike',ic:13,b:2,t:1,mp:20,cd:18,act:{t:'hawk',m:.6},d:n=>`A hawk dives at an enemy 3 times in 3 seconds for ${pc(up(.6,n))} damage each. After the last strike the enemy deals ${8+2*n}% less damage for 4 seconds.`},
   forager:{n:'Forager’s Recovery',ic:11,b:2,t:2,pas:{forage:1},d:n=>`Every eighth hit restores ${pct2(1.6+.4*n)}% life and ${pct2(2.4+.6*n)}% mana. Once every 8 seconds.`},
   apex:{n:'Apex Arrow',ic:34,b:2,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:16,m:3.2,big:1,seek:1,boom:2},d:n=>`A massive arrow that explodes for ${pc(up(3.2,n))} damage within 2 meters. Enemies above 70% life take 25% more.`},
-  renewal:{n:'Wild Renewal',ic:25,b:2,t:3,pas:{renew:1},d:n=>`When you fall below 40% life you regain ${pct2(2.4+.6*n)}% each second for 4 seconds, and every hit in that time is critical. Once every 35 seconds.`}}},
+  renewal:{n:'Wild Renewal',ic:25,b:2,t:3,pas:{renew:1},d:n=>`When you fall below 40% life you regain ${pct2(2.4+.6*n)}% each second for 4 seconds, and every hit in that time is critical. Once every 35 seconds.`},
+  hunt:{n:'The Wild Hunt',ic:'u3',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'hunt',k:'bear5'},d:n=>`Ten ghosts of the great bears charge past you and through your enemies, each for ${pc(ug(1.2,n))} damage, throwing them back.`}}},
  sorcerer:{n:'Sorcerer',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1,dmg:1.06,ic:2,blurb:'Fire, frost and storm. Very little armor, very few survivors.',start:{main:'staff'},trees:['Fire','Frost','Storm'],sk:{
-  burst:{n:'Fire burst',ic:34,b:0,t:0,mp:12,cd:3.5,act:{t:'fan',n:3,m:1,fx:'fireball',sp:9,w:.2},d:n=>`Throw ${3+n} fireballs, ${pc(up(1,n))} damage each.`},
-  kindle:{n:'Kindling',ic:37,b:0,t:1,pas:{burn:.1,sk:.03},d:n=>`Hits burn for ${10*n}% damage. +${3*n}% skill damage.`},
-  power:{n:'Burning will',ic:18,b:0,t:2,pas:{dmg:.06},d:n=>`+${6*n}% damage.`},
-  meteor:{n:'Meteor',ic:45,b:0,t:3,mp:32,cd:10,act:{t:'blast',r:3.2,m:4.2,fx:'blast',delay:.5},d:n=>`A falling star hits the area around your target for ${pc(up(4.2,n))} damage.`},
-  ring:{n:'Frost ring',ic:24,b:1,t:0,mp:20,cd:9,act:{t:'nova',r:3.8,m:.9,fx:'freeze',fz:1.8,fzr:.25},d:n=>`Freeze nearby enemies for ${(1.8+.25*(n-1)).toFixed(2).replace(/0$/,'')} seconds and deal ${pc(up(.9,n))} damage.`},
-  cold:{n:'Deep well',ic:43,b:1,t:1,pas:{mp:.12,reg:.08},d:n=>`+${12*n}% mana, +${8*n}% mana recovery.`},
-  spears:{n:'Ice spears',ic:35,b:1,t:2,mp:16,cd:5,act:{t:'fan',n:2,m:1.3,fx:'icicle',sp:12,w:.14,pierce:1},d:n=>`Throw ${2+n} piercing spears, ${pc(up(1.3,n))} damage each.`},
-  ward:{n:'Frozen ward',ic:15,b:1,t:3,mp:20,cd:15,act:{t:'buff',dur:6,def:.4,defr:.05},d:n=>`Take ${40+5*(n-1)}% less damage for 6 seconds.`},
-  bolt:{n:'Thunderstorm',ic:36,b:2,t:0,mp:22,cd:7,act:{t:'strike',n:3,m:1.9,fx:'thunder'},d:n=>`Lightning hits up to ${2+n} enemies for ${pc(up(1.9,n))} damage.`},
-  blink:{n:'Blink',ic:20,b:2,t:1,mp:10,cd:5,act:{t:'dash',m:1},d:n=>`Flash forward, hitting what you pass for ${pc(up(1,n))}.`},
-  mind:{n:'Clear mind',ic:29,b:2,t:2,pas:{sk:.07},d:n=>`+${7*n}% skill damage.`},
-  tempest:{n:'Tempest',ic:7,b:2,t:3,mp:34,cd:12,act:{t:'rain',r:3.4,h:8,m:1,fx:'thunder'},d:n=>`A storm strikes 8 times in 2.4 seconds for ${pc(up(1,n))} damage.`}}},
+  // The numbers that are more than a single stat are in SO
+  fball:{n:'Fireball',ic:34,b:0,t:0,mp:12,cd:10,act:{t:'fball',m:1.5,r:2,dot:.2},d:n=>`Explodes on the first enemy for ${pc(up(1.5,n))} damage within 2 meters and sets everything there on fire for ${pc(up(.2,n))} each second for 5 seconds.`},
+  wildf:{n:'Wildfire',ic:41,b:0,t:0,pas:{wildf:1},d:n=>`When a burning enemy dies, its fire leaps to the 2 nearest enemies and burns them for ${pc(up(.2,n))} each second for 4 seconds.`},
+  serp:{n:'Fire Serpent',ic:37,b:0,t:1,mp:22,cd:20,act:{t:'serp',m:.6},d:n=>`A serpent of flame hunts from enemy to enemy and bites 6 times for ${pc(up(.6,n))} damage, setting each one on fire.`},
+  bwill:{n:'Burning Will',ic:18,b:0,t:2,pas0:{bwill:.025},pas:{bwill:.005},d:n=>`+${pct2(2.5+.5*n)}% damage for every burning enemy near you, up to 5.`},
+  meteor:{n:'Meteor',ic:45,b:0,t:3,mp:38,cd:35,act:{t:'meteor',m:4,r:3,dot:.3},d:n=>`A falling star strikes where enemies stand closest for ${pc(up(4,n))} damage within 3 meters. The ground burns for ${pc(up(.3,n))} each second for 4 seconds.`},
+  comb:{n:'Combustion',ic:39,b:0,t:3,pas0:{comb:.08},pas:{comb:.02,combn:1},d:n=>`Your hits on burning enemies have a ${8+2*n}% chance to explode for ${pc(up(.6,n))} damage within 2 meters. At most once a second.`},
+  lances:{n:'Ice Lances',ic:35,b:1,t:0,mp:12,cd:10,act:{t:'fan',fix:5,m:.7,fx:'icicle',sp:13,w:.15,pierce:1,chill:3},d:n=>`Five lances pierce everything in front of you for ${pc(up(.7,n))} damage each and chill it for 3 seconds. Chilled enemies move and attack a third slower.`},
+  fskin:{n:'Frozen Skin',ic:4,b:1,t:0,pas0:{fskin:.08},pas:{fskin:.02},d:n=>`Whoever strikes you is chilled for 3 seconds. Chilled enemies deal ${8+2*n}% less damage to you.`},
+  wheart:{n:'Heart of Winter',ic:24,b:1,t:1,mp:24,cd:22,act:{t:'wheart',m:.3,r:3.2,dur:4},d:n=>`A crystal of ice hangs over your enemies for 4 seconds. Twice a second it cuts everything within 3 meters for ${pc(up(.3,n))} damage and chills it.`},
+  shatter:{n:'Shatter',ic:14,b:1,t:2,pas:{shatter:1},d:n=>`Chilled and frozen enemies burst when they die, for ${pc(up(.6,n))} damage within 2.5 meters.`},
+  tomb:{n:'Glacial Tomb',ic:23,b:1,t:3,mp:34,cd:32,act:{t:'tomb',m:2.5,r:4},d:n=>`Ice breaks from the ground within 4 meters of your enemies for ${pc(up(2.5,n))} damage and freezes them for ${pct2(2.5+.25*(n-1))} seconds. Bosses thaw sooner.`},
+  barr:{n:'Ice Barrier',ic:15,b:1,t:3,pas:{barr:1},d:n=>`When you fall below 35% life, ice closes around you and takes ${pc(up(.2,n))} of your life in damage for up to 8 seconds. Once every 40 seconds.`},
+  chain:{n:'Chain Lightning',ic:36,b:2,t:0,mp:12,cd:10,act:{t:'chain',m:1.1},d:n=>`Lightning leaps between up to ${3+n} enemies for ${pc(up(1.1,n))} damage each.`},
+  static:{n:'Static Charge',ic:10,b:2,t:0,pas:{statc:1},d:n=>`Every fifth hit of your ordinary attack calls lightning down for ${pc(up(1,n))} damage.`},
+  tstep:{n:'Thunderstep',ic:20,b:2,t:1,mp:16,cd:14,act:{t:'tstep',m:1.3,r:2.5,reach:6},d:n=>`Become lightning and appear up to 6 meters ahead. Thunder strikes within 2.5 meters of both places for ${pc(up(1.3,n))} damage.`},
+  cond:{n:'Conductor',ic:26,b:2,t:2,pas0:{cond:.07},pas:{cond:.01},d:n=>`Each skill you use makes the next ones ${7+n}% stronger for 6 seconds. Stacks up to 3 times.`},
+  seye:{n:'Eye of the Storm',ic:7,b:2,t:3,mp:38,cd:35,act:{t:'seye',m:.9,r:5},d:n=>`A thundercloud gathers over your enemies. For 5 seconds lightning strikes 10 times within 5 meters for ${pc(up(.9,n))} damage.`},
+  circle:{n:'Perfect Circle',ic:29,b:2,t:3,pas0:{circle:.16},pas:{circle:.04},d:n=>`Every third skill costs no mana and is ready again ${16+4*n}% sooner.`},
+  trine:{n:'Convergence',ic:'u4',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'trine'},d:n=>`Ice, storm and fire meet over your enemies within 5 meters. Frost strikes for ${pc(ug(2,n))} and freezes for 2 seconds, lightning falls 8 times for ${pc(ug(.6,n))}, and a star ends it for ${pc(ug(5,n))} damage.`}}},
  gravecaller:{n:'Gravecaller',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1.1,dmg:1.06,ic:27,blurb:'Never fights alone. The dead are patient, loyal and free.',start:{main:'wand'},trees:['Bone','Blood','Shade'],sk:{
   raise:{n:'Raise skeleton',ic:12,b:0,t:0,mp:30,cd:20,act:{t:'summon',k:'skeleton',corpse:5,dur:15,durr:3,m:.9},d:n=>`Turn ${n>2?`up to ${1+(n>2)+(n>4)} nearby corpses`:'a nearby corpse'} into ${n>2?'skeletons that fight':'a skeleton that fights'} for ${15+3*(n-1)} seconds, ${pc(up(.9,n))} damage a hit. Each hit heals you for 10% of its damage.`},
   might:{n:'Grave might',ic:44,b:0,t:1,pas:{minion:.15},d:n=>`Your dead have +${15*n}% life and damage.`},
@@ -268,13 +280,6 @@ const CLASSES={
 
 // second skill of a tier: this is what makes the branches split. Each class splits in different places.
 const FORK={
- sorcerer:{
-  wave:{n:'Flame wave',ic:46,b:0,t:2,mp:18,cd:6,act:{t:'nova',r:3.4,m:2,fx:'quake'},d:n=>`Fire bursts out around you for ${pc(up(2,n))} damage.`},
-  wild:{n:'Wildfire',ic:41,b:0,t:3,pas:{burn:.12,crit:.02},d:n=>`Hits burn for ${12*n}% damage. +${2*n}% critical chance.`},
-  bitter:{n:'Bitter cold',ic:14,b:1,t:2,pas:{freeze:.025},d:n=>`${pct2(2.5*n)}% chance to freeze with every hit.`},
-  blizzard:{n:'Ice tomb',ic:23,b:1,t:3,mp:30,cd:12,act:{t:'blast',r:3.6,m:2.4,fx:'freeze',fz:2.4},d:n=>`Bury the area around your target in ice for ${pc(up(2.4,n))} damage, freezing it for ${pct2(2.4+.25*(n-1))} seconds.`},
-  static:{n:'Static',ic:10,b:2,t:2,pas:{chain:.03,chainm:.1},d:n=>`${3*n}% chance to call lightning on 3 enemies for ${10*n}% damage.`},
-  over:{n:'Overcharge',ic:26,b:2,t:3,mp:26,cd:18,act:{t:'buff',dur:8,as:.25,asr:.05,dmg:.15,dmgr:.03},d:n=>`For 8 seconds: +${25+5*(n-1)}% attack speed, +${15+3*(n-1)}% damage.`}},
  gravecaller:{
   // hp of the wall is for the whole wall, hw = half its width in tiles
   shard:{n:'Bone wall',ic:'bx',b:0,t:0,mp:18,cd:20,cdr:.75,act:{t:'wall',hp:100,dur:5,durr:1.5,hw:2.1},d:n=>`Raise a wall of bones with ${100*n} life for ${pct2(5+1.5*(n-1))} seconds. It stops enemies and their shots until it is broken. Only your undead can walk through it.`,up:n=>`${100*n} life, stands for ${pct2(5+1.5*(n-1))} seconds, ready again after ${20-.75*(n-1)} seconds.`},
@@ -303,7 +308,8 @@ Object.assign(CLASSES,{
   bomb:{n:'Plague Bomb',ic:42,b:2,t:1,mp:24,cd:22,act:{t:'bomb',r:2.7,m:1.5,dot:.15},d:n=>`Throw a bomb for ${pc(up(1.5,n))} damage. Its toxic cloud stays for 5 seconds and poisons everything inside for ${pc(up(.15,n))} damage each second for 6 seconds.`},
   toxic:{n:'Toxic Harvest',ic:25,b:2,t:2,pas0:{harvH:.025,harvM:.04},pas:{harvH:.005,harvM:.01},d:n=>`When a poisoned enemy dies you regain ${pct2(2.5+.5*n)}% life and ${4+n}% mana.`},
   bloom:{n:'Death Blossom',ic:14,b:2,t:3,mp:38,cd:45,act:{t:'bloom',r:5,m:3.5},d:n=>`Release all venom and shadow around you for ${pc(up(3.5,n))} damage within 5 meters. Poisoned enemies take twice as much and lose their poison.`},
-  embrace:{n:'Death’s Embrace',ic:10,b:2,t:3,pas0:{embrace:.15},pas:{embrace:.05},d:n=>`Five critical hits in a row give you +${15+5*n}% attack speed for 5 seconds. Once every 10 seconds.`}}},
+  embrace:{n:'Death’s Embrace',ic:10,b:2,t:3,pas0:{embrace:.15},pas:{embrace:.05},d:n=>`Five critical hits in a row give you +${15+5*n}% attack speed for 5 seconds. Once every 10 seconds.`},
+  night:{n:'Nightfall',ic:'u1',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'night'},d:n=>`The light goes out and you vanish. For 3 seconds nothing can touch you while you strike 10 times from the dark, always critically, for ${pc(ug(.7,n))} damage among all enemies within 8 meters.`}}},
  warrior:{n:'Warrior',main:'str',arm:'warrior',wep:['gsword','zwei','claymore'],hp:1.3,dmg:1.02,ic:33,blurb:'One sword, both hands. Whatever it reaches does not get up.',start:{main:'gsword'},trees:['Fury','Might','Will'],sk:{
   // one = a skill for a single enemy. The numbers that are more than a single stat are in WA
   bfrenzy:{n:'Blood Frenzy',ic:40,b:0,t:0,mp:14,cd:15,act:{t:'frenzy',one:1,r:3.2,m:.8,hits:5,dur:3},d:n=>`For 3 seconds your blade tears at one enemy by itself, 5 hits of ${pc(up(.8,n))} damage, while you keep fighting. You heal 5% of the damage.`},
@@ -323,7 +329,8 @@ Object.assign(CLASSES,{
   wind2:{n:'Second Wind',ic:11,b:2,t:1,mp:18,cd:35,act:{t:'wind',dur:5},d:n=>`Heal ${pc(WA.wind(n))} of your life at once and ${pct2(100*WA.windr(n))}% more each second for 5 seconds.`},
   primal:{n:'Primal Regeneration',ic:14,b:2,t:1,pas0:{primal:.42},pas:{primal:.08,primr:1},d:n=>`Regain ${pct2(100*WA.prim(n))}% life every 5 seconds, twice as much while you are not fighting. Your other healing over time is ${42+8*n}% stronger.`},
   titan:{n:'Titan’s Blood',ic:17,b:2,t:2,pas0:{hp:.2,titan:1},pas:{hp:.05},d:n=>`+${20+5*n}% life. When you fall below 30%, you gain another 10% until you have recovered.`},
-  undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`}}}});
+  undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`},
+  titanf:{n:'Titan Form',ic:'u2',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'titan'},d:n=>`Grow into a giant for 10 seconds. Every swing breaks the ground for ${pc(ug(1.2,n))} damage within 3.5 meters, and you take 30% less damage.`}}}});
 for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
 const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
 const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Warbear in full armor: 40% less damage taken, and every 5 seconds it slams the ground for 150% damage within 3 meters.'];
