@@ -192,6 +192,8 @@ const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
+// numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a trap kill, reach of the bear's taunt
+const RA={keep:n=>.7625+.0375*n,wait:n=>11-n,mana:n=>2.5+.5*n,taunt:n=>3+.5*(n-1)};
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
 const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
@@ -216,19 +218,25 @@ const CLASSES={
   cross:{n:'Grand Cross',ic:20,b:2,t:3,mp:34,cd:22,act:{t:'cross',r:6,m:3},d:n=>`A cross of light bursts from the ground, 6 meters in four directions, for ${pc(up(3,n))} damage. Bosses take half as much again.`},
   wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
-  multi:{n:'Multishot',ic:8,b:0,t:0,mp:9,cd:3,act:{t:'fan',n:4,m:.9,fx:'arrows',sp:13,w:.16},d:n=>`Fire ${4+n} arrows in a fan, ${pc(up(.9,n))} damage each.`},
-  eye:{n:'Keen eye',ic:6,b:0,t:1,pas:{crit:.03},d:n=>`+${3*n}% critical chance.`},
-  pierce:{n:'Piercing shot',ic:23,b:0,t:2,mp:14,cd:5,act:{t:'fan',n:0,one:1,m:3,fx:'arrows',sp:18,pierce:1},d:n=>`One arrow that passes through everything for ${pc(up(3,n))} damage.`},
-  rain:{n:'Rain of arrows',ic:41,b:0,t:3,mp:30,cd:11,act:{t:'rain',r:2.6,h:7,m:.8,fx:'arrows'},d:n=>`Arrows fall for 2 seconds, hitting 7 times for ${pc(up(.8,n))} damage.`},
-  tumble:{n:'Tumble',ic:9,b:1,t:0,mp:8,cd:4,act:{t:'dash',m:.8},d:n=>`Roll out of danger, hitting for ${pc(up(.8,n))}.`},
-  feet:{n:'Light feet',ic:13,b:1,t:1,pas:{spd:.04,as:.03},d:n=>`+${4*n}% run speed, +${3*n}% attack speed.`},
-  trap:{n:'Frost trap',ic:24,b:1,t:2,mp:18,cd:9,act:{t:'blast',r:3,m:1.2,fx:'freeze',fz:2},d:n=>`Freeze enemies around your target for ${(2+.25*(n-1)).toFixed(2).replace(/0$/,'')} seconds, ${pc(up(1.2,n))} damage.`},
-  extra:{n:'Second string',ic:19,b:1,t:3,pas:{multi:.09},d:n=>`${9*n}% chance to fire an extra arrow with every shot.`},
-  bear:{n:'Call bear',ic:950,b:2,t:0,mp:30,cd:20,act:{t:'summon',pet:1,k:'bear',max:1,dur:15,m:1.15},d:n=>`A bear fights for you for 15 seconds, swiping for ${pc(up(1.15,n))} damage. Every 10 seconds its roar draws all nearby enemies. ${BEARGEAR[n]}`},
-  venom:{n:'Venom tips',ic:38,b:2,t:0,pas:{poison:.08},d:n=>`Hits poison for ${8*n}% damage each second for 3 seconds.`},
-  focus:{n:"Hunter's focus",ic:16,b:2,t:1,mp:14,cd:16,act:{t:'buff',dur:7,as:.35,asr:.07},d:n=>`+${35+7*(n-1)}% attack speed for 7 seconds.`},
-  mend:{n:'Moss and honey',ic:11,b:2,t:2,mp:20,cd:16,act:{t:'heal',p:.26,pr:.06},d:n=>`Heal ${26+6*(n-1)}% of your life.`},
-  storm:{n:'Stormcaller',ic:36,b:2,t:3,mp:28,cd:11,act:{t:'strike',n:4,m:2.4,fx:'thunder'},d:n=>`Lightning hits up to ${3+n} enemies for ${pc(up(2.4,n))} damage.`}}},
+  // arrow: flies at the strongest enemy (or straight ahead); trap 1 = a trap. The numbers that are more than a single stat are in RA
+  parrow:{n:'Piercing Arrow',ic:23,b:0,t:0,mp:12,cd:10,act:{t:'arrow',fx:'arrows',sp:18,m:1.2,pierce:1},d:n=>`An arrow that passes through enemies up to 9 meters away for ${pc(up(1.2,n))} damage, a quarter more to the first. It loses 30% of its force with each enemy.`},
+  eagle:{n:'Eagle’s Focus',ic:6,b:0,t:0,pas0:{crit:.04},pas:{crit:.01},d:n=>`+${4+n}% critical chance.`},
+  ffire:{n:'Focus Fire',ic:8,b:0,t:1,mp:25,cd:25,act:{t:'buff',dur:8,as:.3,asr:.06},d:n=>`+${30+6*(n-1)}% attack speed for 8 seconds. You keep shooting while you use it.`},
+  quiver:{n:'Deep Quiver',ic:19,b:0,t:2,pas:{quiver:1},d:n=>`Your ordinary arrows pass through the first enemy and hit one more. Arrows keep ${pct2(100*RA.keep(n))}% of their damage after each enemy.`},
+  heart:{n:'Heartseeker',ic:16,b:0,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:20,m:3,dot:.2,big:1,seek:1},d:n=>`An arrow that seeks out the strongest enemy for ${pc(up(3,n))} damage, 30% more to bosses. It bleeds for ${pc(up(.2,n))} damage each second for 5 seconds.`},
+  patient:{n:'Patient Hunter',ic:31,b:0,t:3,pas:{patient:1},d:n=>`After ${RA.wait(n)} seconds without attacking or being hit, your bow glows. Your next hit then deals double damage and is a sure critical hit.`},
+  snare2:{n:'Snare Trap',ic:21,b:1,t:0,mp:15,cd:12,act:{t:'trap',trap:1,reach:5,trig:2,r:0,m:1,root:2},d:n=>`Throw a trap up to 5 meters. Enemies within ${2+(S&&S.prep?1:0)} meters set it off, take ${pc(up(1,n))} damage and cannot move for ${pct2(up(2,n))} seconds. Bosses a third as long. It waits 15 seconds.`},
+  trapper:{n:'Trapper’s Instinct',ic:41,b:1,t:0,pas0:{trapper:.08},pas:{trapper:.02},d:n=>`+${8+2*n}% damage to trapped enemies, and for 3 seconds after they get free.`},
+  decoy:{n:'Hollow Decoy',ic:29,b:1,t:1,mp:25,cd:22,act:{t:'decoy',r:3,pull:5,m:1.5,dur:5},d:n=>`An illusion of you draws all enemies within 5 meters, bosses too. It has half your life. After 5 seconds, or when it falls, it explodes for ${pc(up(1.5,n))} damage.`},
+  qhands:{n:'Quick Hands',ic:17,b:1,t:2,pas0:{tcd:.04,tarm:.12},pas:{tcd:.01,tarm:.03,tmana:1},d:n=>`Traps are ready again ${4+n}% sooner and set themselves ${12+3*n}% faster. An enemy killed by a trap gives back ${pct2(RA.mana(n))} mana.`},
+  deadfall:{n:'Deadfall',ic:39,b:1,t:3,mp:35,cd:32,act:{t:'trap',trap:1,dead:1,reach:6,trig:2,r:4,m:2.8,dot:.2,root:1},d:n=>`A hidden trap, thrown up to 6 meters. It erupts for ${pc(up(2.8,n))} damage within 4 meters, 30% more to bosses, holds enemies for 1 second and makes them bleed for ${pc(up(.2,n))} each second for 5 seconds.`},
+  prep:{n:'Explosive Preparation',ic:45,b:1,t:3,pas0:{prepd:.08,prept:1.6},pas:{prepd:.02,prept:.4,prep:1},d:n=>`Traps deal ${8+2*n}% more damage, wait ${pct2(1.6+.4*n)} seconds longer and are set off from 1 meter farther away.`},
+  bear:{n:'Call Bear',ic:950,b:2,t:0,mp:30,cd:40,act:{t:'summon',pet:1,k:'bear',max:1,dur:12,durr:2,m:.45},d:n=>`A bear with ${250+50*(n-1)}% of your life fights for you for ${12+2*(n-1)} seconds, ${pc(up(.45,n))} damage every 1.5 seconds. It goes for the strongest enemy and draws all others within ${pct2(RA.taunt(n))} meters when it arrives. ${BEARGEAR[n]}`},
+  hide2:{n:'Thick Hide',ic:4,b:2,t:0,pas0:{hp:.064,bearhp:.04},pas:{hp:.016,bearhp:.01},d:n=>`+${pct2(6.4+1.6*n)}% life. Your bear gains another ${4+n}% of your life.`},
+  hawk:{n:'Hawkstrike',ic:13,b:2,t:1,mp:20,cd:18,act:{t:'hawk',m:.6},d:n=>`A hawk dives at an enemy 3 times in 3 seconds for ${pc(up(.6,n))} damage each. After the last strike the enemy deals ${8+2*n}% less damage for 4 seconds.`},
+  forager:{n:'Forager’s Recovery',ic:11,b:2,t:2,pas:{forage:1},d:n=>`Every eighth hit restores ${pct2(1.6+.4*n)}% life and ${pct2(2.4+.6*n)}% mana. Once every 8 seconds.`},
+  apex:{n:'Apex Arrow',ic:34,b:2,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:16,m:3.2,big:1,seek:1,boom:2},d:n=>`A massive arrow that explodes for ${pc(up(3.2,n))} damage within 2 meters. Enemies above 70% life take 25% more.`},
+  renewal:{n:'Wild Renewal',ic:25,b:2,t:3,pas:{renew:1},d:n=>`When you fall below 40% life you regain ${pct2(2.4+.6*n)}% each second for 4 seconds, and every hit in that time is critical. Once every 35 seconds.`}}},
  sorcerer:{n:'Sorcerer',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1,dmg:1.06,ic:2,blurb:'Fire, frost and storm. Very little armor, very few survivors.',start:{main:'staff'},trees:['Fire','Frost','Storm'],sk:{
   burst:{n:'Fire burst',ic:34,b:0,t:0,mp:12,cd:3.5,act:{t:'fan',n:3,m:1,fx:'fireball',sp:9,w:.2},d:n=>`Throw ${3+n} fireballs, ${pc(up(1,n))} damage each.`},
   kindle:{n:'Kindling',ic:37,b:0,t:1,pas:{burn:.1,sk:.03},d:n=>`Hits burn for ${10*n}% damage. +${3*n}% skill damage.`},
@@ -260,13 +268,6 @@ const CLASSES={
 
 // second skill of a tier: this is what makes the branches split. Each class splits in different places.
 const FORK={
- ranger:{
-  draw:{n:'Strong draw',ic:31,b:0,t:1,pas:{dmg:.05},d:n=>`+${5*n}% damage.`},
-  weak:{n:'Weak spots',ic:5,b:0,t:2,pas:{cd:.14},d:n=>`+${14*n}% critical damage.`},
-  smoke:{n:'Smoke cloud',ic:42,b:1,t:1,mp:14,cd:14,act:{t:'buff',dur:5,def:.3,defr:.05,spd:.2},d:n=>`For 5 seconds: ${30+5*(n-1)}% less damage taken, +20% speed.`},
-  snare:{n:'Snare',ic:21,b:1,t:2,mp:18,cd:9,act:{t:'nova',r:3.4,m:1,fx:'spark',stun:1.6},d:n=>`Catch everything near you for ${pc(up(1,n))} damage and stun it for 1.6 seconds.`},
-  bark:{n:'Bark skin',ic:4,b:2,t:1,pas:{hp:.05,arm:.05},d:n=>`+${5*n}% life, +${5*n}% armor.`},
-  feral:{n:'Feral blood',ic:25,b:2,t:2,pas:{ls:.005,as:.02},d:n=>`Heal ${pct2(.5*n)}% of damage dealt. +${2*n}% attack speed.`}},
  sorcerer:{
   wave:{n:'Flame wave',ic:46,b:0,t:2,mp:18,cd:6,act:{t:'nova',r:3.4,m:2,fx:'quake'},d:n=>`Fire bursts out around you for ${pc(up(2,n))} damage.`},
   wild:{n:'Wildfire',ic:41,b:0,t:3,pas:{burn:.12,crit:.02},d:n=>`Hits burn for ${12*n}% damage. +${2*n}% critical chance.`},
@@ -325,5 +326,5 @@ Object.assign(CLASSES,{
   undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`}}}});
 for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
 const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
-const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Full armor and a helm: 40% less damage taken.'];
-const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>K.cd-(K.cdr||0)*(Math.max(1,n)-1),TOP=5,TIERREQ=[0,3,8,14];
+const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Warbear in full armor: 40% less damage taken, and every 5 seconds it slams the ground for 150% damage within 3 meters.'];
+const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>(K.cd-(K.cdr||0)*(Math.max(1,n)-1))*(K.act&&K.act.trap&&S&&S.tcd?1-S.tcd:1),TOP=5,TIERREQ=[0,3,8,14];
