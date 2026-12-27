@@ -133,6 +133,8 @@ function clean(s){if(!s||!CLASSES[s.cls])return null;
 const tidy=t=>String(t??'').replace(/[^\p{L}\p{N} '._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 const lastName=()=>{try{return tidy(localStorage.getItem(KEY+'name'))}catch(e){return''}};
 function setName(t){P.name=tidy(t);try{localStorage.setItem(KEY+'name',P.name)}catch(e){}}
+// the gear pictures of the areas this hero has reached come in while the game runs, not before it starts
+function gearSheets(){const m=themeOf(P.deep);for(let t=Math.min(9,m+1);t>0;t--)for(const c of[P.cls,'all'])if(GEARART[c].includes(t))load('gear_'+c+'_'+t).catch(()=>{})}
 function save(now){if(!P)return;P.ts=Date.now();slots[P.key]=P;dirty=true;try{localStorage.setItem(KEY+P.key,JSON.stringify(P))}catch(e){}if(now)push()}
 async function push(){if(!cloud||!dirty||cloudBusy||!P)return;cloudBusy=true;dirty=false;cloudT=0;try{await cloud.db.doc('data/users/'+cloud.id+'/'+P.key).set({save:JSON.stringify(P),ts:P.ts})}catch(e){dirty=true}cloudBusy=false}
 // a save has a key, where it is stored, and a place (pos) among the files on the opening screen. the oldest saves are stored under
@@ -218,7 +220,7 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
  mb=null;if(f%10==5){mb={b:any(MINIS),at:0};load(mb.b.k)}
  total=foes.length;if(mb)mb.at=Math.max(3,Math.ceil(total*.4));kinds.forEach(load);lights.forEach(l=>l.p=R1(9));lights.push({x:exit.x,y:exit.y,z:6,r:330,c:3,p:0,ex:1});
  place(start.cx+.5,start.cy+.5,5);if(keep){hero.hp=Math.max(keep.hp,S.maxhp*.3);hero.mp=keep.mp}
- seenMap=new Uint8Array(N*N);mini0=null;track(boss?(f==100?'lord':'boss'):T.mus);say(boss?BOSSES[ti].name:f%10==1?T.name+', floor '+f:'Floor '+f);if(newF)learned(f);if(boss)snd('roar',.7);prune(new Set(foes.map(q=>q.k).concat(kinds,mb?[mb.b.k]:[],boss?BOSSES[ti].call||[]:[])));hud();save()}
+ seenMap=new Uint8Array(N*N);mini0=null;track(boss?(f==100?'lord':'boss'):T.mus);say(boss?BOSSES[ti].name:f%10==1?T.name+', floor '+f:'Floor '+f);if(newF)learned(f);if(boss)snd('roar',.7);gearSheets();prune(new Set(foes.map(q=>q.k).concat(kinds,mb?[mb.b.k]:[],boss?BOSSES[ti].call||[]:[])));hud();save()}
 // tells the player what a floor reached for the first time adds to the forge
 function learned(f,won){const t=themeOf(f),c=P.cls,W=[];
  if(won)W.push(BOSSOF[t]+' armor and accessories');else{const add=(s,b,v)=>{if(recipeAt(c,s,b,t,v)==f)W.push(nameOf({s,b,t,v}))};forgeW(c).forEach(b=>add('main',b,0));if(cls().arm=='knight')add('off','off',0);for(const v of[0,1])for(const s of[...ARMORX,'ring','amulet'])add(s,s,v)}
