@@ -354,7 +354,7 @@ function stepBack(){$('first').hidden=true;CAMP.near=false;titleCards()}
 function titleCards(){if(!picked)picked='knight';const C=CLASSES[picked];
  $('cards').innerHTML=CK.map(k=>`<button class="cc" data-c="${k}" aria-pressed="${CAMP.near&&k==picked}" aria-label="${CLASSES[k].n}"><b>${CLASSES[k].n}</b><small></small></button>`).join('');
  $('cards').querySelectorAll('.cc').forEach(b=>b.onclick=()=>choose(b.dataset.c));
- $('pick').hidden=!CAMP.near;$('ask').hidden=CAMP.near;{const b=$('back');b.classList.toggle('zo',!!CAMP.near);b.textContent=CAMP.near?'':'Save files';b.setAttribute('aria-label',CAMP.near?'Zoom out to see everyone':'Save files')}$('cn').textContent=C.n;$('cn').style.color=TREEC[picked];$('cl').textContent='New character';$('blurb').textContent=C.blurb;$('trees').textContent=C.trees.join(', ');$('prev').disabled=picked==CK[0];$('next').disabled=picked==CK[5];if(!$('go').disabled)$('go').textContent='Begin'}
+ $('pick').hidden=!CAMP.near;$('ask').hidden=CAMP.near;{const b=$('back');b.classList.toggle('zo',!!CAMP.near);b.classList.toggle('ld',!CAMP.near);b.textContent='';b.setAttribute('aria-label',CAMP.near?'Zoom out to see everyone':'Loadouts')}$('cn').textContent=C.n;$('cn').style.color=TREEC[picked];$('cl').textContent='New character';$('blurb').textContent=C.blurb;$('trees').textContent=C.trees.join(', ');$('prev').disabled=picked==CK[0];$('next').disabled=picked==CK[5];if(!$('go').disabled)$('go').textContent='Begin'}
 $('prev').onclick=()=>nextHero(-1);$('next').onclick=()=>nextHero(1);$('back').onclick=()=>CAMP.near?stepBack():showFiles();
 {let x0=null;$('title').addEventListener('pointerdown',e=>{x0=pt(e)[0]});$('title').addEventListener('pointerup',e=>{if(x0==null||!$('me').hidden||!$('first').hidden)return;const d=pt(e)[0]-x0;x0=null;if(CAMP.near&&Math.abs(d)>45)nextHero(d<0?1:-1)});addEventListener('keydown',e=>{if(running||$('title').hidden)return;if(e.key=='ArrowLeft')nextHero(-1);if(e.key=='ArrowRight')nextHero(1);if(e.key=='Escape')stepBack()})}
 // ---------- the opening: the picture with the name, then the three save files, then the camp for a new hero or straight into the town ----------
@@ -385,7 +385,7 @@ function drawCamp(){const sit=pic('camp_sit'),you=pic('camp_you'),dt=1/60,e=calm
  g.imageSmoothingQuality='high';g.drawImage(sit,X(-S),Y(CAMP.top),2*S*K,full*K);
  for(const k of CK){const u=CAMP.up[k]=Math.max(0,Math.min(1,(CAMP.up[k]||0)+(CAMP.near&&k==picked?dt*3:-dt*3)));if(u>0){const s=slice(k);if(s){g.globalAlpha=u*u*(3-2*u);g.drawImage(s,X(A(k)-10*RAD),Y(tan(12)),20*RAD*K,(tan(12)+tan(20))*K)}}}g.globalAlpha=1;
  // the flames, their light on everything, and sparks
- const fl_=1+Math.sin(now*9)*.05+Math.sin(now*23)*.04+Math.sin(now*3.1)*.04,fx=X(0),fy=Y(-.345),m=K/3;g.globalCompositeOperation='lighter';
+ const fl_=1+Math.sin(now*9)*.05+Math.sin(now*23)*.04+Math.sin(now*3.1)*.04,fx=X(0),fy=Y(-.40),m=K/2.45;g.globalCompositeOperation='lighter';
  if(fx>-m*2&&fx<W+m*2){for(let i=0;i<26;i++){const p=(now*(.9+(i%5)*.13)+i*.381)%1,sd=Math.sin(i*12.9)*.17,w=m*(.17*(1-p)+.035),h=w*(1.5+p),x=fx+m*(sd*(1-p*.75)+Math.sin(now*5+i*2)*.035*p),y=fy-m*(p*(.62-Math.abs(sd)*1.4));g.globalAlpha=Math.min(1,p*6)*(1-p)*.62;g.drawImage(FL,x-w,y-h,w*2,h*2)}
   g.globalAlpha=.34*fl_;{const r=m*1.9*fl_;g.drawImage(GF,fx-r,fy-m*.25-r,r*2,r*2)}
   for(let i=0;i<22;i++){const u=(now*(.22+(i%4)*.05)+i*.137)%1,x=fx+m*(Math.sin(i*7+now*.9)*(.05+u*.55)),y=fy-m*(.2+u*2.1),s=1.3+(i%3)*.6;g.globalAlpha=(1-u)*.95;g.fillStyle=i%3?'#ffb04a':'#ffe09a';g.fillRect(x,y,s,s)}}
