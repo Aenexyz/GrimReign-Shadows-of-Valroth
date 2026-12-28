@@ -37,7 +37,7 @@ function strike(){const w=wep().rng,D=dmgNow();bolt(w?hero.aim:near(hero,wep().r
   if(w.fx=='arrows'&&hero.buffs.some(q=>q.k=='rapid')){const L=near(hero,9.5);if(L.length){const from=muzzle();for(const f of L){const l=dist(f,hero)||1;shoot(hero.x,hero.y,(f.x-hero.x)/l,(f.y-hero.y)/l,'arrows',17,D,0,{proc:1,k:w.k||1,gl:'pale',seek:f,from,to:f})}return}}
   shoot(hero.x,hero.y,dx,dy,w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0});if(R1()<S.multi){const a=Math.atan2(dy,dx)+(R1()<.5?-.12:.12);shoot(hero.x,hero.y,Math.cos(a),Math.sin(a),w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0})}return}
  const W=wep(),cut=q=>{for(const f of near(hero,W.reach||1.85)){const d=dist(f,hero),df=Math.abs(((face(f.x-hero.x,f.y-hero.y)-hero.d+12)&7)-4);if(df>(W.reach?2:1)&&d>.7)continue;hurt(f,D*q,(f.x-hero.x)/(d||1),(f.y-hero.y)/(d||1),{proc:1});hitN++}};let hitN=0;
- if(W.twin){cut(.55);hero.second=.11;hero.cut2=()=>cut(.55)}else cut(1);if(hitN)manaHit();
+ const L2=bladesOn();if(L2.length>1){const[p,q]=L2.map(power),m=(p+q)/2;cut(.55*p/m);hero.second=.11;hero.cut2=()=>cut(.55*q/m)}else cut(1);if(hitN)manaHit();
  if(hero.veil){hero.veil=null;poof(hero.x,hero.y)}
  if(S.echo){hero.ec=(hero.ec||0)+1;if(hero.ec>=4){hero.ec=0;const[x,y]=fwd();snd('fireball',.25);auraCone(Math.atan2(y,x),3.3,D*KN.echo(S.echo),0,1)}}}
 // amethyst: once per swing or shot that lands
@@ -380,7 +380,7 @@ function perish(q){const keep=i=>plain(i)||i.name||i.s=='back',L=[...q.bag.map((
  q.bag=q.bag.filter(i=>!out.has(i));for(const k in q.eq)if(out.has(q.eq[k]))delete q.eq[k]}
 function dropAll(){const q={f:fl,gold:P.gold,bag:P.bag,eq:P.eq,mats:P.mats,pot:P.pot,gems:P.gems};perish(q);const some=q.gold||q.bag.length||stacks(q).length||Object.values(q.eq).some(i=>i&&!plain(i));
  if(some){P.graves.push(q);if(P.graves.length>GRAVES)P.graves.shift();loot.push({k:'grave',x:hero.x,y:hero.y,t:0,q,fx:hero.x,fy:hero.y,p:0})}
- P.gold=0;P.bag=[];P.mats={};P.pot={h:[0,0,0,0],m:[0,0,0,0]};P.gems={};P.eq={main:mk(cls().start.main,'main',0,1,0)};P.at=0;P.run=null;save(1)}
+ P.gold=0;P.bag=[];P.mats={};P.pot={h:[0,0,0,0],m:[0,0,0,0]};P.gems={};P.eq={main:mk(cls().start.main,'main',0,1,0)};if(isBlade(P.eq.main))P.eq.off=mk(P.eq.main.b,'main',0,1,0);P.at=0;P.run=null;save(1)}
 function dig(q){const i=P.graves.indexOf(q);if(i<0)return;const got=[...Object.values(q.eq),...q.bag].filter(it=>it&&!plain(it)&&!it.name);P.graves.splice(i,1);P.gold+=q.gold;for(const k in q.mats)mat(k,q.mats[k]);for(const k in q.gems)for(let g=1;g<4;g++)if(q.gems[k][g])gem(k,g,q.gems[k][g]);for(const w of'hm')for(let g=1;g<4;g++)addPot(w,g,q.pot[w][g]);
  P.bag.push(...q.bag);for(const s in q.eq){const it=q.eq[s],o=P.eq[s];if(!it)continue;if(!o||plain(o))P.eq[s]=it;else P.bag.push(it)}if(P.eq.off&&both(P.eq.main)){P.bag.push(P.eq.off);delete P.eq.off}calc();looks=dress();fresh++;say('You have your belongings back',3600,'#ffcf6a');snd('chest',.8);snd('level',.6);save(1);if(got.length&&!over)panel('spoils',{L:got,x:[]})}
 // ---------- the way home: a return scroll, a beaten boss, or walking out of an expedition ----------

@@ -118,17 +118,17 @@ const WEAPONS={
  rod:{n:'Rod',cls:'mage',note:'Fireballs that burst',m:.88,as:.95,rng:{a:'swing',fx:'fireball',k:.75,sp:9,s:'fireball',aoe:1.5},look:rep(['rod',10])},
  staff:{n:'Staff',cls:'mage',note:'Balanced venom bolts',m:1.03,as:1,rng:{a:'swing',fx:'spit',k:.7,sp:10,s:'shock'},look:rep(['staff',10])},
  greatstaff:{n:'Greatstaff',cls:'mage',note:'Slow, wide bursts',m:1.22,as:.74,rng:{a:'swing',fx:'plasmaball',k:.7,sp:9,s:'shock',aoe:2},look:rep(['greatstaff',10])},
- // two shortswords: every swing lands twice. two-handed swords: long reach, wide arc
- twin:{n:'Twin shortswords',cls:'assassin',note:'Two fast hits',m:.86,as:1.42,twin:'off_steel',look:rep(['shortsword',10])},
- fangs:{n:'Venom shortswords',cls:'assassin',note:'Two fast hits that poison',m:.78,as:1.42,poison:.16,twin:'off_venom',look:rep(['as_venom',10])},
- reds:{n:'Bloodletters',cls:'assassin',note:'Two hits, +8% critical chance',m:.92,as:1.2,crit:.08,twin:'off_blood',look:rep(['as_blood',10])},
+ // blades: one hand each, right or left. with one in each hand every swing lands twice. bl: row in art/blades.webp, len: metres. two-handed swords: long reach, wide arc
+ twin:{n:'Shortsword',cls:'assassin',note:'Fast',m:.86,as:1.42,bl:0,len:.7,look:rep(['shortsword',10])},
+ fangs:{n:'Venom dagger',cls:'assassin',note:'Fast, poisons',m:.78,as:1.42,poison:.08,bl:1,len:.6,look:rep(['as_venom',10])},
+ reds:{n:'Bloodletter',cls:'assassin',note:'+4% critical chance',m:.92,as:1.2,crit:.04,bl:2,len:.64,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, stuns',m:1.8,as:.6,stun:.16,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
 // the Gravecaller's wand is a bone wand: shadow instead of ice
 const BONEWAND={...WEAPONS.wand,n:'Bone wand',note:'Fast shadow bolts',rng:{a:'swing',fx:'shadow',k:1,sp:8.5,s:'shadow'}};
 // one hand: the second weapon slot stays free for a shield, and later for a book or an orb
-const ONEHAND=['sword','axe','hammer','wand','rod'],both=it=>!!it&&!ONEHAND.includes(it.b);
+const ONEHAND=['sword','axe','hammer','wand','rod','twin','fangs','reds'],isBlade=it=>!!it&&it.s=='main'&&!!WEAPONS[it.b]&&WEAPONS[it.b].bl!=null,both=it=>!!it&&!ONEHAND.includes(it.b);
 // books and orbs: the second hand of the Gravecaller and the Sorcerer, next to a wand or a rod. No armor and no gem slots, only one or two of four stats, stronger with rarity and version
 const isMag=it=>it.b=='book'||it.b=='orb',MAGST=['mdmg','cdr','mp','reg'],MAGQ=[1,1.35,1.5,2,2.6],MAGV=[1,1.15,1.3],MAGK={mp:1.4,reg:1.4},MAGSURE={book:'cdr',orb:'mdmg'},magLines=q=>q<2?1:2,
  MAGN={book:['spellbook','grimoire','tome'],orb:['orb','seer’s orb','soul orb']};
