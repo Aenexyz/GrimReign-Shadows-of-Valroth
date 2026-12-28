@@ -79,7 +79,7 @@ function draw(){
  if(trip){ground(D*Z,ox,oy);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z)}
  else for(let s=Math.max(0,Math.floor(T/48));s<=Bt/48;s++)for(let x=Math.max(0,s-N+1);x<Math.min(N,s+1);x++){const y=s-x,px=(x-y)*96;if(px<L||px>R0||y<0||y>=N||!bg[y][x])continue;const py=(x+y+1)*48;tile(bg[y][x],px,py);const o=obj[y][x];if(o)vis.push([x+y+1,o,px,py,x,y])}
  const list=[];
- for(const[k,o,px,py]of vis){if(FLAT.has(o)){if(o=='g265'&&fl&&!exit.on){g.globalAlpha=.28;tile(o,px,py);g.globalAlpha=1}else tile(o,px,py)}else list.push({k,f(){const t=tiles[o];if(!t)return;const hide=k>hero.x+hero.y+.2&&t[3]>150&&px-t[4]<hx+35&&px-t[4]+t[2]>hx-35&&py-t[5]<hy-10&&py>hy-20;if(hide)g.globalAlpha=.35;tile(o,px,py);g.globalAlpha=1;if(o=='d151')fire(px,py-66,1.5);else if(o=='g102')fire(px,py-34,1.9)}})}
+ for(const[k,o,px,py]of vis){if(FLAT.has(o)){if(o=='g265'&&fl&&!exit.on){g.globalAlpha=.28;tile(o,px,py);g.globalAlpha=1}else tile(o,px,py)}else list.push({k,f(){const t=tiles[o];if(!t)return;const hide=k>hero.x+hero.y+.2&&t[3]>150&&px-t[4]<hx+35&&px-t[4]+t[2]>hx-35&&py-t[5]<hy-10&&py>hy-20;if(hide)g.globalAlpha=.35;tile(o,px,py);g.globalAlpha=1;if(o=='d151')fire(px,py-34,96);else if(o=='g102')fire(px+1,py-2,158,()=>tile(o,px,py))}})}
  if(!fl)riseCircle();
  // danger circles on the ground
  for(const z of zones){const x=sX(z.x,z.y),y=sY(z.x,z.y),r=z.r*96*1.2,q=z.mine?1:1-z.t/(z.T||1);g.lineWidth=4;g.strokeStyle=z.mine?'#ecc65c80':'#ff4a34';g.fillStyle=z.mine?'#ecc65c18':'#c8201838';g.beginPath();g.ellipse(x,y,r,r*.5,0,0,7);g.fill();g.stroke();if(!z.mine){g.fillStyle='#ff3a2466';g.beginPath();g.ellipse(x,y,r*q,r*.5*q,0,0,7);g.fill()}}
@@ -277,7 +277,12 @@ function ward(h,x,y){const w=allies.find(a=>a.ward&&a.t<(a.a=='die'?.8:1e9)),A=w
  g.save();g.translate(x,y0);g.scale(k,k);g.globalAlpha=al*(h?.9:1);layer(g,w.k,an,w.t,w.d,0,0);if(w.flash>0){g.globalCompositeOperation='lighter';g.globalAlpha=al*w.flash/.25*.8;layer(g,w.k,an,w.t,w.d,0,0)}g.restore();
  if(h&&dead){g.save();g.globalAlpha=1-u;g.fillStyle='#efe4c6';g.strokeStyle='#4a3d28';g.lineWidth=1.5;for(let i=0;i<18;i++){const a=i*2.4,r=40+(70+i%5*26)*e,X=x+Math.cos(a)*r,Y=y-95+Math.sin(a)*r*.8+90*u*u;g.save();g.translate(X,Y);g.rotate(a+u*6);g.beginPath();g.roundRect(-11,-3,22,6,3);g.fill();g.stroke();g.restore()}g.restore()}}
 function label(s,x,y,c){const u=1/Z;g.font='700 '+13.5*u+'px "Alegreya Sans",sans-serif';const w=g.measureText(s).width+10*u;g.fillStyle='#000a';g.fillRect(x-w/2,y-13*u,w,18*u);g.fillStyle=c;g.fillText(s,x,y)}
-function fire(x,y,s){for(let i=0;i<7;i++){const p=(now*1.5+i/7+Math.abs(x)*.013)%1,w=(1-p)*13*s,X=x+Math.sin(now*6+i*2.1+x)*6*s*p,Y=y-p*42*s;g.globalAlpha=(1-p)*.8;g.fillStyle=p<.3?'#ffe39a':p<.6?'#f79a35':'#c4401a';g.beginPath();g.ellipse(X,Y,w*.75,w,0,0,7);g.fill()}g.globalAlpha=1}
+// fire: 40 frames of a simulated flame (art/campfire.webp), wood glowing through it, and embers. (x, y) is where it burns, w how wide
+function fire(x,y,w,logs){const m=img.campfire;if(!m){load('campfire');return}if(!m.i)return;const q=Math.abs(x*.37+y*.71),n=(now*30+q|0)%40,h=w*1.36,sx=n%8*160,sy=(n>>3)*240,put=a=>{g.globalAlpha=a;g.drawImage(m.i,sx,sy,160,240,x-w/2,y-h*.93,w,h)};
+ g.globalCompositeOperation='lighter';const f=1+Math.sin(now*11+q)*.07+Math.sin(now*27+q)*.05,r=w*.62*f;g.globalAlpha=.5;g.drawImage(GF,x-r,y-r*.62,r*2,r*1.1);g.globalCompositeOperation='source-over';
+ put(1);if(logs){g.globalAlpha=.42;logs();g.globalCompositeOperation='lighter';put(.45)}
+ g.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const T=now*(.42+i%3*.09)+i*.37+q,k=T|0,p=T-k,a=Math.sin((k*12.99+i*78.2))*43758.5%1,X=x+a*w*.17+Math.sin(p*7+i*2+k)*w*.07*p,Y=y-w*.25-p*w*(1+.35*Math.abs(a)),s=w*.009*(1.3-p);g.globalAlpha=(1-p)*(1-p)*.95;g.fillStyle=p<.4?'#ffd27a':'#ff7a2a';g.beginPath();g.arc(X,Y,s,0,7);g.fill()}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1}
 const DROPS=[64,88,224,919,920,921,922,923,924,925,926,927,928,929,930,931,932,933,934,935,936,937,938,939,70,910,68,69,911,71];
 // loot jumps out of the monster in an arc, lands, and stays bright on any ground
 // a faint pillar of the gem's own colour, so that you can find it from across the room
