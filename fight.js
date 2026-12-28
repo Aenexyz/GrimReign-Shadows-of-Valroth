@@ -385,17 +385,17 @@ function wound(dmg,by,who=hero,src=by){if(S.fskin&&who===hero){if(src&&src.chl>0
 // ---------- losing it all, and getting it back ----------
 // a fall in the dungeon leaves everything on that floor: gold, bag and worn gear. it lies there until the hero comes back for it
 const SCROLLDROP=.02,plain=it=>it&&!it.q&&it.l==1&&!it.u&&!(it.so||[]).some(Boolean);
-// a quarter of the gear and of everything else is lost for good, another quarter of the gear turns into metal scrap. Jay: the game does not explain this
+// a quarter of the gear and of everything else is lost for good. another quarter of the gear comes back broken (it.bk): gray with a cross, only good for metal scrap
 const LOST=.25,partOf=n=>{const v=n*LOST;return Math.floor(v)+(R1()<v%1?1:0)},scrapN=it=>(it.s=='main'?4:3)+it.q+it.u,gemsBack=(it,put)=>{for(const g of it.so||[])if(g)put(g[0],g[1])};
-function perish(q){const keep=i=>plain(i)||i.name||i.s=='back',L=[...q.bag.map((it,i)=>[it,i]),...Object.entries(q.eq).map(([k,it])=>[it,k])].filter(([it])=>it&&!keep(it));for(let i=L.length-1;i>0;i--){const j=R1(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
- const gone=partOf(L.length),scrap=partOf(L.length),out=new Set;L.slice(0,gone+scrap).forEach(([it,k],i)=>{out.add(it);if(i>=gone){q.mats.s=(q.mats.s||0)+scrapN(it);gemsBack(it,(g,n)=>{(q.gems[g]||(q.gems[g]=[0,0,0,0]))[n]++})}});
- const less=n=>n-partOf(n);q.gold=less(q.gold);for(const k in q.mats){if(k=='s'&&scrap)continue;q.mats[k]=less(q.mats[k]);if(!q.mats[k])delete q.mats[k]}for(const k in q.gems)q.gems[k]=q.gems[k].map(n=>less(n||0));for(const w of'hm')q.pot[w]=q.pot[w].map(n=>less(n||0));
- q.bag=q.bag.filter(i=>!out.has(i));for(const k in q.eq)if(out.has(q.eq[k]))delete q.eq[k]}
+function perish(q){const keep=i=>plain(i)||i.name||i.s=='back'||i.bk,L=[...q.bag.map((it,i)=>[it,i]),...Object.entries(q.eq).map(([k,it])=>[it,k])].filter(([it])=>it&&!keep(it));for(let i=L.length-1;i>0;i--){const j=R1(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
+ const gone=partOf(L.length),scrap=partOf(L.length),out=new Set,bad=[];L.slice(0,gone+scrap).forEach(([it,k],i)=>{out.add(it);if(i>=gone){bad.push(it);gemsBack(it,(g,n)=>{(q.gems[g]||(q.gems[g]=[0,0,0,0]))[n]++})}});
+ const less=n=>n-partOf(n);q.gold=less(q.gold);for(const k in q.mats){q.mats[k]=less(q.mats[k]);if(!q.mats[k])delete q.mats[k]}for(const k in q.gems)q.gems[k]=q.gems[k].map(n=>less(n||0));for(const w of'hm')q.pot[w]=q.pot[w].map(n=>less(n||0));
+ q.bag=q.bag.filter(i=>!out.has(i));for(const k in q.eq)if(out.has(q.eq[k]))delete q.eq[k];for(const it of bad){it.bk=1;it.so=[];q.bag.push(it)}}
 function dropAll(){const q={f:fl,gold:P.gold,bag:P.bag,eq:P.eq,mats:P.mats,pot:P.pot,gems:P.gems};perish(q);const some=q.gold||q.bag.length||stacks(q).length||Object.values(q.eq).some(i=>i&&!plain(i));
  if(some){P.graves.push(q);if(P.graves.length>GRAVES)P.graves.shift();loot.push({k:'grave',x:hero.x,y:hero.y,t:0,q,fx:hero.x,fy:hero.y,p:0})}
  P.gold=0;P.bag=[];P.mats={};P.pot={h:[0,0,0,0],m:[0,0,0,0]};P.gems={};P.eq={main:mk(cls().start.main,'main',0,1,0)};if(isBlade(P.eq.main))P.eq.off=mk(P.eq.main.b,'main',0,1,0);P.at=0;P.run=null;save(1)}
 function dig(q){const i=P.graves.indexOf(q);if(i<0)return;const got=[...Object.values(q.eq),...q.bag].filter(it=>it&&!plain(it)&&!it.name);P.graves.splice(i,1);P.gold+=q.gold;for(const k in q.mats)mat(k,q.mats[k]);for(const k in q.gems)for(let g=1;g<4;g++)if(q.gems[k][g])gem(k,g,q.gems[k][g]);for(const w of'hm')for(let g=1;g<4;g++)addPot(w,g,q.pot[w][g]);
- P.bag.push(...q.bag);for(const s in q.eq){const it=q.eq[s],o=P.eq[s];if(!it)continue;if(!o||plain(o))P.eq[s]=it;else P.bag.push(it)}if(P.eq.off&&both(P.eq.main)){P.bag.push(P.eq.off);delete P.eq.off}calc();looks=dress();fresh++;say('You have your belongings back',3600,'#ffcf6a');snd('chest',.8);snd('level',.6);save(1);if(got.length&&!over)panel('spoils',{L:got,x:[]})}
+ P.bag.push(...q.bag);for(const s in q.eq){const it=q.eq[s],o=P.eq[s];if(!it)continue;if(!o||plain(o))P.eq[s]=it;else P.bag.push(it)}if(P.eq.off&&both(P.eq.main)){P.bag.push(P.eq.off);delete P.eq.off}calc();looks=dress();fresh++;say('You have your belongings back',3600,'#ffcf6a');snd('chest',.8);snd('level',.6);save(1);if(got.length&&!over)panel('spoils',{L:got,x:got.map((it,i)=>it.bk?i:-1).filter(i=>i>=0)})}
 // ---------- the way home: a return scroll, a beaten boss, or walking out of an expedition ----------
 const SCROLLT=5,scrollWait=()=>Math.max(0,SCROLLT-(now-(hero.hitAt??-99))),bossDown=()=>!!(fl&&!trip&&!over&&fl%10==0&&bossRef&&!bossRef.b.mini&&!live(bossRef));
 // reading the scroll: runes light up at the feet, a pillar of light rises, and the hero is gone. A blow breaks it off and the scroll is kept
