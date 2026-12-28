@@ -157,8 +157,7 @@ function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const mine=!o.dot&&!o.ally
  if(!o.dot){shake=Math.max(shake,crit?5:2);if(!f.b)move(f,kx*.2,ky*.2);
   const c={z:'#7c1a14',goblin:'#7c1a14',minotaur:'#7c1a14',antlion:'#8a9a3a',wyvern:'#7c1a14'}[f.snd]||'#cfc3a8';if(sparks.length<140)for(let i=0;i<6;i++)sparks.push({x:f.x,y:f.y,z:50+R1(30),vx:R1(3)-1.5+kx*2,vy:R1(3)-1.5+ky*2,vz:60+R1(90),t:0,c});
   if(own){const c=buff('coat');if(c)venom(f,skillDmg()*c)}
-  if(mine){hero.fightAt=now;const q=buff('ls')+(S.drink?S.drink*(f.b?.5:1):0);if(q)heal(n*q);
-   if(crit&&S.ruth&&!o.fu&&!(hero.ruT>0)&&f.hp>0&&R1()<WA.ruth(S.ruth)){hero.ruT=2;waves.push({k:'slit',x:f.x,y:f.y,sc:f.sc,t:0,l:.35,c:BLOODC});hurt(f,dmgNow()*up(1,S.ruth),kx,ky,{skill:1,fu:1});if(!live(f))return n}}
+  if(mine){hero.fightAt=now;const q=buff('ls')+(S.drink?S.drink*(f.b?.5:1):0);if(q)heal(n*q);}
   if(!o.ally){if(S.ls)heal(n*S.ls);
    // gem and passive effects
    if(S.burn){f.burn={t:3,d:Math.max(f.burn?f.burn.d:0,n*S.burn/3)}}if(S.poison)f.pois={t:3+S.vdur,d:Math.max(f.pois?f.pois.d:0,n*S.poison*(1+S.vdmg))};
@@ -301,7 +300,9 @@ function hunt(dt){smokeTick(dt);if(renT>0)renT-=dt;if(hero.fgT>0)hero.fgT-=dt;he
 // ---------- the Warrior ----------
 const BLOODC=['#7a0c0c','#ff3a24','#ffe2c8'],JUMPT=.62;let undT=0;
 function gore(f,n){if(sparks.length<150)for(let i=0;i<n;i++)sparks.push({x:f.x,y:f.y,z:45+R1(40),vx:R1(4)-2,vy:R1(4)-2,vz:40+R1(130),t:.2,c:any(['#c01c14','#e0382a','#7c1a14'])})}
-function warblood(dt){if(undT>0)undT-=dt;if(hero.ruT>0)hero.ruT-=dt;const over5=1+S.primal,calm=now-Math.max(hero.fightAt??-99,hero.hitAt??-99)>5,rg=p=>heal(S.maxhp*p*over5,1);
+// life a second right now: Strength, and Savage Vigor for every 3% of life that is missing
+const lifeReg=()=>(S.hreg+(S.vigor&&hero?WA.vigor(S.vigor)*Math.floor((1-hero.hp/S.maxhp)*100/3+1e-6):0))*(1+S.hrec);
+function warblood(dt){if(undT>0)undT-=dt;const over5=1+S.primal,calm=now-Math.max(hero.fightAt??-99,hero.hitAt??-99)>5,rg=p=>heal(S.maxhp*p*over5,1);
  if(S.titan){if(!hero.tit&&S.maxhp>S.max0){S.maxhp=S.max0;hero.hp=Math.min(hero.hp,S.maxhp)}if(!hero.tit&&hero.hp>0&&hero.hp<S.max0*.3){hero.tit=1;S.maxhp=Math.round(S.max0*1.1);hero.hp+=S.max0*.1;float(hero,'Titan’s Blood','#ffb070')}else if(hero.tit&&hero.hp>S.max0*.6){hero.tit=0;S.maxhp=S.max0;hero.hp=Math.min(hero.hp,S.maxhp)}}
  if(hero.dare>0)hero.dare-=dt;
  if(hero.buffs.some(b=>b.k=='unchain')){if((hero.uck=(hero.uck??.98)-dt)<=0){hero.uck+=1;const q=Math.min(hero.hp-1,S.maxhp*.03);if(q>0){hero.hp-=q;float(hero,'-'+Math.round(q),'#ff6a55');gore(hero,5);if(S.fury)hero.rage=Math.min(100,(hero.rage||0)+q/S.maxhp*200)}}}else hero.uck=.98;
@@ -431,7 +432,7 @@ function update(dt){
  if(hero.burn&&!over){const q=hero.burn;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hero.hitAt=now;const n=soak(Math.max(1,Math.round(q.d*.75)));if(n){hero.hp=Math.max(1,hero.hp-n);float(hero,'-'+n,'#ff9a4a')}hud()}if(q.t<=0)hero.burn=0}for(const k in cool)cool[k]-=dt;for(const b of hero.buffs)b.t-=dt;hero.buffs=hero.buffs.filter(b=>b.t>0);
  if(homing(dt))return;
  if(unyT>0)unyT-=dt;if(hero.uny>0)hero.uny-=dt;if(!over){divine(dt);relics(dt);shadows(dt);warblood(dt);hunt(dt);weave(dt);wonders(dt)}
- if(!over){hero.mp=Math.min(S.maxmp,hero.mp+S.reg*dt*(fl?1:5));if(S.hreg&&hero.hp>0)hero.hp=Math.min(S.maxhp,hero.hp+S.hreg*(1+S.hrec)*dt)}
+ if(!over){hero.mp=Math.min(S.maxmp,hero.mp+S.reg*dt*(fl?1:5));if(hero.hp>0&&hero.hp<S.maxhp)hero.hp=Math.min(S.maxhp,hero.hp+lifeReg()*dt)}
  if(!over){
   let sx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),sy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
   if(trip){think();sx=bot.x;sy=bot.y}if(hero.chg){drawBow(dt,sx,sy);sx=sy=0}if(hero.home)sx=sy=0;

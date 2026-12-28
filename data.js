@@ -205,7 +205,8 @@ const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 const GR={leg:n=>.02+.01*n,tid:n=>.1+.05*n,tih:n=>.015+.005*n,offh:n=>.016+.004*n,hin:n=>.08+.03*n,hout:n=>.06+.02*n,bond:n=>.08+.04*n,soulm:n=>.01+.004*n,soul:n=>.15+.07*n,souls:8};
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
-const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
+const pct2t=v=>String(Math.round(v*100)/100);
+const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),vigor:n=>.1+.05*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a mirage kill, arrows of Starfall, reach of the bear's taunt
 const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,star:n=>16+4*n,taunt:n=>3+.5*(n-1)};
 // growth of an ultimate, ten ranks
@@ -335,7 +336,8 @@ Object.assign(CLASSES,{
   drinker:{n:'Blood Drinker',ic:5,b:0,t:2,pas0:{drink:.04},pas:{drink:.01},d:n=>`Heal ${4+n}% of the damage your hits deal. Half as much from bosses.`},
   unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. Each kill makes it last 1 second longer, up to 5 seconds more. It costs you 3% of your life each second.`},
   rupture:{n:'Rupture',ic:38,b:1,t:0,mp:12,cd:14,act:{t:'rupture',one:1,r:3.2,m:2,dot:.3,dur:6},d:n=>`Tear one enemy open for ${pc(up(2,n))} damage. It bleeds for ${pc(up(.3,n))} damage each second for 6 seconds. Half as much again if you are below 40% life.`},
-  ruthless:{n:'Ruthless Carnage',ic:1,b:1,t:0,pas:{ruth:1},d:n=>`A critical hit has a ${pc(WA.ruth(n))} chance to strike again for ${pc(up(1,n))} damage. At most once every 2 seconds.`},
+  // the key is older than the skill: saved heroes keep their points in it
+  ruthless:{n:'Savage Vigor',ic:1,b:1,t:0,pas:{hpF:20,vigor:1},d:n=>`+${20*n} life. For every 3% of your life that is missing, you regain ${pct2t(WA.vigor(n))} life a second.`},
   skull:{n:'Skull Crusher',ic:39,b:1,t:1,mp:16,cd:18,act:{t:'skull',one:1,r:3.2,m:2.8,stun:2},d:n=>`Smash one enemy for ${pc(up(2.8,n))} damage, break off its attack and stagger it for 2 seconds. Stunned enemies take 40% more. Bosses recover sooner.`},
   fury:{n:'Unyielding Rage',ic:37,b:1,t:1,pas:{fury:1},d:n=>`Every 1% of your life you lose gives 2 Rage. At 100 Rage your next attack skill deals +${pc(WA.fury(n))} damage. Rage fades after 5 seconds without a fight.`},
   ewrath:{n:'Executioner’s Wrath',ic:33,b:1,t:2,mp:22,cd:20,act:{t:'ewrath',one:1,r:3.2,m:3.5},d:n=>`A brutal strike at one enemy for ${pc(up(3.5,n))} damage. Below 30% life it takes twice as much. If it dies from the blow, you regain 15% life.`},
