@@ -76,3 +76,29 @@ const NPCS=[
   {t:'An honest exhibit',f:84,say:'I have been thinking. No more fragments of nothing. I want a museum. Real things, true labels, their names on the wall. Maren. Ilse. Tam. Bring me twenty horns for the door, and I will charge what people can pay.',o:{t:'mat',i:8,n:20},end:'I wrote the labels myself. I did not make anything up. It was surprisingly hard and I should like to do it again.',r:{g:12000,xp:15,gem:['amethyst',3]}}]},
  {id:'corin',k:'peasant_man2',name:'Corin',role:'Bounty board',x:12,y:18,d:1,shop:'bounty',
   idle:'New names go up as soon as the old ones come down.',q:[]}];
+
+// ===================== THE DAILY QUEST BOARD =====================
+// Three quests a day for each hero, new ones at midnight on the player's own clock: one hunt, one harder fight, one errand.
+// P.dq: {d:day, r:how often refreshed today, s:looked at, q:[{k:kind, n:needed, c:done so far, o:reward taken, th:area, g:gold, x:XP, e:extra}]}
+const nice=n=>{const p=10**Math.max(0,Math.floor(Math.log10(n))-1);return Math.max(1,Math.round(n/p)*p)},someOf=(...a)=>a[Math.random()*a.length|0];
+const DAILY={
+ kill:{s:0,t:q=>`Defeat ${q.n} monsters in the dungeon`,n:()=>someOf(60,75,90)},
+ area:{s:0,t:q=>`Defeat ${q.n} monsters in the ${THEMES[q.th].name}`,n:()=>someOf(40,50,60)},
+ champ:{s:1,t:q=>`Defeat ${q.n} champions`,n:()=>someOf(3,4,5)},
+ boss:{s:1,t:q=>`Defeat ${q.n} bosses or mini bosses`,n:()=>2,ok:()=>P.deep>=6},
+ down:{s:1,t:q=>`Take the way down ${q.n} times`,n:()=>someOf(3,4,5),ok:()=>P.deep<96},
+ trip:{s:1,t:q=>`Defeat ${q.n} monsters on expeditions`,n:()=>someOf(100,120,150),ok:()=>P.level>=12},
+ gold:{s:2,t:q=>`Pick up ${GOLDF(q.n)} gold`,n:()=>Math.ceil(nice(BAL.gold(P.deep)*someOf(35,45,55))/10)*10},
+ mat:{s:2,t:q=>`Pick up ${q.n} materials`,n:()=>someOf(20,25,30)},
+ craft:{s:2,t:q=>`Craft ${q.n} pieces of gear`,n:()=>2,ok:()=>P.deep>=4},
+ up:{s:2,t:q=>`Enhance your gear ${q.n} times`,n:()=>3,ok:()=>P.deep>=6}};
+const DAILYPAY=[[60,24],[80,30],[45,16]]; // gold and XP of the three places on the board, counted in ordinary monsters of the hero's deepest floor
+const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+const dailyLeft=()=>{const d=new Date,e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),m=Math.max(1,Math.ceil((e-d)/6e4));return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
+function rollDaily(old=[]){return[0,1,2].map(s=>{const all=Object.keys(DAILY).filter(k=>DAILY[k].s==s&&(!DAILY[k].ok||DAILY[k].ok())),L=all.filter(k=>!old.some(q=>q.k==k)),k=someOf(...(L.length?L:all)),f=P.deep,t=themeOf(f),q={k,c:0,o:0,th:k=='area'?Math.max(0,t-someOf(0,0,1)):t,g:nice(BAL.gold(f)*DAILYPAY[s][0]*(.9+Math.random()*.2)),x:nice(BAL.xp(f)*DAILYPAY[s][1])};q.n=DAILY[k].n();
+ q.e=s==0?['m',t,someOf(6,8,10)]:s==1?['g',anyGem(),gemQ(f)]:someOf(['m','rs',1],['m','s',12],['m','f',4]);return q})}
+function dailyPay(q){q.o=1;P.gold+=q.g;gainXp(q.x);if(q.e[0]=='g')gem(q.e[1],q.e[2],1);else mat(q.e[1],q.e[2])}
+// called while the hero is in town: a new day brings new quests, and pays what was finished but not collected
+function daily(){const d=today(),D=P.dq;if(D&&D.d>=d&&D.d-d<2)return D;if(D){const L=D.q.filter(q=>q.c>=q.n&&!q.o);L.forEach(dailyPay);if(L.length)say('Yesterday’s quest rewards are in your bag',4200)}P.dq={d,r:0,s:0,q:rollDaily()};return P.dq}
+function dqTick(k,n=1,th){const D=P&&P.dq;if(!D)return;for(const q of D.q)if(q.k==k&&!q.o&&q.c<q.n&&(k!='area'||q.th==th)){q.c=Math.min(q.n,q.c+n);if(q.c>=q.n){say('Daily quest done: '+DAILY[k].t(q),3600,'#ffd34a');snd('level',.45)}}}
+const dailyCost=()=>nice(BAL.gold(P.deep)*60)*2**Math.min(12,P.dq.r);

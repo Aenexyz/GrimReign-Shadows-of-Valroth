@@ -22,10 +22,11 @@ const live=f=>f.a!='die';
 function drink(w='h'){if(over||!running||trip&&!carries(w))return false;const g=potUse(w),H=w=='h',cd=H?'pcd':'mcd';if(!g||hero[cd]>0||(H?hero.hp>=S.maxhp:hero.mp>=S.maxmp-.5))return false;P.pot[w][g]--;hero[cd]=5;if(H){const v=Math.round(S.maxhp*POTV[g]*(1+S.hrec));hero.hp=Math.min(S.maxhp,hero.hp+v);float(hero,'+'+v,'#8fce7c')}else{const v=Math.round(S.maxmp*POTV[g]);hero.mp=Math.min(S.maxmp,hero.mp+v);float(hero,'+'+v+' mana','#8ab4ff')}snd('potion');hud();return true}
 const near=(p,m,see=1)=>foes.filter(f=>live(f)&&dist(f,p)<m+(f.sc-1)*.3&&(!see||sees(p,f))).sort((a,b)=>dist(a,p)-dist(b,p));
 // Bram's anvil opens the forge directly; whichever is closer, he or the anvil, answers the button
+const atBoard=()=>{if(fl)return false;const d=Math.hypot(BOARD.x-hero.x,BOARD.y-hero.y);return d<1.75&&d<Math.hypot(ANVIL.x-hero.x,ANVIL.y-hero.y)&&!NPCS.some(n=>Math.hypot(n.wx-hero.x,n.wy-hero.y)<d)};
 const atBank=()=>!fl&&Math.hypot(BANK.x-hero.x,BANK.y-hero.y)<1.9;
 const ANVIL={x:11.5,y:23.5},atAnvil=()=>{if(fl)return false;const d=Math.hypot(ANVIL.x-hero.x,ANVIL.y-hero.y);return d<1.9&&!NPCS.some(n=>Math.hypot(n.wx-hero.x,n.wy-hero.y)<d)};
 const chat=()=>fl?null:NPCS.find(n=>Math.hypot(n.wx-hero.x,n.wy-hero.y)<1.9);
-function press(){if(!running||over||trip||boxOpen())return;if(atAnvil()){snd('metal',.5);panel('forge');release();return}if(atBank()){snd('chest',.6);panel('bank');release();return}const c=chat();if(c){talk(c);release();return}if(!fl&&exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.2){panel('gate');release();return}if(!fl&&Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<2.4){panel('exped');release();return}swing()}
+function press(){if(!running||over||trip||boxOpen())return;if(atBoard()){snd('page',.8);panel('board');release();return}if(atAnvil()){snd('metal',.5);panel('forge');release();return}if(atBank()){snd('chest',.6);panel('bank');release();return}const c=chat();if(c){talk(c);release();return}if(!fl&&exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.2){panel('gate');release();return}if(!fl&&Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<2.4){panel('exped');release();return}swing()}
 function swing(){if(hero.night)return;if(hero.home||hero.cd>0||hero.dash>0)return;hero.idle=0;const w=wep().rng,b=near(hero,w?9.5:(wep().reach||1.85)+.85)[0];if(b)hero.d=face(b.x-hero.x,b.y-hero.y);hero.aim=b;const as=S.as*(1+buff('as'));
  hero.a=w?w.a:'swing';hero.t=0;hero.rate=Math.max(1,as);hero.cd=(w?.6:.46)/as;hero.struck=false;snd(w?w.s:'swing',.45)}
 const fwd=()=>{const a=(hero.d-4)*Math.PI/4;let dx=Math.cos(a)/2+Math.sin(a),dy=Math.sin(a)-Math.cos(a)/2;const l=Math.hypot(dx,dy);return[dx/l,dy/l]};
@@ -178,6 +179,7 @@ function kill(f){f.a='die';f.t=0;if(!over&&S.wildf&&f.burn){const L=near(f,4,0).
  if(S.souls&&!over&&dist(f,hero)<8){hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*GR.soulm(S.souls));waves.push({k:'soul',x0:f.x,y0:f.y,t:0,l:.55});if((hero.souls||0)<GR.souls&&(hero.souls=(hero.souls||0)+1)==GR.souls){float(hero,'8 souls','#bfe6ff');snd('level',.35)}}
  if(S.onkill&&!over){heal(S.maxhp*S.onkill);hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.onkill)}
  if(trip)tripKill();else{tick4('kill',q,ti);if(f.champ)tick4('champ',q)}
+ if(trip)dqTick('trip');else{dqTick('kill');dqTick('area',1,ti);if(f.champ)dqTick('champ')}if(f.b)dqTick('boss');
  const G=BAL.gold(f.th)*(1+S.gold);
  if(R1()<COREDROP[f.b?f.b.mini?1:2:0]*S.drop*(trip?.25:1))toss(f,'mat',1,'co');
  if(R1()<SCROLLDROP*(trip?.25:1))toss(f,'mat',1,'rs');
@@ -210,8 +212,8 @@ function pick1(o){const R=o.k=='grave'?null:P.run;if(!R)return pick2(o);const n=
  R.gold+=P.gold-g;if(P.bag.length>n&&R.bag.length<RUNCAP)R.bag.push(P.bag[P.bag.length-1]);
  for(const e of stacks()){const[t,k,q]=e,d=holdN(P,e)-(c.get(e.join('_'))||0);if(d<=0)continue;if(t=='p')R.pot[k][q]+=d;else if(t=='g')(R.gems[k]||(R.gems[k]=[0,0,0,0]))[q]+=d;else R.mats[k]=(R.mats[k]||0)+d}}
 function pick2(o){o.got=1;if(o.k=='grave')dig(o.q);else if(o.k=='pot'){addPot(o.i[0],o.i[1],o.n);float(hero,potName(...o.i),o.i[0]=='h'?'#ff8a78':'#8ab4ff');snd('potion',.35)}
- else if(o.k=='gold'){P.gold+=o.n;if(trip)trip.got.g+=o.n;float(hero,'+'+GOLDF(o.n)+' gold','#ecc65c');snd('coins',.4)}
- else if(o.k=='mat'){mat(o.i,o.n);if(trip)trip.got.m[o.i]=(trip.got.m[o.i]||0)+o.n;float(hero,'+'+o.n+' '+matName(o.i,o.n),lootC(o));snd('metal',.25)}
+ else if(o.k=='gold'){P.gold+=o.n;dqTick('gold',o.n);if(trip)trip.got.g+=o.n;float(hero,'+'+GOLDF(o.n)+' gold','#ecc65c');snd('coins',.4)}
+ else if(o.k=='mat'){mat(o.i,o.n);if(o.i!='rs')dqTick('mat',o.n);if(trip)trip.got.m[o.i]=(trip.got.m[o.i]||0)+o.n;float(hero,'+'+o.n+' '+matName(o.i,o.n),lootC(o));snd('metal',.25)}
  else if(o.k=='tro'){mat(o.i,o.n);say(troName(o.i),2600,lootC(o));snd('level',.4)}
  else if(o.k=='gem'){gem(o.i,o.g,1);if(trip)trip.got.gem++;say(GRADE[o.g]+' '+GEMS[o.i].n+': '+GEMS[o.i].t,2600,lootC(o));snd('loot',.6)}
  else if(o.k=='gear'){if(used()<SLOTN){P.bag.push(o.i);fresh++;say(nameOf(o.i)+', '+RAR[o.i.q][0],3400,lootC(o))}else{scrapOf(o.i);say('Your bag is full',2000)}if(trip)trip.got.gear=(trip.got.gear||0)+1;snd('metal');snd('loot',.7)}
@@ -391,7 +393,7 @@ function youDied(){if(!over||!running||!fl)return;$('died').hidden=false;$('rise
 function fallen(){$('died').hidden=true;if(!over||!running||!fl)return;const t=trip,m=t?`${t.A.name}: ${t.sum||0} beaten`:P.graves.some(q=>q.f==fl)?`Your belongings lie on floor ${fl}`:`You fell on floor ${fl}`;trip=null;P.run=null;auto=false;if(boxOpen())closePanel();calc();looks=dress();town();hero.x=RISE.x;hero.y=RISE.y;hero.d=6;cam=null;hero.inv=2;RISE.t=0;burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');fade();say(m,5200);save(1);hud()}
 
 function descend(){const f=fl;
- if(f>=100){goHome();return}dungeon(f+1);fade()}
+ if(f>=100){goHome();return}dqTick('down');dungeon(f+1);fade()}
 
 // ===================== EACH FRAME =====================
 let now=0;
