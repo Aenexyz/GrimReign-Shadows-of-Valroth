@@ -385,10 +385,10 @@ function wound(dmg,by,who=hero,src=by){if(S.fskin&&who===hero){if(src&&src.chl>0
 // ---------- losing it all, and getting it back ----------
 // a fall in the dungeon leaves everything on that floor: gold, bag and worn gear. it lies there until the hero comes back for it
 const SCROLLDROP=.02,plain=it=>it&&!it.q&&it.l==1&&!it.u&&!(it.so||[]).some(Boolean);
-// a quarter of the gear and of everything else is lost for good. another quarter of all gear, worn and in the bag, starter pieces too, always rounded down, comes back broken (it.bk): gray with a cross, only good for metal scrap
+// a quarter of the gear and of everything else is lost for good. another quarter of all gear, worn and in the bag, starter pieces too, rounded down but never less than one piece, comes back broken (it.bk): gray with a cross, only good for metal scrap
 const LOST=.25,partOf=n=>{const v=n*LOST;return Math.floor(v)+(R1()<v%1?1:0)},scrapN=it=>it.br?1:(it.s=='main'?4:3)+it.q+it.u,gemsBack=(it,put)=>{for(const g of it.so||[])if(g)put(g[0],g[1])};
 function perish(q){const keep=i=>i.name||i.s=='back'||i.bk||i.br,L=[...q.bag.map((it,i)=>[it,i]),...Object.entries(q.eq).map(([k,it])=>[it,k])].filter(([it])=>it&&!keep(it));for(let i=L.length-1;i>0;i--){const j=R1(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
- const scrap=Math.floor(L.length*LOST),fine=L.filter(([it])=>!plain(it)).length,out=new Set,bad=[];for(const it of[...q.bag,...Object.values(q.eq)])if(it&&it.br&&!it.bk){out.add(it);bad.push(it)}for(const[it]of L.slice(0,scrap)){out.add(it);bad.push(it);gemsBack(it,(g,n)=>{(q.gems[g]||(q.gems[g]=[0,0,0,0]))[n]++})}
+ const fine=L.filter(([it])=>!plain(it)).length,out=new Set,bad=[];for(const it of[...q.bag,...Object.values(q.eq)])if(it&&it.br&&!it.bk){out.add(it);bad.push(it)}const scrap=Math.max(bad.length?0:1,Math.floor(L.length*LOST));for(const[it]of L.slice(0,scrap)){out.add(it);bad.push(it);gemsBack(it,(g,n)=>{(q.gems[g]||(q.gems[g]=[0,0,0,0]))[n]++})}
  for(const[it]of L.slice(scrap).filter(([it])=>!plain(it)).slice(0,partOf(fine)))out.add(it);
  const less=n=>n-partOf(n);q.gold=less(q.gold);for(const k in q.mats){q.mats[k]=less(q.mats[k]);if(!q.mats[k])delete q.mats[k]}for(const k in q.gems)q.gems[k]=q.gems[k].map(n=>less(n||0));for(const w of'hm')q.pot[w]=q.pot[w].map(n=>less(n||0));
  q.bag=q.bag.filter(i=>!out.has(i));for(const k in q.eq)if(out.has(q.eq[k]))delete q.eq[k];for(const it of bad){it.bk=1;it.so=[];q.bag.push(it)}}
