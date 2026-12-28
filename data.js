@@ -305,7 +305,7 @@ Object.assign(CLASSES,{
   instinct:{n:'Deadly Instinct',ic:5,b:0,t:2,pas0:{cd:.2},pas:{cd:.1},d:n=>`+${20+10*n}% critical damage.`},
   execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Leap out of the shadows at one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
   merc:{n:'Merciless Executioner',ic:12,b:0,t:3,pas0:{merc:.19},pas:{merc:.06},d:n=>`Your skills and critical hits deal ${19+6*n}% more damage to enemies below 30% life.`},
-  sdash:{n:'Shadow Dash',ic:9,b:1,t:0,mp:12,cd:12,act:{t:'dash',dist:8,m:1,back:1,sh:1},d:n=>`Dash up to 8 meters for ${pc(up(1,n))} damage and leave a shadow behind. Use it again within 4 seconds to return, for ${pc(up(1.8,n))} on the way. The return always strikes critically, or poisons instead while Venomous Blades is active.`},
+  sdash:{n:'Shadow Dash',ic:9,b:1,t:0,mp:12,cd:12,act:{t:'dash',dist:5,m:1,back:1,sh:1},d:n=>`Dash up to 5 meters for ${pc(up(1,n))} damage and leave a shadow behind. Use it again within 4 seconds to return, for ${pc(up(1.8,n))} on the way. The return always strikes critically, or poisons instead while Venomous Blades is active.`},
   affin:{n:'Shadow Affinity',ic:13,b:1,t:0,pas0:{spd:.085,shadow:.09},pas:{spd:.015,shadow:.06},d:n=>`+${pct2(8.5+1.5*n)}% run speed, +${9+6*n}% damage with shadow skills.`},
   veil2:{n:'Shadow Veil',ic:29,b:1,t:1,mp:16,cd:20,act:{t:'veil',dur:4,durr:.5,sh:1},d:n=>`Enemies cannot see you for ${pct2(4+.5*(n-1))} seconds. Your next attack is a sure critical hit for ${pc(AS.veil(n))} damage or more, and ends the veil.`},
   silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{fresh:.19,invis:.15},pas:{fresh:.06,invis:.05},d:n=>`+${19+6*n}% damage to enemies above 70% life, +${15+5*n}% damage while invisible.`},
@@ -343,3 +343,5 @@ for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
 const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
 const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Warbear in full armor: 40% less damage taken, and every 5 seconds it slams the ground for 150% damage within 3 meters.'];
 const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>(K.cd-(K.cdr||0)*(Math.max(1,n)-1))*(K.act&&K.act.trap&&S&&S.tcd?1-S.tcd:1),TOP=5,TIERREQ=[0,3,8,14];
+// every skill has its own picture: art/sk_<class>.webp, 6 across and 4 down, the 18 skills in the order they stand above, then the ultimate
+for(const c in CLASSES){let n=0;for(const k in CLASSES[c].sk){const K=CLASSES[c].sk[k];K.ic='sk:'+c+':'+(K.ult?18:n++)}}
