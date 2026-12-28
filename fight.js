@@ -110,6 +110,7 @@ function cast(k){if(recall(k))return true;if(hero&&hero.chg&&running&&!over&&!(b
    if(A.boom)o.end=(x,y)=>{snd('fireball',.9);snd('gravehit',.6);shake=Math.max(shake,11);burst('fx_blast',x,y,.95,-20);waves.push({k:'ring',x,y,r:A.boom,t:0,l:.5,crack:R1(6),c:'255,140,50'});for(const e of near({x,y},A.boom,0)){const l=dist(e,{x,y})||1;hurt(e,e.hp>e.mhp*.7?D*1.25:D,(e.x-x)/l,(e.y-y)/l,{skill:1})}};
    else o.fn=e=>{shake=Math.max(shake,8);waves.push({k:'slit',x:e.x,y:e.y,sc:e.sc,t:0,l:.35,c:BLOODC});gore(e,14);hurt(e,e.b?D*1.3:D,dx,dy,{skill:1});if(live(e))e.bleed={t:5,d:Math.max(e.bleed?e.bleed.d:0,skillDmg()*up(A.dot,n)),a:0}};
    shoot(hero.x,hero.y,dx,dy,'arrows',A.sp,D,0,o);snd('shoot',.9);if(A.big)snd('swing',.6)}}
+ else if(T=='smoke'){const d=RA.smkT(n),r=A.r+(S.prep?1:0);hero.a='swing';hero.smk={x:hero.x,y:hero.y,r,t:d,T:d,ch:RA.smkC(n),seen:new Set()};hero.buffs=hero.buffs.filter(b=>b.k!='smoke').concat({k:'smoke',t:d,T:d,dodge:RA.smkD(n)});snd('fireball',.35);snd('page',.8);snd('potion',.5);waves.push({k:'ring',x:hero.x,y:hero.y,r,t:0,l:.4,c:'190,195,205'})}
  else if(T=='trap'){const l=tg?Math.min(A.reach,dist(tg,hero)):2.5;let q=l;while(q>.4&&!free(hero.x+dx*q,hero.y+dy*q,.15))q-=.2;hero.a='swing';(hero.traps=hero.traps||[]).push({x0:hero.x,y0:hero.y,x:hero.x+dx*q,y:hero.y+dy*q,t:0,arm:.3+.5/(1+S.tarm),life:15+S.prept,trig:A.trig+(S.prep?1:0),r:A.r,D:D*(1+S.prepd),root:A.dead?A.root:up(A.root,n),dead:A.dead,dot:A.dot?skillDmg()*up(A.dot,n)*(1+S.prepd):0});snd('metal',.5);snd('swing',.3)}
  else if(T=='decoy'){for(const a of allies)if(a.decoy)a.a='die';const hp=Math.round(S.maxhp*.5);let x=hero.x+dx*1.3,y=hero.y+dy*1.3;if(!free(x,y)){x=hero.x;y=hero.y}allies.push({id:k,decoy:1,x,y,hp,mhp:hp,d:hero.d,a:'stance',t:0,sc:1,life:A.dur,k0:0,pull:A.pull,r:A.r,D});poof(x,y);snd('page',.6);snd('heal',.4)}
  else if(T=='hawk'){const f=near(hero,9).sort((a,b)=>rankF(b)-rankF(a))[0];hero.d=face(f.x-hero.x,f.y-hero.y);hero.hawk={tg:f,x:f.x,y:f.y,n:0,t:0,D,wk:.08+.02*n,w:R1(6)};snd('wyvernhit',.4)}
@@ -270,7 +271,14 @@ function drawBow(dt,sx,sy){const c=hero.chg;if(!fl){hero.chg=null;return}const t
 function loose(){const c=hero.chg;hero.chg=null;if(!c)return;const u=Math.min(1,c.t/c.T),full=u>=1,D=c.D*(full?1:.2+.6*u),K=sksOf()[c.k];cool[c.k]=cdOf(K,P.sk[c.k])*(1-S.cdr);bolt(near(hero,c.reach)[0]);
  hero.a='shoot';hero.t=.2;hero.struck=true;hero.cd=.25;shake=Math.max(shake,full?11:4);snd('shoot',1);if(full){snd('fireball',.5);waves.push({k:'ring',x:hero.x,y:hero.y,r:1.7,t:0,l:.35,c:'190,255,170'})}
  shoot(hero.x,hero.y,c.dx,c.dy,'arrows',c.sp,D,0,{skill:1,k:full?2:1.3,wide:full?.3:.1,from:muzzle(),far:c.reach,pierce:1,keep:S.quiver?RA.keep(S.quiver):.7,gl:full?'charge':'pale'});hud()}
-function hunt(dt){if(renT>0)renT-=dt;if(hero.fgT>0)hero.fgT-=dt;hero.idle=(hero.idle||0)+dt;
+// Smoke Bomb: whoever is in the cloud, or walks into it, is tested once
+function smokeTick(dt){const c=hero.smk;if(!c)return;for(const f of near(c,c.r,0))if(!c.seen.has(f)){c.seen.add(f);f.awake=true;if(R1()<c.ch){const s=c.T*(f.b?.5:1);f.cf=s;f.ct=0;f.vol=f.rush=0;f.trp=Math.max(f.trp||0,s+3);if(f.a!='hit'){f.a='stance';f.t=0}}}if((c.t-=dt)<=0)hero.smk=null}
+// a confused enemy staggers about, looks the wrong way and strikes at nothing
+function dizzy(f,dt){f.cf-=dt;f.t+=dt;f.cd=Math.max(f.cd-dt,.25);const an=atlas[f.k][f.a],dur=an?an.d/1000:.4;if(f.a=='hit'){if(f.t>.2){f.a='stance';f.t=0}return}
+ if(f.a==f.atk||f.a=='swing'){if(!f.struck&&f.t>dur*.5){f.struck=true;snd('swing',.2);if(f.shot)shoot(f.x,f.y,f.cx,f.cy,f.shot,6.5,f.dmg,1,{by:f,fs:f.sc,to:0})}if(f.t>dur){f.a='stance';f.t=0}return}
+ if((f.ct-=dt)<=0){const a=R1(6.283),z=R1();f.cx=Math.cos(a);f.cy=Math.sin(a);f.d=face(f.cx,f.cy);f.ct=.45+R1(.6);f.cgo=z<.6&&f.sp>0;if(z>.72){f.a=f.shot?f.atk:'swing';f.t=0;f.struck=false;return}}
+ if(f.cgo&&!(f.root>0)){if(f.a!='run'){f.a='run';f.t=0}move(f,f.cx*f.sp*.6*dt,f.cy*f.sp*.6*dt)}else if(f.a!='stance'){f.a='stance';f.t=0}}
+function hunt(dt){smokeTick(dt);if(renT>0)renT-=dt;if(hero.fgT>0)hero.fgT-=dt;hero.idle=(hero.idle||0)+dt;
  if(S.patient&&fl&&!hero.ph&&hero.idle>=RA.wait(S.patient)){hero.ph=1;snd('level',.4);float(hero,'Ready','#ffe08a')}
  if(S.renew&&fl&&renT<=0&&hero.hp>0&&hero.hp<S.maxhp*.4){renT=35;hero.ren=4;hero.renk=1;float(hero,'Wild Renewal','#9be07a');snd('wyvernhit',.5);waves.push({k:'ring',x:hero.x,y:hero.y,r:1.8,t:0,l:.5,c:'130,230,100'})}
  if(hero.ren>0){hero.ren-=dt;if((hero.renk-=dt)<=1e-6){hero.renk+=1;heal(S.maxhp*(.024+.006*S.renew),1)}}
@@ -348,7 +356,7 @@ function offering(a){if(!S.offer||over||a.pet||a.decoy||a.ward)return;const D=sk
 // Shared Blood: the nearest of the dead takes a part of what gets through
 function sharer(n){if(!S.bond||n<2)return n;let a=null,bd=6;for(const b of allies)if(live(b)&&!b.ward&&!b.decoy&&!(b.rise>0)){const d=dist(b,hero);if(d<bd){bd=d;a=b}}const q=a?Math.round(n*GR.bond(S.bond)):0;if(!q)return n;a.hp-=q;float(a,'-'+q,'#d88');waves.push({k:'vein',a,t:0,l:.3});if(a.hp<=0)topple(a);return n-q}
 function wound(dmg,by,who=hero,src=by){if(S.fskin&&who===hero){if(src&&src.chl>0)dmg*=1-S.fskin;if(src&&live(src)&&!(hero.inv>0))chill(src,3)}if(src&&src.wk>0)dmg*=1-src.wkv;if(src&&src.hn>0)dmg*=1-GR.hout(S.haunt);if(who.wall){if(wall)crack(dmg);return}if(who!==hero){if(who.ward)return;who.hp-=Math.round(dmg*(who.pet?.75*(1-who.guard):.6));if(who.hp<=0&&live(who))topple(who);return}
- if(!over)hero.hitAt=now;if(over||hero.inv>0)return;if(R1()<S.dodge){hero.inv=.25;float(hero,'Dodge','#bfe0ff');return}
+ if(!over)hero.hitAt=now;if(over||hero.inv>0)return;if(R1()<Math.min(.9,S.dodge+buff('dodge'))){hero.inv=.25;float(hero,'Dodge','#bfe0ff');return}
  if(R1()<S.parry){hero.inv=.3;hero.blk=.2;float(hero,'Blocked','#ffe08a');snd('metal',.7);if(by&&live(by))hurt(by,dmgNow()*KN.parry,0,0,{ally:1});return}
  let k=BAL.armorK(fl)/(BAL.armorK(fl)+S.arm+buff('armf'));k*=(1-Math.min(.75,buff('def')))*(1-S.dr);const hot=src&&FIRE.has(src.k);if(hot)k*=1-S.fres;if(hero.hp<S.maxhp*.35)k*=1-S.last;hero.idle=0;if(hero.dawnin)k*=.75;if(hero.und>0)k*=1-WA.undr(S.undying);hero.fightAt=now;const n=sharer(soak(Math.max(1,Math.round(dmg*(.85+R1(.3))*k))));hero.inv=.3;if(n){hero.hp-=n;if(hero.hp<1&&hero.buffs.some(b=>b.k=='bfury')){hero.hp=1;if(!(hero.dare>0)){hero.dare=1;float(hero,'Will not fall','#ffcf6a');waves.push({k:'ring',x:hero.x,y:hero.y,r:1.6,t:0,l:.4,c:'255,190,70'})}}if(S.fury)hero.rage=Math.min(100,(hero.rage||0)+n/S.maxhp*200);if(S.undying&&!(undT>0)&&hero.hp>0&&hero.hp<S.maxhp*.15){undT=WA.und(S.undying);hero.und=5;hero.undk=1;float(hero,'Undying Fury','#ff7a3a');snd('roar',.7);waves.push({k:'ring',x:hero.x,y:hero.y,r:2,t:0,l:.5,c:'255,70,30'})}shake=Math.max(shake,4);float(hero,'-'+n,'#ff6a55');snd('hurt',.45);if(hero.a=='stance'||hero.a=='run'){hero.a='hit';hero.t=0}}else snd('gravehit',.3)
  if(n&&hot&&R1()<.35)hero.burn={t:3,d:n*.15};
@@ -455,6 +463,7 @@ function mob(f,dt){if(!live(f)){f.t+=dt;return}
  if(f.mk>0)f.mk-=dt;if(f.wk>0)f.wk-=dt;if(f.root>0)f.root-=dt;if(f.trp>0)f.trp-=dt;for(const[k,c]of[['burn','#ff9a4a'],['pois','#8fd35a'],['ven','#8fd35a'],['plg','#c3dc4a'],['bleed','#ff5040']]){const q=f[k];if(!q)continue;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hurt(f,q.d*.75*(q.n||1),0,0,{dot:1,c});if(!live(f))return}if(q.t<=0)f[k]=0}
  if(f.fz>0)f.fz-=dt;if(f.st>0){f.st-=dt;return}
  if(f.chl>0){f.chl-=dt;dt*=.67}
+ if(f.cf>0&&!over){dizzy(f,dt);return}
  let tg=hero,d=dist(f,hero);if(d>(trip?40:16)){return}if(hero.veil)d=99;if(over){if(f.a!='stance'){f.a='stance';f.t=0}f.t+=dt;return}
  if(f.tau&&live(f.tau)&&allies.includes(f.tau)){tg=f.tau;d=dist(tg,f)}else for(const a of allies)if(live(a)&&!a.ward){const q=dist(a,f);if(q<d-.4&&q<5){d=q;tg=a}}
  if(hero.veil&&tg===hero){if(f.a!='stance'){f.a='stance';f.t=0}f.t+=dt;f.rush=0;return}
