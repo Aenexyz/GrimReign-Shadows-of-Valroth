@@ -100,7 +100,8 @@ const mat=(k,n=0)=>(n>0&&((P.fnd||(P.fnd={}))[k]=1),P.mats[k]=Math.max(0,(P.mats
 const gem=(k,g,n=0)=>{const a=P.gems[k]||(P.gems[k]=[0,0,0,0]);return a[g]=Math.max(0,a[g]+n)};
 // potions: h heals, m restores mana, each in three levels. The strongest is drunk first unless you pick another one in the bag.
 // portraits: 0 to 7 are free, 8 to 15 are earned by reaching a goal (p gives how far you are) or bought for blood stones
-const FACEBS=10,FRAMEBS=5,FRAMES=['','Iron band','Bronze crest','Rune spikes','Horned skulls'],FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
+const FACEBS=10,FRAMEBS=5,FRAMES=['','Iron band','Bronze crest','Rune spikes','Horned skulls','First season'], // the last one is only won in the pass of season 1 (FRAMEPASS)
+ FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
 const FACES=[...['Squire','Hunter','Blacksmith','Herbalist','Guard','Wanderer','Hermit','Scout'].map(n=>({n})),
  {n:'Dread knight',t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',t:'Reach level 60',p:()=>[P.level,60]},
  {n:'Bone shaman',t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]}];
