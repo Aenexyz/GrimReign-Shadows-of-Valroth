@@ -10,7 +10,7 @@ const can=m=>m.every(([k,n])=>(k=='g'?P.gold:P.mats[k]||0)>=n);
 const spend=m=>{for(const[k,n]of m)if(k=='g')P.gold-=n;else mat(k,-n)};
 let shownBar='';
 const fill=(id,p)=>{$(id).style.clipPath=`inset(0 ${(100-8-92*Math.max(0,Math.min(1,p))).toFixed(2)}% 0 0)`},putT=(id,t)=>{const e=$(id);if(e.textContent!=t)e.textContent=t};
-function vitals(){const w=warder()||hero.ds||hero.ice;$('wd').classList.toggle('gld',!!hero.ds);$('wd').hidden=!w;$('wdn').hidden=!w;if(w){$('wd').style.setProperty('--w',w.hp/w.mhp);putT('wdn','+'+GOLDF(Math.ceil(w.hp)))}fill('hp',hero.hp/S.maxhp);fill('mp',hero.mp/S.maxmp);fill('xp',P.level>=BAL.cap?1:P.xp/need());putT('hpn',GOLDF(Math.max(0,Math.ceil(hero.hp)))+' / '+GOLDF(S.maxhp));putT('mpn',GOLDF(Math.floor(hero.mp))+' / '+GOLDF(S.maxmp))}
+function vitals(){const w=warder()||hero.ice;$('wd').hidden=!w;$('wdn').hidden=!w;if(w){$('wd').style.setProperty('--w',w.hp/w.mhp);putT('wdn','+'+GOLDF(Math.ceil(w.hp)))}fill('hp',hero.hp/S.maxhp);fill('mp',hero.mp/S.maxmp);fill('xp',P.level>=BAL.cap?1:P.xp/need());putT('hpn',GOLDF(Math.max(0,Math.ceil(hero.hp)))+' / '+GOLDF(S.maxhp));putT('mpn',GOLDF(Math.floor(hero.mp))+' / '+GOLDF(S.maxmp))}
 // portraits you reach the goal for are yours at once
 function newFaces(){const L=[];for(let i=8;i<16;i++)if(!P.faces.includes(i)&&earned(i)){P.faces.push(i);L.push(FACES[i].n)}if(L.length)setTimeout(()=>say(L.length>1?L.length+' new portraits unlocked':'New portrait: '+L[0],3600),4200)}
 const faceI=(i,s='')=>`<i class="fc ${s}" style="background-position:${i%8/7*100}% ${(i/8|0)*50}%"></i>`;

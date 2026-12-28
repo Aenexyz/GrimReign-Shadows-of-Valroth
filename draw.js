@@ -41,7 +41,7 @@ function hair(c,a,t,d,x,y){const H=atlas.co_guard.hair[a],q=H&&H[Math.max(0,idx(
  else if(x!=s.x||y!=s.y)p=p.map(o=>[o[0]+ax-p[0][0],o[1]+ay-p[0][1]]); // drawn a second time in this picture, for a shadow double
  const b=c.globalAlpha,mv=s.old.length>4?Math.min(1,Math.hypot(s.old[4][HN-1][0]-p[HN-1][0],s.old[4][HN-1][1]-p[HN-1][1])/26):0,m=HN>>1,vis=d>4?Math.max(0,Math.min(1,Math.max((ay-p[m][1])/22,Math.abs(p[m][0]-ax)/26-.4))):1;
  if(c===g){if(d>4||b<=.9)lightTrail(g,p,b*(b>.9?1-vis:1),s,mv,0);if(b>.9&&vis>.05){const P=p.map(o=>[o[0],o[1]]);AFTER.push(()=>lightTrail(g,P,vis,s,mv,1))}}else lightTrail(c,p,b,s,mv,1)}
-// ---------- costume: Ember edge. the weapon's own outline glows like hot iron and flickers, with a few embers rising from it ----------
+// ---------- costume: Ember edge. the weapon's own outline glows like hot iron, softly swelling and fading, with a few embers rising from it ----------
 let EDGE={},edgeN=0;
 function edge1(n,a,t,d){const an=atlas[n]&&atlas[n][a];if(!an)return 0;const i=Math.max(0,idx(n,a,t)),k=n+a+i+'_'+d;if(EDGE[k]!==undefined)return EDGE[k];const f=an.f[i][d],m=pic(atlas[n].i||n);if(!f||!m)return 0;const w=f[2],h=f[3],Q=26,cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};if(++edgeN>170){EDGE={};edgeN=1}
  const A=cv(w,h),x=A.getContext('2d',{willReadFrequently:true}),P0=[];x.drawImage(m,f[0],f[1],w,h,0,0,w,h);
@@ -49,7 +49,7 @@ function edge1(n,a,t,d){const an=atlas[n]&&atlas[n][a];if(!an)return 0;const i=M
  if(P0.length<4)return EDGE[k]=0;const G=cv(w+2*Q,h+2*Q),y=G.getContext('2d');y.globalCompositeOperation='lighter';
  for(const[b,c]of[[26,'#d02600'],[15,'#ff4a08'],[7,'#ff7a1c'],[3,'#ffb24a']]){y.shadowColor=c;y.shadowBlur=b;y.shadowOffsetX=1000;y.drawImage(A,Q-1000,Q)}
  return EDGE[k]={c:G,x:-f[4]-Q,y:-f[5]-Q,p:P0}}
-function ember(c,n,a,t,d,x,y,s='main'){if(c.canvas===DK)return;const E=edge1(n,a,t,d);if(!E)return;const fr=ORDER[d].indexOf(s)>ORDER[d].indexOf('chest'),b=c.globalAlpha,f=.8+.12*Math.sin(now*11)+.09*Math.sin(now*27+1)+.06*Math.sin(now*5.3);
+function ember(c,n,a,t,d,x,y,s='main'){if(c.canvas===DK)return;const E=edge1(n,a,t,d);if(!E)return;const fr=ORDER[d].indexOf(s)>ORDER[d].indexOf('chest'),b=c.globalAlpha,f=.68-.4*Math.cos(now*Math.PI*2/3); // one soft breath every 3 seconds
  const glow1=(C,k)=>{C.save();C.globalCompositeOperation='lighter';C.globalAlpha=Math.min(1,b*k*f);C.drawImage(E.c,x+E.x,y+E.y);C.restore()};glow1(c,.55);
  const late=C=>{if(fr)glow1(C,.6);C.save();C.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const T=now*(.8+i*.11)+i*.37,k=T|0,u=T-k,h=Math.abs(Math.sin(k*12.9+i*78)*43758)%1,q=E.p[h*E.p.length|0];C.globalAlpha=b*(1-u)*.9*(fr?1:.4);C.fillStyle=u<.4?'#ffd080':'#ff6a1c';C.beginPath();C.arc(x+q[0]+Math.sin(u*5+i)*4*u,y+q[1]-u*24,1.3*(1.15-u),0,7);C.fill()}C.restore()};
  if(c===g){if(b>.9)AFTER.push(()=>late(g))}else late(c)}
