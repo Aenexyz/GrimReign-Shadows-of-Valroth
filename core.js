@@ -241,7 +241,7 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
  for(const m of rooms){const L=boss&&m==rooms[1]?[[3,3],[m.w-4,3],[3,m.h-4],[m.w-4,m.h-4],[m.w>>1,1],[1,m.h>>1],[m.w>>1,m.h-2],[m.w-2,m.h>>1]]:[[1,1],[m.w-2,m.h-2]].concat(m.w>9?[[m.w-2,1]]:[]);for(const[a,b]of L)if(!nearC(m.x+a,m.y+b))lamp(m.x+a,m.y+b,T.lamp);
   const np=boss?m==rooms[1]?7:2:ri(2,5);for(let i=0;i<np*3;i++){const x=ri(m.x+1,m.x+m.w-2),y=ri(m.y+1,m.y+m.h-2);if(i<np&&Math.abs(x-m.cx)+Math.abs(y-m.cy)>2&&!nearC(x,y))put(x,y,pickR(T.prop));else if(!obj[y][x]&&r()<.6)put(x,y,pickR(T.decor),0)}}
  // chest, story item, exit
- exit={x:end.cx+.5,y:end.cy+.5,on:0};obj[end.cy][end.cx]='g265';col[end.cy][end.cx]=0;
+ exit={x:end.cx+.92,y:end.cy-.08,on:0,r:1.1};for(let y=end.y;y<end.y+end.h;y++)for(let x=end.x;x<end.x+end.w;x++)if(Math.hypot(x+.5-exit.x,y+.5-exit.y)<1.6&&obj[y][x]){obj[y][x]=0;col[y][x]=0}obj[end.cy][end.cx]='g265';col[end.cy][end.cx]=0;
  const mid=rooms.filter(m=>m!=start&&m!=end),spotIn=m=>{for(let i=0;i<60;i++){const x=ri(m.x+1,m.x+m.w-2)+.5,y=ri(m.y+1,m.y+m.h-2)+.5;if(free(x,y,.4)&&Math.hypot(x-m.cx-.5,y-m.cy-.5)>1.2)return[x,y]}return[m.cx+.5,m.cy+.5]};
  for(const q of P.graves)if(q.f==f){const[x,y]=spotIn(boss?start:pickR(mid));loot.push({k:'grave',x,y,t:0,q})}
  // rolled once per visit: closing the game and coming back finds the same chest, or none

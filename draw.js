@@ -161,10 +161,10 @@ function draw(){
  g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  for(const l of lights){const x=sX(l.x,l.y),y=sY(l.x,l.y)-l.z;if(l.c!=2||x<L||x>R0||y<T||y>Bt)continue;const r=95*(1+Math.sin(now*11+l.p)*.08);g.drawImage(GF,x-r,y-r,r*2,r*2)}
  for(const f of AFTER)f();AFTER.length=0;g.globalAlpha=1;g.globalCompositeOperation='lighter';
- gemPillars();if(!fl)caveMist();g.globalCompositeOperation='source-over';g.textAlign='center';
+ gemPillars();exitRay();if(!fl)caveMist();g.globalCompositeOperation='source-over';g.textAlign='center';
  for(const o of loot){if(o.t<.4||dist(o,hero)>7)continue;const x=sX(o.x,o.y),y=sY(o.x,o.y);if(o.k=='grave'){label('Your belongings',x,y-74,'#bfe0ff');continue}if(o.k=='gem')label(GRADE[o.g]+' '+GEMS[o.i].n,x,y-52,lootC(o));else if(o.k=='gear')label(nameOf(o.i),x,y-54,lootC(o));else if(o.k=='tro')label(troName(o.i),x,y-52,lootC(o));else if(o.k=='bs')label('Blood stone',x,y-56,'#ff7a6a');else if(o.k=='mat')label((o.n>1?o.n+' ':'')+matName(o.i,o.n),x,y-42,lootC(o));else if(o.k=='find')label(o.what,x,y-40,'#8fd3ff')}
  if(!fl){for(const n of NPCS){const d=Math.hypot(n.wx-hero.x,n.wy-hero.y),x=sX(n.wx,n.wy),y=sY(n.wx,n.wy)-138;if(d<4.5)label(n.name,x,y,d<1.9?'#ecc65c':'#eadfcb');const m=n.mark;if(m){const u=1/Z,Y=y-(d<4.5?26*u:0)+Math.sin(now*3)*4;g.font='700 '+26*u+'px "Alegreya Sans",sans-serif';g.lineWidth=5*u;g.strokeStyle='#000';g.strokeText(m,x,Y);g.fillStyle=m=='?'?'#7de08a':'#ffd34a';g.fillText(m,x,Y)}}label('The Dungeon',sX(13.5,4.3),sY(13.5,4.3)+4,'#8fe0a0');label('Expedition',sX(23.6,13.5),sY(23.6,13.5)-318,'#ffcf8a')}
- else if(exit.on&&dist(exit,hero)<9)label(fl<100?'Way down':'Way out',sX(exit.x,exit.y),sY(exit.x,exit.y)-50,'#9ac4ff');
+ else if(exit.on&&dist(exit,hero)<11)exitWord();
  if(wall&&wall.up>.3){const x=sX(wall.x,wall.y),y=sY(wall.x,wall.y)-168,w=76;g.fillStyle='#000b';g.fillRect(x-w/2-1,y-1,w+2,5/Z+2);g.fillStyle='#e2d6b4';g.fillRect(x-w/2,y,w*Math.max(0,wall.hp/wall.mhp),5/Z)}
  for(const f of foes)if(live(f)&&(f.hp<f.mhp||f.b||f.champ)){const x=sX(f.x,f.y),y=sY(f.x,f.y)-(f.b?140:104)*Math.max(.9,f.sc);if(x<L||x>R0||y<T-100||y>Bt)continue;const w=f.b?0:f.champ?70:50;if(w){g.fillStyle='#000b';g.fillRect(x-w/2-1,y-1,w+2,4/Z+2);g.fillStyle=f.pois?'#6fae3a':f.burn?'#e07a2a':'#c02a22';g.fillRect(x-w/2,y,w*Math.max(0,f.hp/f.mhp),4/Z);if(f.champ&&dist(f,hero)<7)label('Champion '+f.n.toLowerCase(),x,y-8/Z,'#ecc65c')}}
  if(trip)weather(1/60);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
@@ -372,6 +372,16 @@ const DROPS=[64,88,224,919,920,921,922,923,924,925,926,927,928,929,930,931,932,9
 // loot jumps out of the monster in an arc, lands, and stays bright on any ground
 // a faint pillar of the gem's own colour, so that you can find it from across the room
 const PIL={};function pillar(c){if(PIL[c])return PIL[c];const e=document.createElement('canvas');e.width=64;e.height=256;const x=e.getContext('2d');let G=x.createLinearGradient(0,0,64,0);G.addColorStop(0,c+'00');G.addColorStop(.36,c+'55');G.addColorStop(.5,c+'ff');G.addColorStop(.64,c+'55');G.addColorStop(1,c+'00');x.fillStyle=G;x.fillRect(0,0,64,256);x.globalCompositeOperation='destination-in';G=x.createLinearGradient(0,0,0,256);G.addColorStop(0,'#0000');G.addColorStop(.75,'#000b');G.addColorStop(.94,'#000');G.addColorStop(1,'#0000');x.fillStyle=G;x.fillRect(0,0,64,256);return PIL[c]=e}
+// the circle that leads down: a soft short ray of light stands on it, with sparks that rise, and a floating word above
+let RAY=0;
+function exitRay(){if(!fl||trip||!exit||!exit.on)return;const x=sX(exit.x,exit.y),y=sY(exit.x,exit.y),u=Math.min(1,(exit.t||0)/.8),b=.85+.15*Math.sin(now*1.9);g.save();g.globalCompositeOperation='lighter';
+ g.globalAlpha=u*b*.35;g.drawImage(GB,x-150,y-75,300,150);
+ // the ray: one soft picture made once, wide at the stone, a little narrower above, gone at the top
+ if(!RAY){RAY=document.createElement('canvas');RAY.width=240;RAY.height=310;const c=RAY.getContext('2d');c.fillStyle='#fff';for(let i=1;i<=40;i++){const w=i*2.8;c.globalAlpha=.045;c.beginPath();c.ellipse(120,250,w,w*.5,0,0,Math.PI);c.lineTo(120-w*.74,0);c.lineTo(120+w*.74,0);c.closePath();c.fill()}
+  c.globalAlpha=1;c.globalCompositeOperation='source-in';const q=c.createLinearGradient(0,0,0,310);q.addColorStop(0,'#3f8cf000');q.addColorStop(.45,'#4f9cf066');q.addColorStop(.72,'#7cc4ffc0');q.addColorStop(.85,'#7cc4ff50');q.addColorStop(1,'#7cc4ff10');c.fillStyle=q;c.fillRect(0,0,240,310)}
+ for(const k of[1,1,.6]){g.globalAlpha=u*b*k;g.drawImage(RAY,x-120,y-250*u,240,310*u)}
+ g.fillStyle='#d4ecff';for(let i=0;i<14;i++){const q=(now*(.22+i%4*.05)+i*.37)%1,a=i*2.4,r=26+(i*29)%70;g.globalAlpha=u*Math.sin(q*Math.PI)*.8;g.beginPath();g.arc(x+Math.cos(a)*r+Math.sin(now+i)*4,y+Math.sin(a)*r*.5-q*165,1.7,0,7);g.fill()}g.restore()}
+function exitWord(){const u=1/Z,s=fl<100?'Descend':'Go home',x=sX(exit.x,exit.y),y=sY(exit.x,exit.y)-118+5*Math.sin(now*2.1);g.save();g.globalAlpha=Math.min(1,(exit.t||0)/.6);g.textAlign='center';g.font='700 '+23*u+'px "Grenze Gotisch",Georgia,serif';g.lineJoin='round';g.lineWidth=4.5*u;g.strokeStyle='#04101ee0';g.strokeText(s,x,y);g.shadowColor='#4fa8ff';g.shadowBlur=14;g.fillStyle='#e4f3ff';g.fillText(s,x,y);g.restore()}
 function gemPillars(){g.save();g.globalCompositeOperation='lighter';for(const o of loot){if(o.k!='gem'||o.t<.4)continue;const x=sX(o.x,o.y),y=sY(o.x,o.y),u=Math.min(1,(o.t-.4)*2),m=trip?1.8:1,h=(150+o.g*22)*u*m,w=(46+o.g*6)*m;g.globalAlpha=u*((trip?.55:.34)+.06*Math.sin(now*2.4+(o.p||0)));g.drawImage(pillar(GEMS[o.i].c),x-w/2,y+8-h,w,h);g.globalAlpha*=.9;g.fillStyle=GEMS[o.i].c+'66';g.beginPath();g.ellipse(x,y,w*.55,w*.27,0,0,7);g.fill()}g.restore()}
 function item(o){const q=Math.min(1,o.t/.45),jump=o.fx!==undefined&&q<1,wx=jump?o.fx+(o.x-o.fx)*q:o.x,wy=jump?o.fy+(o.y-o.fy)*q:o.y,x=sX(wx,wy),y=sY(wx,wy),h=q<1?Math.sin(q*Math.PI)*78:0;
  if(o.k=='chest'){tile('d144',x,y);return}

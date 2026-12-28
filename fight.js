@@ -190,7 +190,7 @@ function kill(f){f.a='die';f.t=0;if(!over&&S.wildf&&f.burn){const L=near(f,4,0).
   if(first)P.won.push(ti);say(f.b.name+' is slain',3600);if(first)learned(f.th,1);snd('level',.6);if(!mini&&!trip){zones=[];for(const e of foes)if(e!==f&&live(e)){e.a='die';e.t=0}}save(1)}
  else{const w=trip?1:0,on=(k,sure)=>sure&&!trip||R1()<BAL.drop[k][w]*S.drop;if(on('gold'))toss(f,'gold',Math.max(1,Math.round(G*(.7+R1(.6))*(f.champ?4:1)*q)));if(on('mat',f.champ))toss(f,'mat',f.champ&&!trip?4:1,ti);if(on('scrap',f.champ))toss(f,'mat',f.champ&&!trip?3:1,'s');const gm=gemRoll(f.th);if(on('fern'))toss(f,'mat',1,'f');for(const k of rawsAt(trip?ti*10+(P.deep>ti*10+3?5:1):fl))if(R1()<RAWRATE[k]*S.drop*(trip?.25:1))toss(f,'mat',1,k);if(gm)dropGem(f,0,gm);foeGear(f);if(on('pot'))toss(f,'pot',1,anyPot(f.th))}
  if(!trip&&mb&&!mb.out&&slain>=mb.at)popMini();
- if(!trip&&exit&&!exit.on&&(f.b&&!f.b.mini||(!bossRef||bossRef.b.mini)&&slain>=Math.ceil(total*BAL.clear)&&(!mb||mb.out&&!live(bossRef)))){exit.on=1;snd('gate',.7);if(!f.b)say('The way down is open')}
+ if(!trip&&exit&&!exit.on&&(f.b&&!f.b.mini||(!bossRef||bossRef.b.mini)&&slain>=Math.ceil(total*BAL.clear)&&(!mb||mb.out&&!live(bossRef)))){exit.on=1;snd('gate',.7);if(!f.b)say('You can descend now')}
  goal();hud()}
 // ---------- bosses that turn up, and the gear they leave ----------
 function arrive(b,x,y,th){const m=foe(b.k,x,y,th,b);m.awake=true;foes.push(m);bossRef=m;burst('fx_blast',x,y,1.5,-20);snd('roar',.8);shake=Math.max(shake,10);say(b.name,3400,b.mini?'#ffb070':'#ff6a55');hud();return m}
@@ -439,7 +439,7 @@ function update(dt){
   loot=loot.filter(o=>!o.got);
   // the circle counts as discovered once it has been on the screen with no wall in the way
   if(fl&&!trip&&exit&&!exit.found&&Math.abs(sX(exit.x,exit.y)-sX(hero.x,hero.y))<W/2/Z-40&&Math.abs(sY(exit.x,exit.y)-sY(hero.x,hero.y)+40)<H/2/Z-20&&sees(hero,exit)){exit.found=1;nextBtn()}
-  const ex=exit&&exit.on&&Math.hypot(exit.x-hero.x,exit.y-hero.y);if(exit&&exit.on&&fl&&ex<.8){descend();return}
+  const ex=exit&&exit.on&&Math.hypot(exit.x-hero.x,exit.y-hero.y);if(exit&&exit.on&&fl){exit.t=(exit.t||0)+dt;if(ex>exit.r)exit.in=1;else if(exit.in||exit.t>2.5){descend();return}} // anywhere on the stone. if it opens under his feet he gets a moment to pick things up
   if(!fl){if(ex<.9&&!hero.gateSeen&&!boxOpen()){hero.gateSeen=1;stopStick();panel('gate')}if(ex>2)hero.gateSeen=0}
  }
  for(const n of NPCS)n.t+=dt;

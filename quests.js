@@ -86,7 +86,7 @@ const DAILY={
  area:{s:0,t:q=>`Defeat ${q.n} monsters in the ${THEMES[q.th].name}`,n:()=>someOf(40,50,60)},
  champ:{s:1,t:q=>`Defeat ${q.n} champions`,n:()=>someOf(3,4,5)},
  boss:{s:1,t:q=>`Defeat ${q.n} bosses or mini bosses`,n:()=>2,ok:()=>P.deep>=6},
- down:{s:1,t:q=>`Take the way down ${q.n} times`,n:()=>someOf(3,4,5),ok:()=>P.deep<96},
+ down:{s:1,t:q=>`Descend ${q.n} times`,n:()=>someOf(3,4,5),ok:()=>P.deep<96},
  trip:{s:1,t:q=>`Defeat ${q.n} monsters on expeditions`,n:()=>someOf(100,120,150),ok:()=>P.level>=12},
  gold:{s:2,t:q=>`Pick up ${GOLDF(q.n)} gold`,n:()=>Math.ceil(nice(BAL.gold(P.deep)*someOf(35,45,55))/10)*10},
  mat:{s:2,t:q=>`Pick up ${q.n} materials`,n:()=>someOf(20,25,30)},
