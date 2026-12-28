@@ -186,7 +186,7 @@ const GEMS={
 const GEMCOL=k=>['ruby','topaz','sapphire','emerald','amethyst','diamond'].indexOf(k.replace(/\d/,''));
 // a random gem: every kind equally likely, then one of its effects
 const anyGem=n=>{const K=Object.keys(GEMS);n=n||K.filter(k=>!/\d/.test(k))[Math.random()*6|0];const L=K.filter(k=>GEMS[k].n==GEMS[n].n);return L[Math.random()*L.length|0]};
-const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?4:o.k=='gem'?o.g:0,lootC=o=>RAR[lootQ(o)][1];
+const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?4:o.k=='gem'?o.g:0,lootC=o=>o.k=='bs'?'#ff5a5a':RAR[lootQ(o)][1];
 const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 
 // ===================== CLASSES =====================

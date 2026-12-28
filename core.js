@@ -99,11 +99,11 @@ const known=k=>!!(P.fnd&&P.fnd[k]);
 const mat=(k,n=0)=>(n>0&&((P.fnd||(P.fnd={}))[k]=1),P.mats[k]=Math.max(0,(P.mats[k]||0)+n));
 const gem=(k,g,n=0)=>{const a=P.gems[k]||(P.gems[k]=[0,0,0,0]);return a[g]=Math.max(0,a[g]+n)};
 // potions: h heals, m restores mana, each in three levels. The strongest is drunk first unless you pick another one in the bag.
-// portraits: 0 to 7 are free, 8 to 15 are earned by reaching a goal (p gives how far you are) or bought for gold
+// portraits: 0 to 7 are free, 8 to 15 are earned by reaching a goal (p gives how far you are) or bought for gold, some for blood stones (bs)
 const FACEGOLD=25000,FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
 const FACES=[...['Squire','Hunter','Blacksmith','Herbalist','Guard','Wanderer','Hermit','Scout'].map(n=>({n})),
- {n:'Dread knight',t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',t:'Reach level 60',p:()=>[P.level,60]},
- {n:'Bone shaman',t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]}];
+ {n:'Dread knight',bs:10,t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',bs:5,t:'Reach level 60',p:()=>[P.level,60]},
+ {n:'Bone shaman',bs:5,t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',bs:5,t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]}];
 const earned=i=>{const[a,b]=FACES[i].p();return a>=b},hasFace=i=>i<8||P.faces.includes(i);
 const POTN=['','Lesser','Minor','Major'],POTV=[0,.4,.6,.9],potName=(w,g)=>`${POTN[g]} ${w=='h'?'healing':'mana'} potion`,npot=w=>P.pot[w][1]+P.pot[w][2]+P.pot[w][3];
 // what goes along on an expedition, and which buttons the player presses alone (man)
@@ -111,8 +111,8 @@ const carries=w=>w=='h'?P.bring:P.bringm,byHand=k=>!!(P.man&&P.man[k]);
 const potUse=w=>{const a=P.pot[w],u=P.use[w];return u&&a[u]?u:a[3]?3:a[2]?2:a[1]?1:0},addPot=(w,g,n)=>P.pot[w][g]=Math.min(99,P.pot[w][g]+n);
 // which potion a monster on floor f drops: stronger ones the deeper you are
 const anyPot=f=>{const r=Math.random();return[Math.random()<.65?'h':'m',r<Math.min(.45,f*.005)?3:r<Math.min(.9,.1+f*.02)?2:1]};
-// the bag has 90 slots, 6 across and 15 down: every piece of gear takes one, and so does every kind of material, heart, gem and the potions
-const GRAVES=6,SLOTN=90,stacks=(o=P)=>{const L=[];for(const w of'hm')for(let g=3;g;g--)if(o.pot[w][g])L.push(['p',w,g]);if(o.mats.rs)L.push(['m','rs']);for(const k in GEMS)for(let g=3;g;g--)if((o.gems[k]||[])[g])L.push(['g',k,g]);THEMES.forEach((T,i)=>o.mats['t'+i]&&L.push(['m','t'+i]));MINITRO.forEach((T,i)=>o.mats['u'+i]&&L.push(['m','u'+i]));if(o.mats.f)L.push(['m','f']);if(o.mats.s)L.push(['m','s']);for(const k in RAW)if(o.mats[k])L.push(['m',k]);THEMES.forEach((T,i)=>o.mats[i]&&L.push(['m',String(i)]));return L},used=(o=P)=>o.bag.length+stacks(o).length;
+// the bag and the bank start with 18 slots, 6 across and 3 down, and grow by a row of 6 for blood stones: every piece of gear takes one, and so does every kind of material, heart, gem and the potions
+const GRAVES=6,SLOT0=18,ROWCOST=5,ROWMAX=12,slotsOf=(o=P)=>SLOT0+6*((o===P?P.sl:P.bsl)||0),BOSSBS=.3,MINIBS=.15,stacks=(o=P)=>{const L=[];for(const w of'hm')for(let g=3;g;g--)if(o.pot[w][g])L.push(['p',w,g]);if(o.mats.rs)L.push(['m','rs']);for(const k in GEMS)for(let g=3;g;g--)if((o.gems[k]||[])[g])L.push(['g',k,g]);THEMES.forEach((T,i)=>o.mats['t'+i]&&L.push(['m','t'+i]));MINITRO.forEach((T,i)=>o.mats['u'+i]&&L.push(['m','u'+i]));if(o.mats.f)L.push(['m','f']);if(o.mats.s)L.push(['m','s']);for(const k in RAW)if(o.mats[k])L.push(['m',k]);THEMES.forEach((T,i)=>o.mats[i]&&L.push(['m',String(i)]));return L},used=(o=P)=>o.bag.length+stacks(o).length;
 const GOLDF=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'k':String(Math.round(n));
 // ---------- saves: this browser at once, the account's private storage every little while ----------
 const KEY='hundred-below-',slots={};let cloud=null,cloudT=0,cloudBusy=false,dirty=false;
@@ -124,7 +124,7 @@ function clean(s){if(!s||!CLASSES[s.cls])return null;
   if(!i.st)for(const a of i.af||[]){const k={dmg:C.main,hp:'hp',crit:'dex',sk:'int',ls:'hp',mp:'mp',arm:'arm',spd:'as',gold:'dodge'}[a[0]];if(k&&!st.some(z=>z[0]==k))st.push([k,num(a[1],1,.75,1.25)])}
   return mag?rollStats(i.s,magLines(q),st.slice(0,magLines(q)),1):rollStats(i.s,q+1,st.slice(0,q+1))};
  const item=i=>{if(!i||!SLOTS[i.s]||(i.s=='main'?!WEAPONS[i.b]:i.s=='back'?!WINGS[i.b]:false))return null;return{b:i.s=='main'||i.s=='back'||i.s=='off'&&isMag(i)?i.b:i.s,s:i.s,t:num(i.t,0,0,9)|0,l:num(i.l,1,1,120),q:num(i.q,0,0,4)|0,u:num(i.u,0,0,15)|0,st:stats(i),...((hasV(i.s)||isMag(i))&&(i.v==1||i.v==2)?{v:i.v}:{}),...(i.s!='back'?{so:(isMag(i)?[]:i.so||[]).slice(0,MAXSLOT).map(g=>g&&GEMS[g[0]]?[g[0],grade(num(g[1],1,1,6)|0)]:null)}:{so:[]}),...(i.name=='Ilse'?{name:'Ilse'}:{})}};
- const o={v:1,gv:3,cls:s.cls,pos:Number.isInteger(s.pos)&&s.pos>=0&&s.pos<40?s.pos:null,level:num(s.level,1,1,BAL.cap)|0,xp:num(s.xp,0,0,1e9),gold:num(s.gold,0,0,1e12)|0,pot:{h:[0,1,2,3].map(g=>g&&s.pot&&s.pot.h?num(s.pot.h[g],0,0,99)|0:0),m:[0,1,2,3].map(g=>g&&s.pot&&s.pot.m?num(s.pot.m[g],0,0,99)|0:0)},use:{h:num((s.use||{}).h,0,0,3)|0,m:num((s.use||{}).m,0,0,3)|0},deep:num(s.deep,1,1,100)|0,bonus:num(s.bonus,0,0,20)|0,kills:num(s.kills,0,0,1e9)|0,time:num(s.time,0,0,1e9),ts:num(s.ts,0,0,1e15),trips:[0,1,2,3,4].map(i=>num((s.trips||[])[i],0,0,1e9)|0),bring:s.bring===0?0:1,bringm:s.bringm===0?0:1,man:Object.fromEntries(Object.keys(s.man||{}).filter(k=>k=='h'||k=='m'||C.sk[k]).map(k=>[k,1])),at:num(s.at,0,0,100)|0,ch:s.ch?1:0,rsg:1,eq:{},bag:[],mats:{},gems:{},sk:{},bar:[],q:{},won:[],seen:{}};
+ const o={v:1,gv:3,cls:s.cls,pos:Number.isInteger(s.pos)&&s.pos>=0&&s.pos<40?s.pos:null,level:num(s.level,1,1,BAL.cap)|0,xp:num(s.xp,0,0,1e9),gold:num(s.gold,0,0,1e12)|0,pot:{h:[0,1,2,3].map(g=>g&&s.pot&&s.pot.h?num(s.pot.h[g],0,0,99)|0:0),m:[0,1,2,3].map(g=>g&&s.pot&&s.pot.m?num(s.pot.m[g],0,0,99)|0:0)},use:{h:num((s.use||{}).h,0,0,3)|0,m:num((s.use||{}).m,0,0,3)|0},deep:num(s.deep,1,1,100)|0,bonus:num(s.bonus,0,0,20)|0,kills:num(s.kills,0,0,1e9)|0,time:num(s.time,0,0,1e9),ts:num(s.ts,0,0,1e15),trips:[0,1,2,3,4].map(i=>num((s.trips||[])[i],0,0,1e9)|0),bring:s.bring===0?0:1,bringm:s.bringm===0?0:1,man:Object.fromEntries(Object.keys(s.man||{}).filter(k=>k=='h'||k=='m'||C.sk[k]).map(k=>[k,1])),at:num(s.at,0,0,100)|0,ch:s.ch?1:0,bs:num(s.bs,0,0,1e6)|0,sl:num(s.sl,0,0,12)|0,bsl:num(s.bsl,0,0,12)|0,rsg:1,eq:{},bag:[],mats:{},gems:{},sk:{},bar:[],q:{},won:[],seen:{}};
  const matsOf=m=>{const r={};for(const k in m||{})if(/^(s|f|rs|[tu]?\d)$/.test(k)||Object.hasOwn(RAW,k)){const n=num(m[k],0,0,1e7)|0;if(n)r[k]=n}return r},potOf=(p,top)=>({h:[0,1,2,3].map(g=>g&&p&&p.h?num(p.h[g],0,0,top)|0:0),m:[0,1,2,3].map(g=>g&&p&&p.m?num(p.m[g],0,0,top)|0:0)}),gemsOf=G=>{const r={};for(const k in GEMS)if((G||{})[k])r[k]=[0,1,2,3].map(g=>g?num(G[k][g],0,0,1e6)|0:0);return r},
   // what lies in the bank, and what fell with the hero on a floor
   hoard=(b,top)=>({gold:num((b||{}).gold,0,0,1e12)|0,bag:((b||{}).bag||[]).map(item).filter(Boolean).slice(0,300),mats:matsOf((b||{}).mats),pot:potOf((b||{}).pot,top),gems:gemsOf((b||{}).gems)});
@@ -183,7 +183,7 @@ function clearStage(){wall=null;foes=[];allies=[];loot=[];shots=[];if(hero)hero.
 const GUARDS=[{x:14.3,y:5.7,k:'town_guardl'},{x:19.1,y:5.7,k:'town_guardr'}],WILDS={x:30.9,y:16.5};let atDoor='';
 const RISE={x:17.1,y:22.9,t:9};
 // the bank's chest
-const BANK={x:13.5,y:18.5},BOARD={x:18.5,y:21.5};
+const BANK={x:13.5,y:18.5},BOARD={x:14.9,y:17.1};
 function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=grid(N,0);bg=grid(N,0);const r=rng(77),pickR=a=>a[r()*a.length|0],O=3;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){bg[y][x]=pickR(ids('g',16,31));const e=Math.min(x,y,N-1-x,N-1-y);if(e<3)e==2||r()<.55?put(x,y,pickR(['g252','g253','g254','g255','g252']),1):col[y][x]=1}
  const T=(x,y,o,c)=>put(x+O,y+O,o,c),hutA=(x,y)=>{T(x,y,'g209');T(x-1,y,'g208');T(x,y-1,'g210');T(x,y-2,'g211');for(let b=0;b<3;b++)for(let a=0;a<2;a++)col[y+O-b][x+O-a]=1},hutB=(x,y)=>{T(x,y,'g214');T(x,y-1,'g215');T(x-1,y,'g213');T(x-2,y,'g212');for(let b=0;b<2;b++)for(let a=0;a<3;a++)col[y+O-b][x+O-a]=1};
@@ -201,7 +201,7 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=
  for(let y=14;y<21;y++)for(let x=27;x<33;x++){if(y>14&&y<18){obj[y][x]=0;col[y][x]=x>31?1:0;bg[y][x]='g'+(32+(r()*10|0))}else if(y>17&&obj[y][x]){obj[y][x]=x>28?pickR(['g112','g113','g116']):0;col[y][x]=1}}
  col[15][29]=col[17][29]=2;for(const G of GUARDS)col[G.y|0][G.x|0]=2;
  exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3});
- obj[18][13]=0;col[18][13]=2;obj[21][18]=0;col[21][18]=2;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;col[n.y+O][n.x+O]=2;n.t=R1(4);n.face=n.d}
+ obj[18][13]=0;col[18][13]=2;obj[17][14]=0;col[17][14]=2;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;col[n.y+O][n.x+O]=2;n.t=R1(4);n.face=n.d}
  lights.forEach(l=>l.p=R1(9));place(RISE.x,RISE.y,6);seenMap=null;goal();track('town')}
 function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};
