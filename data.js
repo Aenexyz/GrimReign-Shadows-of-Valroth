@@ -201,7 +201,7 @@ const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a trap kill, reach of the bear's taunt
-const RA={rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>11-n,mana:n=>2.5+.5*n,taunt:n=>3+.5*(n-1)};
+const RA={chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,taunt:n=>3+.5*(n-1)};
 // growth of an ultimate, ten ranks
 const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
@@ -230,7 +230,7 @@ const CLASSES={
   dawn:{n:'Sword of Dawn',ic:'u0',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'dawn'},d:n=>`A sword as tall as a tower falls from heaven for ${pc(ug(8,n))} damage within 5 meters and stuns for 1 second. It stands for 6 seconds: each second it burns enemies near it for ${pc(ug(.6,n))}, and beside it you heal 2% life and take a quarter less damage.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
   // arrow: flies at the strongest enemy (or straight ahead); trap 1 = a trap. The numbers that are more than a single stat are in RA
-  parrow:{n:'Piercing Arrow',ic:23,b:0,t:0,mp:12,cd:10,act:{t:'arrow',fx:'arrows',sp:18,m:1.2,pierce:1},d:n=>`An arrow that passes through enemies up to 9 meters away for ${pc(up(1.2,n))} damage, a quarter more to the first. It loses 30% of its force with each enemy.`},
+  parrow:{n:'Charge Shot',ic:23,b:0,t:0,mp:12,cd:10,act:{t:'charge',fx:'arrows',sp:21,m:4.5,reach:12},d:n=>`Stand and draw your bow for ${pct2(RA.chg(n))} seconds. Drag the joystick to aim. The arrow goes through every enemy up to 12 meters away for ${pc(up(4.5,n))} damage and loses 30% of its force with each. Tap again to shoot early, for less.`},
   eagle:{n:'Eagle’s Focus',ic:6,b:0,t:0,pas0:{crit:.04},pas:{crit:.01},d:n=>`+${4+n}% critical chance.`},
   ffire:{n:'Focus Fire',ic:8,b:0,t:1,mp:25,cd:25,act:{t:'buff',dur:8,as:.3,asr:.06},d:n=>`+${30+6*(n-1)}% attack speed for 8 seconds. You keep shooting while you use it.`},
   quiver:{n:'Deep Quiver',ic:19,b:0,t:2,pas:{quiver:1},d:n=>`Your ordinary arrows pass through the first enemy and hit one more. Arrows keep ${pct2(100*RA.keep(n))}% of their damage after each enemy.`},
