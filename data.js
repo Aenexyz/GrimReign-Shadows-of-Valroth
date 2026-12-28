@@ -200,8 +200,8 @@ const GR={leg:n=>.02+.01*n,tid:n=>.1+.05*n,tih:n=>.015+.005*n,offh:n=>.016+.004*
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),ruth:n=>.15+.03*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
-// numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a trap kill, reach of the bear's taunt
-const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,taunt:n=>3+.5*(n-1)};
+// numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a mirage kill, arrows of Starfall, reach of the bear's taunt
+const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,star:n=>16+4*n,taunt:n=>3+.5*(n-1)};
 // growth of an ultimate, ten ranks
 const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
@@ -229,7 +229,7 @@ const CLASSES={
   wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`},
   dawn:{n:'Sword of Dawn',ic:'u0',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'dawn'},d:n=>`A golden sword falls from heaven for ${pc(ug(8,n))} damage within 5 meters and stuns for 1 second. It floats there for 6 seconds: each second it burns enemies near it for ${pc(ug(.6,n))}, and beside it you heal 2% life and take a quarter less damage.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
-  // arrow: flies at the strongest enemy (or straight ahead); trap 1 = a trap. The numbers that are more than a single stat are in RA
+  // arrow: flies at the strongest enemy (or straight ahead); trap 1 = Quick Hands makes it ready sooner. The numbers that are more than a single stat are in RA
   parrow:{n:'Charge Shot',ic:23,b:0,t:0,mp:12,cd:10,act:{t:'charge',fx:'arrows',sp:21,m:4.5,reach:12},d:n=>`Stand and draw your bow for ${pct2(RA.chg(n))} seconds. Drag the joystick to aim. The arrow goes through every enemy up to 12 meters away for ${pc(up(4.5,n))} damage and loses 30% of its force with each. Tap again to shoot early, for less.`},
   eagle:{n:'Eagle’s Focus',ic:6,b:0,t:0,pas0:{crit:.04},pas:{crit:.01},d:n=>`+${4+n}% critical chance.`},
   ffire:{n:'Focus Fire',ic:8,b:0,t:1,mp:25,cd:25,act:{t:'buff',dur:8,as:.5,asr:.1},d:n=>`Increases attack speed by ${40+10*n}% for 8 seconds.`},
@@ -237,14 +237,15 @@ const CLASSES={
   heart:{n:'Heartseeker',ic:16,b:0,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:20,m:3,dot:.2,big:1,seek:1},d:n=>`An arrow that seeks out the strongest enemy for ${pc(up(3,n))} damage, 30% more to bosses. It bleeds for ${pc(up(.2,n))} damage each second for 5 seconds.`},
   patient:{n:'Patient Hunter',ic:31,b:0,t:3,pas:{patient:1},d:n=>`After ${RA.wait(n)} seconds without attacking or being hit, your bow glows. Your next hit then deals double damage and is a sure critical hit.`},
   snare2:{n:'Smoke Bomb',ic:42,b:1,t:0,mp:15,cd:12,act:{t:'smoke',trap:1,r:3},d:n=>`Drop a smoke bomb at your feet. For ${pct2(RA.smkT(n))} seconds you have +${pct2(100*RA.smkD(n))}% dodge. Every enemy within ${3+(S&&S.prep?1:0)} meters has a ${pct2(100*RA.smkC(n))}% chance to be confused for as long. It staggers around and strikes at nothing. Bosses recover in half the time.`},
-  trapper:{n:'Trapper’s Instinct',ic:41,b:1,t:0,pas0:{trapper:.08},pas:{trapper:.02},d:n=>`+${8+2*n}% damage to trapped and confused enemies, and for 3 seconds after they get free.`},
+  trapper:{n:'Trapper’s Instinct',ic:41,b:1,t:0,pas0:{trapper:.08},pas:{trapper:.02},d:n=>`+${8+2*n}% damage to confused enemies, and for 3 seconds after they recover.`},
   decoy:{n:'Hollow Decoy',ic:29,b:1,t:1,mp:25,cd:22,act:{t:'decoy',r:3,pull:5,m:1.5,dur:5},d:n=>`An illusion of you draws all enemies within 5 meters, bosses too. It has half your life. After 5 seconds, or when it falls, it explodes for ${pc(up(1.5,n))} damage.`},
-  qhands:{n:'Quick Hands',ic:17,b:1,t:2,pas0:{tcd:.04,tarm:.12},pas:{tcd:.01,tarm:.03,tmana:1},d:n=>`Traps and Smoke Bomb are ready again ${4+n}% sooner. Traps set themselves ${12+3*n}% faster. An enemy killed by a trap gives back ${pct2(RA.mana(n))} mana.`},
-  deadfall:{n:'Deadfall',ic:39,b:1,t:3,mp:35,cd:32,act:{t:'trap',trap:1,dead:1,reach:6,trig:2,r:4,m:2.8,dot:.2,root:1},d:n=>`A hidden trap, thrown up to 6 meters. It erupts for ${pc(up(2.8,n))} damage within 4 meters, 30% more to bosses, holds enemies for 1 second and makes them bleed for ${pc(up(.2,n))} each second for 5 seconds.`},
-  prep:{n:'Explosive Preparation',ic:45,b:1,t:3,pas0:{prepd:.08,prept:1.6},pas:{prepd:.02,prept:.4,prep:1},d:n=>`Traps deal ${8+2*n}% more damage, wait ${pct2(1.6+.4*n)} seconds longer and are set off from 1 meter farther away. Smoke Bomb spreads 1 meter wider.`},
+  qhands:{n:'Quick Hands',ic:17,b:1,t:2,pas0:{tcd:.04,tarm:.12},pas:{tcd:.01,tarm:.03,tmana:1},d:n=>`Smoke Bomb and Mirage are ready again ${4+n}% sooner. Your mirages shoot ${12+3*n}% faster. An enemy they kill gives back ${pct2(RA.mana(n))} mana.`},
+  // the keys are the old names, so that learned ranks stay: deadfall is Mirage, hawk is Starfall
+  deadfall:{n:'Mirage',ic:39,b:1,t:3,mp:35,cd:32,act:{t:'mirage',trap:1,m:.5,back:2,hide:2,dodge:.5,dodget:3,dur:4,reach:8},d:n=>`Jump back 2 meters and turn invisible for 2 seconds. After that you have +50% dodge for 3 seconds. Three blue mirages stay behind for 4 seconds and shoot nearby enemies, each for ${pc(up(.5,n))} damage a second.`},
+  prep:{n:'Explosive Preparation',ic:45,b:1,t:3,pas0:{prepd:.08,prept:.3},pas:{prepd:.02,prept:.2,prep:1},d:n=>`Mirages and Hollow Decoy deal ${8+2*n}% more damage. Mirages stay ${pct2(.3+.2*n)} seconds longer. Smoke Bomb spreads 1 meter wider.`},
   bear:{n:'Call Bear',ic:950,b:2,t:0,mp:30,cd:40,act:{t:'summon',pet:1,k:'bear',max:1,dur:12,durr:2,m:.45},d:n=>`A bear with ${250+50*(n-1)}% of your life fights for you for ${12+2*(n-1)} seconds, ${pc(up(.45,n))} damage every 1.5 seconds. It goes for the strongest enemy and draws all others within ${pct2(RA.taunt(n))} meters when it arrives. ${BEARGEAR[n]}`},
   hide2:{n:'Thick Hide',ic:4,b:2,t:0,pas0:{hp:.064,bearhp:.04},pas:{hp:.016,bearhp:.01},d:n=>`+${pct2(6.4+1.6*n)}% life. Your bear gains another ${4+n}% of your life.`},
-  hawk:{n:'Hawkstrike',ic:13,b:2,t:1,mp:20,cd:18,act:{t:'hawk',m:.6},d:n=>`A hawk dives at an enemy 3 times in 3 seconds for ${pc(up(.6,n))} damage each. After the last strike the enemy deals ${8+2*n}% less damage for 4 seconds.`},
+  hawk:{n:'Starfall',ic:13,b:2,t:1,mp:20,cd:18,act:{t:'star',m:1,r:8},d:n=>`${RA.star(n)} arrows of light fall on enemies within 8 meters, spread at random, for ${pc(1)} damage each. Every arrow can strike critically.`},
   forager:{n:'Forager’s Recovery',ic:11,b:2,t:2,pas:{forage:1},d:n=>`Every eighth hit restores ${pct2(1.6+.4*n)}% life and ${pct2(2.4+.6*n)}% mana. Once every 8 seconds.`},
   apex:{n:'Apex Arrow',ic:34,b:2,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:16,m:3.2,big:1,seek:1,boom:2},d:n=>`A massive arrow that explodes for ${pc(up(3.2,n))} damage within 2 meters. Enemies above 70% life take 25% more.`},
   renewal:{n:'Wild Renewal',ic:25,b:2,t:3,pas:{renew:1},d:n=>`When you fall below 40% life you regain ${pct2(2.4+.6*n)}% each second for 4 seconds, and every hit in that time is critical. Once every 35 seconds.`},
