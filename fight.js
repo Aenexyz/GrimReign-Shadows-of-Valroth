@@ -339,9 +339,9 @@ function relics(dt){const o=hero.orb;if(o){o.a+=ORBW*dt;if((o.t-=dt)<=0)hero.orb
 // Divine Shield: comes by itself every 20 seconds below ground, bursts when it ends or breaks, and heals a second later
 let divT=0;
 function divine(dt){if(!fl||!S.divine)return;if(hero.mend>0&&(hero.mend-=dt)<=0){heal(S.maxhp*DIV.heal,1);burst('fx_heal',hero.x,hero.y,1,0);snd('heal',.6)}
- const v=hero.ds;if(v){v.up+=dt;if(v.flash>0)v.flash-=dt;if((v.t-=dt)<=0)divineEnd()}
+ if(hero.dsb&&(hero.dsb.t-=dt)<=0)hero.dsb=null;const v=hero.ds;if(v){v.up+=dt;if(v.flash>0)v.flash-=dt;if((v.t-=dt)<=0)divineEnd()}
  if((divT-=dt)<=0){divT=DIV.every;const hp=DIV.hp(S.divine);hero.ds={hp,mhp:hp,t:DIV.dur,up:0};snd('level',.3);float(hero,`Shield ${GOLDF(hp)}`,'#ffe08a')}}
-function divineEnd(){hero.ds=null;hero.mend=1;waves.push({k:'ring',x:hero.x,y:hero.y,r:DIV.r,t:0,l:.55,holy:1});snd('shock',.6);snd('fireball',.6);shake=Math.max(shake,8);const D=skillDmg()*DIV.m(S.divine);for(const f of near(hero,DIV.r)){const l=dist(f,hero)||1;hurt(f,D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})}}
+function divineEnd(){hero.ds=null;hero.dsb={up:1,t:.4,flash:.2,x:1};hero.mend=1;waves.push({k:'ring',x:hero.x,y:hero.y,r:DIV.r,t:0,l:.55,holy:1});snd('shock',.6);snd('fireball',.6);shake=Math.max(shake,8);const D=skillDmg()*DIV.m(S.divine);for(const f of near(hero,DIV.r)){const l=dist(f,hero)||1;hurt(f,D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})}}
 // Whirlwind: full turns, one hit each, and the hero keeps walking
 const WHT=.36,KBT=.24;let waves=[];
 function whirl(dt,sx,sy){const w=hero.wh;w.t+=dt;while(w.n<w.turns&&w.t>=w.n*WHT+.1){w.n++;snd('swing',.7);shake=Math.max(shake,3);waves.push({k:'spin',t:0,l:.34,r:w.r,w:w.n*2});for(const d of[0,2,4,6])burst('fx_cleave',hero.x,hero.y,1.25*w.r/2.6,-34,d);for(const f of near(hero,w.r)){const l=dist(f,hero)||1;hurt(f,w.D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})}}
