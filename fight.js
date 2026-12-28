@@ -208,7 +208,7 @@ const gemRoll=f=>{const[,a,b,c]=gemRow(f),k=S.drop*(trip?TRIPGEM:1),r=R1();retur
 const gemQ=(f,b)=>{const[,x,y,z]=gemRow(f),one=()=>{const r=R1()*(x+y+z);return r<z?3:r<z+y?2:1};return b?Math.max(one(),one()):one()};
 function dropGem(f,b,g){toss(f,'gem',1,anyGem(),g||gemQ(f.th,b))}
 function toss(f,k,n,i,g){let x=f.x+R1(1.2)-.6,y=f.y+R1(1.2)-.6;if(!free(x,y)){x=f.x;y=f.y}loot.push({k,x,y,n,i,g,t:0,fx:f.x,fy:f.y,p:R1(6)});if(k=='gem'||k=='tro'||k=='bs')snd('loot',.5)}
-const matName=(i,n)=>i=='rs'?n>1?'Return scrolls':'Return scroll':RAW[i]?RAW[i][0]:i=='s'?'Metal scrap':i=='f'?n>1?'Ferns':'Fern':THEMES[i].mat,matIcon=i=>i=='rs'?'rs':RAW[i]?'m'+RAW[i][1]:i=='s'?'m0':i=='f'?951:+i==0?'m1':'m'+(17+ +i);
+const matName=(i,n)=>i=='xb'?n>1?'Exp boost potions':'Exp boost potion':i=='rs'?n>1?'Return scrolls':'Return scroll':RAW[i]?RAW[i][0]:i=='s'?'Metal scrap':i=='f'?n>1?'Ferns':'Fern':THEMES[i].mat,matIcon=i=>i=='rs'||i=='xb'?i:RAW[i]?'m'+RAW[i][1]:i=='s'?'m0':i=='f'?951:+i==0?'m1':'m'+(17+ +i);
 // everything picked up during a run is written down for the summary; getting old belongings back is not loot
 function pick1(o){const R=o.k=='grave'?null:P.run;if(!R)return pick2(o);const n=P.bag.length,g=P.gold,c=new Map(stacks().map(e=>[e.join('_'),holdN(P,e)]));pick2(o);
  R.gold+=P.gold-g;if(P.bag.length>n&&R.bag.length<RUNCAP)R.bag.push(P.bag[P.bag.length-1]);
@@ -401,7 +401,7 @@ function descend(){const f=fl;
 // ===================== EACH FRAME =====================
 let now=0;
 function update(dt){
- if(shake>0)shake=Math.max(0,shake-dt*24);P.time+=dt;if(trip)tripStep(dt);
+ if(shake>0)shake=Math.max(0,shake-dt*24);P.time+=dt;if(P.xb>0&&(P.xb-=dt)<=0){P.xb=0;say('The exp boost has worn off',3200)}if(trip)tripStep(dt);
  for(const w of waves)w.t+=dt;waves=waves.filter(w=>w.t<w.l);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<.9);
  for(const s of sparks){s.t+=dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);if(s.z>0){s.x+=s.vx*dt;s.y+=s.vy*dt}}sparks=sparks.filter(s=>s.t<1.4);

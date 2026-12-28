@@ -11,9 +11,47 @@ function pick(n,a,t){const an=atlas[n][a],k=an.f.length;let i=frameOf(an,Math.ma
 function layer(c,n,a,t,d,x,y){const i=pic(atlas[n].i||n);if(!i||!atlas[n][a])return;const p=pick(n,a,t),f=p[d]||n.startsWith('fx')&&p[0];if(f)c.drawImage(i,f[0],f[1],f[2],f[3],x-f[4],y-f[5],f[2],f[3])}
 function wings(c,E,a,t,d,x,y,front){const n=E.back;if(!n)return;const i=pic(n);if(!i)return;const p=pick('back',a,t)[d],k=atlas[n].w,w=k[(now/(a=='run'?.62:1.7)%1)*k.length|0][d];c.save();if(a=='die')c.globalAlpha=Math.max(0,1-t*1.6);for(const f of w)if(f[6]==front)c.drawImage(i,f[0],f[1],f[2],f[3],x+p[0]-f[4],y+p[1]-f[5],f[2],f[3]);c.restore()}
 // E maps each slot to its art layer; off:1 marks a bow, held in the shield hand
-function drawBody(c,E,a,t,d,x,y){wings(c,E,a,t,d,x,y,0);const two=E.off&&E.off.startsWith('off_');for(const s of ORDER[d]){if(two&&s=='off')continue;const n=E.bow&&s=='off'?E.main:E.bow&&s=='main'?0:E[s]||BARE[s];if(n)layer(c,n,a,t,d,x,y)}if(two)layer(c,E.off,a,t,d,x,y);wings(c,E,a,t,d,x,y,1)}
+const GRED=glow([[0,'rgba(255,70,40,.7)'],[.3,'rgba(220,24,18,.3)'],[1,'rgba(150,0,0,0)']]),AFTER=[]; // AFTER: what still glows once the darkness lies over the picture
+const idx=(n,a,t)=>atlas[n][a].f.indexOf(pick(n,a,t));
+// ---------- costume: the Guardian helm's burning hair. a chain of points hangs on the crest, swings with the hero and leaves a short trail ----------
+// side, thickness, how many links long, color, sway
+const LOCKS=[[8,3,10,'#5e0a0e',1],[-8,3,9,'#5e0a0e',3],[6,3.4,11,'#8e1114',.6],[-6,3.4,11,'#861013',2.2],[3.5,3,10,'#a81616',2.8],[-3.8,2.8,11,'#b01a18',.2],[7,1.6,11,'#c9261c',1.8],[1.4,2.8,11,'#c4201a',1.2],[-1.6,2.4,10,'#d8301f',3.4],[-7,1.5,10,'#d02a1e',.9],[4.6,1.5,9,'#ef4a2a',.1],[-4.8,1.3,8,'#f0522e',2.5],[.2,1.6,11,'#f25a30',1.9],[2.6,1.1,8,'#ff8a44',3]];
+const HAIR=new WeakMap(),HN=11,HL=7.2,HBACK=[[1,0],[.7,.35],[0,.5],[-.7,.35],[-1,0],[-.7,-.35],[0,-.5],[.7,-.35]];
+function hairPath(c,p,from=0){c.beginPath();c.moveTo(p[from][0],p[from][1]);for(let i=from+1;i<p.length-1;i++)c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const e=p[p.length-1];c.lineTo(e[0],e[1])}
+// one lock: k = how far to the side, w = how wide at its thickest
+function lock(c,p,k,w,q){const L=[],R=[];for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,u=i/(p.length-1),o=k*Math.sin(Math.PI*Math.min(1,u*.75+.1))*(1+.35*Math.sin(now*6-u*5+q))+k*u*u*.6,h=w*Math.pow(Math.sin(Math.PI*Math.min(1,u*.86+.14)),.8)/2;L.push([p[i][0]+nx*(o+h),p[i][1]+ny*(o+h)]);R.push([p[i][0]+nx*(o-h),p[i][1]+ny*(o-h)])}
+ hairPath(c,L);for(let i=R.length-1;i>=0;i--)c.lineTo(R[i][0],R[i][1]);c.closePath();c.fill()}
+function hair(c,a,t,d,x,y){const H=atlas.co_guard.hair[a],q=H&&H[Math.max(0,idx('co_guard',a,t))][d];if(!q||c.canvas===DK)return;const ax=x+q[0],ay=y+q[1],B=HBACK[d];let s=HAIR.get(c);
+ if(!s||Math.hypot(ax-s.p[0][0],ay-s.p[0][1])>240||now-s.t>.5||now<s.t){const p=[];for(let i=0;i<HN;i++)p.push([ax+B[0]*Math.min(i,5)*4,ay+B[1]*4*Math.min(i,4)-4+i*i*.55,0,0]);s={p,t:now,old:[],n:0,x,y};HAIR.set(c,s)}
+ let p=s.p;if(now>s.t){const n=Math.min(4,Math.ceil((now-s.t)*90)),dt=Math.min(.05,now-s.t)/n;for(let k=0;k<n;k++){p[0][0]+=(ax-p[0][0])/(n-k);p[0][1]+=(ay-p[0][1])/(n-k);
+   for(let i=1;i<HN;i++){const o=p[i],u=i/HN,lift=Math.max(0,1-i/3.2);o[2]+=(B[0]*(900*lift+60)+Math.sin(now*4.2-i*.75)*130*u+Math.sin(now*9.7-i*1.3)*55*u)*dt;o[3]+=(B[1]*500*lift-1500*lift+620*(1-lift)+Math.cos(now*3.6-i*.6)*70*u)*dt;const f=Math.pow(.02,dt);o[2]*=f;o[3]*=f;o[4]=o[0];o[5]=o[1];o[0]+=o[2]*dt;o[1]+=o[3]*dt}
+   for(let r=0;r<5;r++)for(let i=1;i<HN;i++){const A=p[i-1],b=p[i],ex=b[0]-A[0],ey=b[1]-A[1],l=Math.hypot(ex,ey)||1,g=(l-HL)/l;if(i==1){b[0]-=ex*g;b[1]-=ey*g}else{A[0]+=ex*g*.35;A[1]+=ey*g*.35;b[0]-=ex*g*.65;b[1]-=ey*g*.65}}
+   for(let i=1;i<HN;i++){const o=p[i];if(o[1]>y+4)o[1]=y+4;o[2]=(o[0]-o[4])/dt*.96;o[3]=(o[1]-o[5])/dt*.96}}
+  s.n+=now-s.t;if(s.n>.03){s.n=0;s.old.unshift(p.map(o=>[o[0],o[1]]));s.old.length=Math.min(s.old.length,5)}s.t=now;s.x=x;s.y=y}
+ else if(x!=s.x||y!=s.y)p=p.map(o=>[o[0]+ax-p[0][0],o[1]+ay-p[0][1]]); // drawn a second time in this picture, for a shadow double
+ const b=c.globalAlpha,m=c.globalCompositeOperation,mv=s.old.length>4?Math.min(1,Math.hypot(s.old[4][HN-1][0]-p[HN-1][0],s.old[4][HN-1][1]-p[HN-1][1])/26):0;
+ c.save();c.lineCap=c.lineJoin='round';
+ const trail=C=>{C.lineCap='round';for(let j=1;j<s.old.length;j++){C.globalAlpha=b*mv*.15*(1-j/s.old.length);C.fillStyle='#ff3a20';lock(C,s.old[j].slice(2),0,11-j*1.5,j)}};
+ c.globalCompositeOperation='lighter';trail(c);c.globalCompositeOperation=m;c.globalAlpha=b;
+ c.fillStyle='#3a0509';lock(c,p,0,16,0);for(const[k,w,n,C,q]of LOCKS){c.fillStyle=C;lock(c,n<HN?p.slice(0,n):p,k,w,q)}
+ c.globalCompositeOperation='lighter';c.fillStyle='#ff7a30';c.globalAlpha=b*.55;lock(c,p.slice(0,6),.8,1.4,.8);c.restore();
+ const vis=d>4?Math.max(0,Math.min(1,Math.max((ay-p[6][1])/22,Math.abs(p[6][0]-ax)/26-.4))):1,late=C=>{C.save();C.globalCompositeOperation='lighter';C.fillStyle='#ff6a30';if(vis)for(let i=1;i<HN;i+=2){const r=(15-i*.6)*(1+.08*Math.sin(now*7+i));C.globalAlpha=b*vis*.3;C.drawImage(GRED,p[i][0]-r,p[i][1]-r,r*2,r*2)}
+   if(vis){C.globalAlpha=b*vis*.5;for(const[k,w,n,col,q]of LOCKS.slice(6)){C.fillStyle=col;lock(C,n<HN?p.slice(0,n):p,k,w*.8,q)}}trail(C);
+   for(let i=0;i<4;i++){const T=now*(.7+i*.13)+i*.31,k=T|0,u=T-k,h=Math.abs(Math.sin(k*12.9+i*78)*43758)%1,o=p[3+(h*7|0)];C.globalAlpha=b*vis*(1-u)*.9;C.fillStyle='#ffb050';C.beginPath();C.arc(o[0]+Math.sin(u*6+i)*5*u-B[0]*4*u,o[1]-u*20,1.1*(1.2-u),0,7);C.fill()}C.restore()};
+ if(c===g){if(b>.9)AFTER.push(()=>late(g))}else late(c)}
+// ---------- costume: Ember edge. small flames along the blade, found from the weapon's own picture ----------
+const EDGE={};
+function edge1(n,a,t,d){const an=atlas[n]&&atlas[n][a];if(!an)return[];const i=Math.max(0,idx(n,a,t)),k=n+a+i+'_'+d;if(EDGE[k])return EDGE[k];const f=an.f[i][d],m=pic(atlas[n].i||n);if(!f||!m)return[];const w=f[2],h=f[3],cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(m,f[0],f[1],w,h,0,0,w,h);const P0=[];
+ try{const D0=x.getImageData(0,0,w,h).data;for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2)if(D0[(j*w+i)*4+3]>215)P0.push([i-f[4],j-f[5]])}catch(e){}
+ if(P0.length<6)return EDGE[k]=[];let mx=0,my=0;for(const q of P0){mx+=q[0];my+=q[1]}mx/=P0.length;my/=P0.length;let A=0,B=0,C=0;for(const q of P0){const u=q[0]-mx,v=q[1]-my;A+=u*u;B+=u*v;C+=v*v}const r=.5*Math.atan2(2*B,A-C),ux=Math.cos(r),uy=Math.sin(r),S=P0.map(q=>[(q[0]-mx)*ux+(q[1]-my)*uy,...q]).sort((a,b)=>a[0]-b[0]);
+ const far=q=>Math.hypot(q[1],q[2]+72);if(far(S[0])>far(S[S.length-1]))S.reverse();return EDGE[k]=[.34,.47,.6,.72,.84,.95].map(u=>{const c=Math.min(S.length-1,u*S.length|0),L=S.slice(Math.max(0,c-4),c+5);return[L.reduce((s,q)=>s+q[1],0)/L.length,L.reduce((s,q)=>s+q[2],0)/L.length]})}
+function ember(c,n,a,t,d,x,y,s='main'){const fr=ORDER[d].indexOf(s)>ORDER[d].indexOf('chest');if(c.canvas===DK)return;const L=edge1(n,a,t,d),m=img.campfire;if(!m){load('campfire');return}if(!m.i||!L.length)return;const b=c.globalAlpha;
+ const fire1=(C,k)=>{C.save();L.forEach((q,i)=>{const f=(now*26+i*13)%40|0,v=.75+.3*Math.sin(now*9+i*2.3),w=(14.5-i*.7)*v,h=w*1.5;C.globalAlpha=b*k;C.drawImage(m.i,f%8*160,(f>>3)*240,160,240,x+q[0]-w/2,y+q[1]-h*.9,w,h)});C.restore()};
+ fire1(c,.75);const late=C=>{C.save();C.globalCompositeOperation='lighter';L.forEach((q,i)=>{const r=17+3*Math.sin(now*8+i*2);C.globalAlpha=b*(fr?.18:.07);C.drawImage(GF,x+q[0]-r,y+q[1]-r,r*2,r*2)});C.restore();C.save();C.globalCompositeOperation='lighter';if(fr)fire1(C,.36);C.restore()};
+ if(c===g){if(b>.9)AFTER.push(()=>late(g))}else late(c)}
+function drawBody(c,E,a,t,d,x,y){const hr=E.hair&&atlas.co_guard,hb=d>4;if(hr&&hb)hair(c,a,t,d,x,y);wings(c,E,a,t,d,x,y,0);const two=E.off&&E.off.startsWith('off_');for(const s of ORDER[d]){if(two&&s=='off')continue;const n=E.bow&&s=='off'?E.main:E.bow&&s=='main'?0:E[s]||BARE[s];if(n){layer(c,n,a,t,d,x,y);if(E.emb&&(n==E.main||E.twin&&s=='off'))ember(c,n,a,t,d,x,y,s)}}if(two){layer(c,E.off,a,t,d,x,y);if(E.emb)ember(c,E.off,a,t,d,x,y)}wings(c,E,a,t,d,x,y,1);if(hr&&!hb)hair(c,a,t,d,x,y)}
 let looks={};
-function dress(p=P){const E={};for(const s in p.eq)if(p.eq[s]&&SLOTS[s]&&!isAcc(p.eq[s]))E[s]=lookOf(p.eq[s],p.cls);const m=p.eq.main&&WEAPONS[p.eq.main.b];E.bow=!!(m&&m.rng&&m.rng.off);if(m&&m.twin)E.off=m.twin;for(const s in E)if(s!='bow')load(E[s]);return E}
+function dress(p=P){const E={};for(const s in p.eq)if(p.eq[s]&&SLOTS[s]&&!isAcc(p.eq[s]))E[s]=lookOf(p.eq[s],p.cls);const m=p.eq.main&&WEAPONS[p.eq.main.b];E.bow=!!(m&&m.rng&&m.rng.off);if(m&&m.twin)E.off=m.twin;const cw=k=>wearsCo(k,p);if(cw('guard')&&atlas&&atlas.co_guard)E.head='co_guard';for(const s in E)if(s!='bow')load(E[s]);for(const[k,v]of[['hair',E.head=='co_guard'],['emb',E.main&&cw('ember')],['twin',!!(m&&m.twin)]])Object.defineProperty(E,k,{value:v});return E}
 function tile(id,x,y){const t=tiles[id];if(t)g.drawImage(img['tiles_'+id[0]].i,t[0],t[1],t[2],t[3],x-t[4],y-t[5],t[2],t[3])}
 const sX=(x,y)=>(x-y)*96,sY=(x,y)=>(x+y)*48;
 const FLAT=new Set(['d176','d177','d178','d179','d180','d181','g264','g265']);
@@ -109,6 +147,7 @@ function draw(){
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingEnabled=true;g.drawImage(lc,0,0,lc.width*5*D,lc.height*5*D);g.globalCompositeOperation='lighter';
  g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  for(const l of lights){const x=sX(l.x,l.y),y=sY(l.x,l.y)-l.z;if(l.c!=2||x<L||x>R0||y<T||y>Bt)continue;const r=95*(1+Math.sin(now*11+l.p)*.08);g.drawImage(GF,x-r,y-r,r*2,r*2)}
+ for(const f of AFTER)f();AFTER.length=0;g.globalAlpha=1;g.globalCompositeOperation='lighter';
  gemPillars();if(!fl)caveMist();g.globalCompositeOperation='source-over';g.textAlign='center';
  for(const o of loot){if(o.t<.4||dist(o,hero)>7)continue;const x=sX(o.x,o.y),y=sY(o.x,o.y);if(o.k=='grave'){label('Your belongings',x,y-74,'#bfe0ff');continue}if(o.k=='gem')label(GRADE[o.g]+' '+GEMS[o.i].n,x,y-52,lootC(o));else if(o.k=='gear')label(nameOf(o.i),x,y-54,lootC(o));else if(o.k=='tro')label(troName(o.i),x,y-52,lootC(o));else if(o.k=='bs')label('Blood stone',x,y-56,'#ff7a6a');else if(o.k=='mat')label((o.n>1?o.n+' ':'')+matName(o.i,o.n),x,y-42,lootC(o));else if(o.k=='find')label(o.what,x,y-40,'#8fd3ff')}
  if(!fl){for(const n of NPCS){const d=Math.hypot(n.wx-hero.x,n.wy-hero.y),x=sX(n.wx,n.wy),y=sY(n.wx,n.wy)-138;if(d<4.5)label(n.name,x,y,d<1.9?'#ecc65c':'#eadfcb');const m=n.mark;if(m){const u=1/Z,Y=y-(d<4.5?26*u:0)+Math.sin(now*3)*4;g.font='700 '+26*u+'px "Alegreya Sans",sans-serif';g.lineWidth=5*u;g.strokeStyle='#000';g.strokeText(m,x,Y);g.fillStyle=m=='?'?'#7de08a':'#ffd34a';g.fillText(m,x,Y)}}label('The Dungeon',sX(13.5,4.3),sY(13.5,4.3)+4,'#8fe0a0');label('Expedition',sX(23.6,13.5),sY(23.6,13.5)-318,'#ffcf8a')}

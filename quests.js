@@ -113,15 +113,27 @@ const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},PASSTRIP=.1, // expedit
  passNeed=l=>300+10*l;
 const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
 function passAt(x){let l=1;while(l<PASSTOP&&x>=passNeed(l)){x-=passNeed(l);l++}return{l,x:l<PASSTOP?x:0,n:l<PASSTOP?passNeed(l):0}}
-const passList=()=>P.sp&&P.sp.s>1?PASSFREE.map(r=>r[1]=='fr'?[r[0],'bs',3]:r):PASSFREE;
-const passReady=()=>P.sp?passList().filter(r=>r[0]<=passAt(P.sp.x).l&&!P.sp.c.includes(r[0])):[];
-function passPay(r){const[l,k,a,b,n]=r,got=[];P.sp.c.push(l);if(k=='g'){P.gold+=a;got.push(GOLDF(a)+' gold')}else if(k=='bs'){P.bs=(P.bs||0)+a;got.push(a>1?a+' blood stones':'1 blood stone')}else if(k=='p'){addPot(a,b,n);got.push(n+' '+potName(a,b).toLowerCase()+'s')}
+// the paid pass, every other level: [level, reward, reward ...]. it: a material by its key, fa: a portrait, co: a costume
+const PASSPAID=[[2,['it','rs',1]],[3,['g',1000]],[4,['bs',1]],[6,['p','m',3,3],['p','h',2,3]],[7,['it','s',10],['m',10]],[8,['it','xb',1]],[9,['co','ember']],
+ [11,['g',1500]],[12,['p','h',3,5]],[13,['gem',3,1]],[14,['bs',1]],[16,['m',10]],[17,['it','rs',2]],[18,['it','co',2]],[19,['it','xb',2]],
+ [21,['g',2000]],[22,['p','m',3,5]],[23,['it','f',20]],[24,['bs',2]],[26,['m',15]],[27,['it','co',5]],[28,['gem',3,1]],[29,['g',1500]],
+ [31,['g',2500]],[32,['p','h',3,5]],[33,['it','s',30]],[34,['bs',2]],[36,['fa',16]],[37,['m',15]],[38,['it','rs',3]],[39,['it','co',5]],
+ [41,['g',3000]],[42,['p','m',3,5]],[43,['gem',3,2]],[44,['bs',2]],[46,['m',20]],[47,['it','co',5]],[48,['g',2000]],[49,['m',20]],
+ [51,['g',4000]],[52,['p','h',3,10]],[53,['gem',3,2]],[54,['bs',3]],[56,['g',5000]],[57,['it','co',5]],[58,['bs',5]],[59,['co','guard']]];
+const PASSALL=[...PASSFREE.map(([l,...r])=>[l,r]),...PASSPAID].sort((a,b)=>a[0]-b[0]),passPaid=l=>PASSPAID.some(r=>r[0]==l);
+const passList=()=>P.sp&&P.sp.s>1?PASSALL.map(([l,...R])=>[l,...R.map(r=>/^(fr|fa|co)$/.test(r[0])?['bs',3]:r)]):PASSALL;
+const passReady=()=>{if(!P.sp)return[];const l=passAt(P.sp.x).l;return passList().filter(r=>r[0]<=l&&!P.sp.c.includes(r[0])&&(P.sp.p||!passPaid(r[0])))};
+function passGive([k,a,b,n],got){if(k=='g'){P.gold+=a;got.push(GOLDF(a)+' gold')}else if(k=='bs'){P.bs=(P.bs||0)+a;got.push(a>1?a+' blood stones':'1 blood stone')}else if(k=='p'){addPot(a,b,n);got.push(n+' '+potName(a,b).toLowerCase()+'s')}
  else if(k=='fr'){if(!P.frs.includes(a))P.frs.push(a);P.fr=a;got.push('the '+FRAMES[a].toLowerCase()+' frame')}
+ else if(k=='fa'){if(!P.faces.includes(a))P.faces.push(a);P.face=a;got.push('the '+FACES[a].n+' portrait')}
+ else if(k=='co'){if(!P.cos.includes(a))P.cos.push(a);P.cw[COSTUMES[a].s]=a;got.push(COSTUMES[a].n)}
+ else if(k=='it'){mat(a,b);got.push(b+' '+matName(a,b).toLowerCase())}
  else if(k=='gem')for(let i=0;i<b;i++){const j=anyGem();gem(j,a,1);got.push('1 '+GRADE[a].toLowerCase()+' '+GEMS[j].n.toLowerCase())}
- else{const all=[themeOf(P.deep),...rawsAt(P.deep)],M={};for(let i=0;i<a;i++){const j=someOf(...all);M[j]=(M[j]||0)+1}for(const j in M){mat(j,M[j]);got.push(M[j]+' '+matName(j,M[j]).toLowerCase())}}return got.join(', ')}
+ else{const all=[themeOf(P.deep),...rawsAt(P.deep)],M={};for(let i=0;i<a;i++){const j=someOf(...all);M[j]=(M[j]||0)+1}for(const j in M){mat(j,M[j]);got.push(M[j]+' '+matName(j,M[j]).toLowerCase())}}}
+function passPay([l,...R]){const got=[];P.sp.c.push(l);for(const r of R)passGive(r,got);return got.join(', ')}
 // collects everything that is ready and says it short
-function passAll(){const c=()=>[P.gold,P.bs||0,npot('h')+npot('m'),Object.values(P.gems).reduce((a,g)=>a+g[3],0),Object.values(P.mats).reduce((a,b)=>a+b,0),P.frs.length],a=c(),L=passReady();L.forEach(passPay);
- return c().map((v,i)=>[v-a[i],i]).filter(([n])=>n>0).map(([n,i])=>i==5?'a new frame':GOLDF(n)+' '+['gold','blood stone','major potion','polished gem','material'][i]+(i&&n>1?'s':'')).join(', ')}
+function passAll(){const c=()=>[P.gold,P.bs||0,npot('h')+npot('m'),Object.values(P.gems).reduce((a,g)=>a+g[3],0),Object.entries(P.mats).reduce((a,[k,b])=>k=='rs'||k=='xb'?a:a+b,0),P.mats.rs||0,P.mats.xb||0,P.frs.length+P.faces.length+P.cos.length],a=c(),L=passReady();L.forEach(passPay);
+ return c().map((v,i)=>[v-a[i],i]).filter(([n])=>n>0).map(([n,i])=>i==7?n>1?n+' new looks':'a new look':GOLDF(n)+' '+['gold','blood stone','potion','polished gem','material','return scroll','exp boost potion'][i]+(i&&n>1?'s':'')).join(', ')}
 // a new season starts empty. What was earned but not collected in the old one is paid first
 function season(){const s=seasonNow(),D=P.sp;if(D&&D.s>=s)return D;if(D){const L=passReady();L.forEach(passPay);if(L.length)say('Last season’s rewards are in your bag',4200)}return P.sp={s,x:0,c:[]}}
-function passXp(n){if(!P)return;const D=P.sp||season(),a=passAt(D.x).l;D.x+=n;const b=passAt(D.x).l;if(b>a){const r=PASSFREE.some(r=>r[0]>a&&r[0]<=b);say(`Season pass level ${b}${r?': reward ready':''}`,3200,'#ffd34a')}}
+function passXp(n){if(!P)return;const D=P.sp||season(),a=passAt(D.x).l;D.x+=n;const b=passAt(D.x).l;if(b>a){const r=PASSALL.some(r=>r[0]>a&&r[0]<=b&&(D.p||!passPaid(r[0])));say(`Season pass level ${b}${r?': reward ready':''}`,3200,'#ffd34a')}}
