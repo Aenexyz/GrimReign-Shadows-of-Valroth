@@ -67,7 +67,7 @@ function front(b,k,me){each(b[0],b[1],b[2],b[3],(x,y,px,py,d)=>{const o=obj[y][x
  if(me&&t[3]>150)g.globalAlpha=.35;g.drawImage(img['tiles_'+o[0]].i,t[0]+x0-l,t[1]+y0-u,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);g.globalAlpha=1})}
 function draw(){
  Z=Z0*(trip?.5:1);const hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);if(!cam)cam={x:hx,y:hy-40};cam.x=hx;cam.y=hy-40;
- const jx=(Math.random()-.5)*shake,jy=(Math.random()-.5)*shake,pix=v=>trip?Math.round(v*D*Z)/(D*Z):v,ox=pix(W/2/Z-cam.x+jx),oy=pix(H/2/Z-cam.y+jy);
+ const sq=OPT.shake?shake:0,jx=(Math.random()-.5)*sq,jy=(Math.random()-.5)*sq,pix=v=>trip?Math.round(v*D*Z)/(D*Z):v,ox=pix(W/2/Z-cam.x+jx),oy=pix(H/2/Z-cam.y+jy);
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#050304';g.fillRect(0,0,cv.width,cv.height);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  const L=-ox-200,R0=-ox+W/Z+200,T=-oy-120,Bt=-oy+H/Z+380,vis=[];
  if(!trip&&scene){for(const c of scene.m.values())c.width=0;scene=null}
@@ -112,7 +112,7 @@ function draw(){
  for(const f of foes)if(live(f)&&(f.hp<f.mhp||f.b||f.champ)){const x=sX(f.x,f.y),y=sY(f.x,f.y)-(f.b?140:104)*Math.max(.9,f.sc);if(x<L||x>R0||y<T-100||y>Bt)continue;const w=f.b?0:f.champ?70:50;if(w){g.fillStyle='#000b';g.fillRect(x-w/2-1,y-1,w+2,4/Z+2);g.fillStyle=f.pois?'#6fae3a':f.burn?'#e07a2a':'#c02a22';g.fillRect(x-w/2,y,w*Math.max(0,f.hp/f.mhp),4/Z);if(f.champ&&dist(f,hero)<7)label('Champion '+f.n.toLowerCase(),x,y-8/Z,'#ecc65c')}}
  if(trip)weather(1/60);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  riseBeam();homeBeam();
- for(const f of floats){g.globalAlpha=Math.min(1,(.9-f.t)*3);g.font='700 '+(18/Z)+'px "Alegreya Sans",sans-serif';g.lineWidth=3/Z;g.strokeStyle='#000c';const x=sX(f.x,f.y),y=sY(f.x,f.y)-f.z-f.t*46;g.strokeText(f.s,x,y);g.fillStyle=f.c;g.fillText(f.s,x,y)}g.globalAlpha=1;
+ for(const f of floats){if(!OPT.nums&&/^[-+]?\d[\d,.]*[kKM]?!?$/.test(f.s))continue;g.globalAlpha=Math.min(1,(.9-f.t)*3);g.font='700 '+(18/Z)+'px "Alegreya Sans",sans-serif';g.lineWidth=3/Z;g.strokeStyle='#000c';const x=sX(f.x,f.y),y=sY(f.x,f.y)-f.z-f.t*46;g.strokeText(f.s,x,y);g.fillStyle=f.c;g.fillText(f.s,x,y)}g.globalAlpha=1;
  // arrow to the way down once it is open
  if(fl&&exit.on&&dist(exit,hero)>6){const a=Math.atan2(sY(exit.x,exit.y)-hy,sX(exit.x,exit.y)-hx),x=hx+Math.cos(a)*120,y=hy-45+Math.sin(a)*90;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#9ac4ff';g.strokeStyle='#000a';g.lineWidth=3;g.beginPath();g.moveTo(20,0);g.lineTo(-10,-13);g.lineTo(-4,0);g.lineTo(-10,13);g.closePath();g.fill();g.stroke();g.restore()}
 }

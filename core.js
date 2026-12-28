@@ -17,13 +17,19 @@ const img={};let atlas,tiles;
 const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Promise((r,j)=>{i.onload=()=>{p.i=i;r(i)};i.onerror=()=>j(new Error(n))}).catch(()=>{setTimeout(()=>{if(img[n]===p)delete img[n]},3000)});i.src='art/'+n+'.webp';return p};
 const pic=n=>(load(n),img[n].i);
 // ---------- sound ----------
-let ac,mute=false,bufs={},tune='';const mus=new Audio();mus.loop=true;
+// what the player chose in the menu. It belongs to the device, not to a hero
+const OPT={mus:10,fx:10,shake:1,nums:1,left:0,size:1},OPTKEY='grimreign-options';
+try{const o=JSON.parse(localStorage.getItem(OPTKEY)||'{}');for(const k in OPT)if(Number.isFinite(o[k]))OPT[k]=Math.max(0,Math.min(k=='mus'||k=='fx'?10:k=='size'?2:1,Math.round(o[k])))}catch(e){}
+let ac,mg=null,bufs={},tune='';const mus=new Audio();mus.loop=true;
 const SND='swing hurt herodie skhit skdie zhit zdie zgroan goblinhit goblindie antlionhit antliondie minotaurhit minotaurdie wyvernhit wyverndie gravehit gravedie metal cloth potion level loot step1 step2 shoot fireball ice shock heal roar coins page chest gate'.split(' ');
 function audio(){if(ac){ac.resume();return}
  try{ac=new (window.AudioContext||window.webkitAudioContext)();SND.forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).then(b=>bufs[n]=b).catch(()=>{}))}catch(e){}}
-function track(n){if(tune==n)return;tune=n;mus.src='snd/m_'+n+'.mp3';if(!mute)mus.play().catch(()=>{})}
+function track(n){if(tune==n)return;tune=n;mus.src='snd/m_'+n+'.mp3';musVol();if(OPT.mus)mus.play().catch(()=>{})}
+// iPhones ignore the volume of a sound element, there it goes through a gain instead
+function musVol(){const v=OPT.mus/10;mus.volume=v;if(mg)mg.gain.value=v;else if(ac&&v&&Math.abs(mus.volume-v)>.02)try{mg=ac.createGain();mg.gain.value=v;ac.createMediaElementSource(mus).connect(mg).connect(ac.destination)}catch(e){mg=null}}
+function applyOpt(){musVol();if(!OPT.mus)mus.pause();else if(mus.paused&&tune)mus.play().catch(()=>{});const h=$('hud').classList;h.toggle('lefty',!!OPT.left);h.toggle('bsm',OPT.size==0);h.toggle('blg',OPT.size==2);try{localStorage.setItem(OPTKEY,JSON.stringify(OPT))}catch(e){}}
 let last={};
-function snd(n,v=.6){let pr=1;if(n=='shadow'){n='zgroan';v*=.5;pr=1.9}if(!ac||mute||!bufs[n])return;const t=ac.currentTime;if(t-(last[n]||0)<.05)return;last[n]=t;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[n];s.playbackRate.value=pr*(.93+Math.random()*.14);g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
+function snd(n,v=.6){let pr=1;if(n=='shadow'){n='zgroan';v*=.5;pr=1.9}if(!ac||!OPT.fx||!bufs[n])return;const t=ac.currentTime;if(t-(last[n]||0)<.05)return;last[n]=t;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[n];s.playbackRate.value=pr*(.93+Math.random()*.14);g.gain.value=v*OPT.fx/10;s.connect(g).connect(ac.destination);s.start()}
 
 // ===================== THE PLAYER: P is everything that gets saved =====================
 let P,S={},hero,fresh=0;
@@ -40,16 +46,16 @@ function newPlayer(c,first){const C=CLASSES[c],a=C.arm;P={v:1,gv:3,cls:c,level:1
 const R1=(a=1)=>Math.random()*a,any=a=>a[Math.random()*a.length|0];
 const roll1=()=>Math.round((.75+R1(.5))*100)/100;
 // random stats: gear never repeats one; a ring or amulet has only four to pick from, so a fifth doubles one
-function rollStats(s,n,have=[]){const acc=s=='ring'||s=='amulet',st=[...have],all=acc?ACCSTATS:GEARSTATS;let left=all.filter(k=>!st.some(a=>a[0]==k));while(st.length<n){if(!left.length)left=[...all];st.push([left.splice(R1()*left.length|0,1)[0],roll1()])}return st}
+function rollStats(s,n,have=[],mag){const acc=s=='ring'||s=='amulet',st=[...have],all=mag?MAGST:acc?ACCSTATS:GEARSTATS;let left=all.filter(k=>!st.some(a=>a[0]==k));while(st.length<n){if(!left.length)left=[...all];st.push([left.splice(R1()*left.length|0,1)[0],roll1()])}return st}
 // attributes a better version always carries
 const sureStats=(s,v)=>!v?[]:s=='ring'&&v==1?['luck']:ACCX[s]&&v==2?['luck',cls().main]:[cls().main];
 // v: 0 plain, 1 the class's better make, 2 made from a boss. both of those always carry the class's own attribute
-function mk(b,s,t,l,q,v=0){const it={b,s,t,l,q,st:rollStats(s,q+1,sureStats(s,v).map(k=>[k,roll1()])),u:0,...(v?{v}:{})};if(!isAcc(it)){const[c,a,z]=SOCK[q];it.so=R1()<c?Array(a+(R1()*(z-a+1)|0)).fill(null):[]}else it.so=[];return it}
+function mk(b,s,t,l,q,v=0){const it={b,s,t,l,q,st:isMag({b})?rollStats(s,magLines(q),v?[[MAGSURE[b],roll1()]]:[],1):rollStats(s,q+1,sureStats(s,v).map(k=>[k,roll1()])),u:0,...(v?{v}:{})};if(!isAcc(it)){const[c,a,z]=SOCK[q];it.so=R1()<c?Array(a+(R1()*(z-a+1)|0)).fill(null):[]}else it.so=[];return it}
 // every enhancement lifts each stat the piece has by 6 percent, but never by less than a step you can see
-const STEP={as:.002,dodge:.001,reg:.1},statV=(it,k,r)=>{const v=Math.max(STEP[k]?0:1,STAT[k].v(it.l,r));return v+it.u*Math.max(STEP[k]||1,v*.06)+1e-7};
+const STEP={mdmg:.003,cdr:.001,as:.002,dodge:.001,reg:.1},statV=(it,k,r)=>{const v=Math.max(STEP[k]?0:1,STAT[k].v(it.l,r)*(isMag(it)?MAGQ[it.q]*MAGV[it.v||0]*(MAGK[k]||1):1));return v+it.u*Math.max(STEP[k]||1,v*.06)+1e-7};
 const statsOf=it=>{const m={};for(const[k,r]of it.st)m[k]=(m[k]||0)+r;return Object.entries(m)};
 // how good a ring or amulet is, or the damage or armor of anything else
-const worth=it=>isAcc(it)?statsOf(it).reduce((a,[k,r])=>a+statV(it,k,r),0):power(it);
+const worth=it=>isMag(it)?statsOf(it).reduce((a,[k,r])=>a+20*statV(it,k,r)/STAT[k].v(it.l,1)/(MAGK[k]||1),0)+it.l:isAcc(it)?statsOf(it).reduce((a,[k,r])=>a+statV(it,k,r),0):power(it);
 // the Gravecaller has her own black and gray art, and skulls on her wands
 const GC=new Set(['wand','rod','staff','greatstaff','mage_hood','mage_vest','mage_sleeves','mage_skirt','mage_boots','leather_hood','cloth_shirt','cloth_pants']);
 // on floors 1 to 10 the Gravecaller's armor is worn in the colour of their icon: brown, purple, red
@@ -63,7 +69,7 @@ const WORN3={knight:{head:'he_k0 he_k1 he_k2',chest:'le_chest_lb pl_cuirass_sc p
  worn3=(it,c)=>!it.t&&WORN3[c]&&WORN3[c][it.s]?WORN3[c][it.s].split(' ')[it.v||0]:0;
 const lookOf=(it,c=P.cls)=>{const n=look0(it,c),bt=worn3(it,c);if(bt)return bt;if(c=='gravecaller'&&!it.t&&WORN[it.s]&&!sandals(it,c))return WORN[it.s]+['br','pu','re'][it.v||0];return c=='gravecaller'&&GC.has(n)?'gc_'+n:n};
 const look0=(it,c)=>isAcc(it)?'':it.s=='main'?WEAPONS[it.b].look[it.t]:it.s=='off'?SHIELD[it.t]:it.s=='back'?it.b:ARMOR[CLASSES[c].arm][it.t][it.s];
-const nameOf=it=>it.name||(sandals(it,P&&P.cls)?'Commoner’s sandals'+(it.u?' +'+it.u:''):ACCX[it.s]?(it.v==2?BOSSOF[it.t]:THEMES[it.t].adj)+' '+ACCN[it.s][it.v||0]+(it.u?' +'+it.u:''):ARMORCOST[it.s]?(it.v==2?BOSSOF[it.t]:THEMES[it.t].adj)+' '+(it.v==1?PIECE[P?P.cls:'knight'].w+' ':'')+PIECE[P?P.cls:'knight'][it.s]+(it.u?' +'+it.u:''):it.s=='back'?WINGS[it.b][0]:THEMES[it.t].adj+' '+(it.s=='main'?wepOf(it.b,P&&P.cls).n:it.s=='off'?'shield':{head:'helm',chest:'armor',hands:'gloves',legs:'greaves',feet:'boots',ring:'ring',amulet:'amulet'}[it.s]).toLowerCase()+(it.u?' +'+it.u:''));
+const nameOf=it=>it.name||(isMag(it)?(it.v==2?BOSSOF[it.t]:THEMES[it.t].adj)+' '+MAGN[it.b][it.v||0]+(it.u?' +'+it.u:''):sandals(it,P&&P.cls)?'Commoner’s sandals'+(it.u?' +'+it.u:''):ACCX[it.s]?(it.v==2?BOSSOF[it.t]:THEMES[it.t].adj)+' '+ACCN[it.s][it.v||0]+(it.u?' +'+it.u:''):ARMORCOST[it.s]?(it.v==2?BOSSOF[it.t]:THEMES[it.t].adj)+' '+(it.v==1?PIECE[P?P.cls:'knight'].w+' ':'')+PIECE[P?P.cls:'knight'][it.s]+(it.u?' +'+it.u:''):it.s=='back'?WINGS[it.b][0]:THEMES[it.t].adj+' '+(it.s=='main'?wepOf(it.b,P&&P.cls).n:it.s=='off'?'shield':{head:'helm',chest:'armor',hands:'gloves',legs:'greaves',feet:'boots',ring:'ring',amulet:'amulet'}[it.s]).toLowerCase()+(it.u?' +'+it.u:''));
 const power=it=>{if(it.s=='back'||isAcc(it))return 0;const v=(it.s=='main'?BAL.weapon(it.l)*WEAPONS[it.b].m:BAL.armor(it.l)*ARMW[it.s]*ARMV[it.v||0])*RAR[it.q][2];return v+it.u*Math.max(1,v*.06)};
 const worn=()=>Object.values(P.eq).filter(Boolean);
 const wep=()=>P.eq.main?wepOf(P.eq.main.b,P.cls):{n:'Fists',m:.5,as:1};
@@ -72,7 +78,7 @@ const bearArt=()=>'bear'+Math.max(1,Math.min(5,P.sk.bear||1));
 function calc(){if(P&&P.sk.bear)load(bearArt());if(P&&P.sk.hunt)load('bear5');const C=cls(),t={dmg:0,hp:0,mp:0,arm:0,crit:.06,cd:.75,sk:0,ls:0,spd:0,as:0,reg:0,gold:0,thorns:0,burn:0,poison:0,freeze:0,chain:0,chainm:0,minion:0,multi:0,last:0,onkill:0,kheal:0,divine:0,echo:0,relent:0,parry:0,unyield:0,wrath:0,merc:0,shadow:0,fresh:0,primr:0,quiver:0,patient:0,trapper:0,tcd:0,tarm:0,tmana:0,prep:0,prepd:0,prept:0,bearhp:0,forage:0,renew:0,wildf:0,bwill:0,comb:0,combn:0,fskin:0,shatter:0,barr:0,statc:0,cond:0,circle:0,invis:0,linger:0,vdmg:0,vdur:0,harvH:0,harvM:0,feast:0,bers:0,drink:0,ruth:0,fury:0,thick:0,primal:0,titan:0,undying:0,embrace:0,str:0,dex:0,int:0,luck:0,hpF:0,armF:0,mpF:0,regF:0,luckF:0,dodge:0,burnc:0,bolt:0,cdr:0,emer:0,gls:0,dr:0,fres:0,gas:0,shk:0,gsk:0,hrec:0,mhit:0,gdmg:0};
  const add=(o,n=1)=>{for(const k in o)t[k]=(t[k]||0)+o[k]*n};
  for(const k in P.sk)if(C.sk[k]&&C.sk[k].pas){add(C.sk[k].pas,P.sk[k]);if(P.sk[k]&&C.sk[k].pas0)add(C.sk[k].pas0)}
- let ar=0;for(const it of worn()){if(it.s!='main')ar+=power(it);for(const[k,r]of statsOf(it))t[{hp:'hpF',arm:'armF',mp:'mpF',reg:'regF'}[k]||k]+=statV(it,k,r);for(const g of it.so||[])if(g)t[GEMS[g[0]].k]+=GEMS[g[0]].v[g[1]]}
+ let ar=0;for(const it of worn()){if(it.s!='main')ar+=power(it);for(const[k,r]of statsOf(it))t[{hp:'hpF',arm:'armF',mp:'mpF',reg:'regF',mdmg:'dmg'}[k]||k]+=statV(it,k,r);for(const g of it.so||[])if(g)t[GEMS[g[0]].k]+=GEMS[g[0]].v[g[1]]}
  for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
  t.spd+=.12; // base run speed
  const w=wep();t.crit+=w.crit||0;t.stun=(t.stun||0)+(w.stun||0);t.ls+=w.ls||0;t.poison+=w.poison||0;
@@ -114,16 +120,16 @@ function clean(s){if(!s||!CLASSES[s.cls])return null;
  // saves from before the three qualities had six: 1-2 become Chipped, 3-4 Flawed, 5-6 Polished
  const old=s.gv!==3,grade=g=>old?(g+1)>>1:Math.min(3,g);const C=CLASSES[s.cls],num=(v,d,a,b)=>Math.min(b,Math.max(a,Number.isFinite(+v)?+v:d));
  // gear made before random stats: its old bonuses become the nearest new ones, then it is topped up to its rarity
- const stats=i=>{const acc=i.s=='ring'||i.s=='amulet',ok=acc?ACCSTATS:GEARSTATS,q=num(i.q,0,0,4)|0;let st=(i.st||[]).filter(a=>a&&ok.includes(a[0])).map(a=>[a[0],num(a[1],1,.5,1.5)]);
+ const stats=i=>{const acc=i.s=='ring'||i.s=='amulet',mag=isMag(i),ok=mag?MAGST:acc?ACCSTATS:GEARSTATS,q=num(i.q,0,0,4)|0;let st=(i.st||[]).filter(a=>a&&ok.includes(a[0])).map(a=>[a[0],num(a[1],1,.5,1.5)]);
   if(!i.st)for(const a of i.af||[]){const k={dmg:C.main,hp:'hp',crit:'dex',sk:'int',ls:'hp',mp:'mp',arm:'arm',spd:'as',gold:'dodge'}[a[0]];if(k&&!st.some(z=>z[0]==k))st.push([k,num(a[1],1,.75,1.25)])}
-  return rollStats(i.s,q+1,st.slice(0,q+1))};
- const item=i=>{if(!i||!SLOTS[i.s]||(i.s=='main'?!WEAPONS[i.b]:i.s=='back'?!WINGS[i.b]:false))return null;return{b:i.s=='main'||i.s=='back'?i.b:i.s,s:i.s,t:num(i.t,0,0,9)|0,l:num(i.l,1,1,120),q:num(i.q,0,0,4)|0,u:num(i.u,0,0,15)|0,st:stats(i),...(hasV(i.s)&&(i.v==1||i.v==2)?{v:i.v}:{}),...(i.s!='back'?{so:(i.so||[]).slice(0,MAXSLOT).map(g=>g&&GEMS[g[0]]?[g[0],grade(num(g[1],1,1,6)|0)]:null)}:{so:[]}),...(i.name=='Ilse'?{name:'Ilse'}:{})}};
+  return mag?rollStats(i.s,magLines(q),st.slice(0,magLines(q)),1):rollStats(i.s,q+1,st.slice(0,q+1))};
+ const item=i=>{if(!i||!SLOTS[i.s]||(i.s=='main'?!WEAPONS[i.b]:i.s=='back'?!WINGS[i.b]:false))return null;return{b:i.s=='main'||i.s=='back'||i.s=='off'&&isMag(i)?i.b:i.s,s:i.s,t:num(i.t,0,0,9)|0,l:num(i.l,1,1,120),q:num(i.q,0,0,4)|0,u:num(i.u,0,0,15)|0,st:stats(i),...((hasV(i.s)||isMag(i))&&(i.v==1||i.v==2)?{v:i.v}:{}),...(i.s!='back'?{so:(isMag(i)?[]:i.so||[]).slice(0,MAXSLOT).map(g=>g&&GEMS[g[0]]?[g[0],grade(num(g[1],1,1,6)|0)]:null)}:{so:[]}),...(i.name=='Ilse'?{name:'Ilse'}:{})}};
  const o={v:1,gv:3,cls:s.cls,pos:Number.isInteger(s.pos)&&s.pos>=0&&s.pos<40?s.pos:null,level:num(s.level,1,1,BAL.cap)|0,xp:num(s.xp,0,0,1e9),gold:num(s.gold,0,0,1e12)|0,pot:{h:[0,1,2,3].map(g=>g&&s.pot&&s.pot.h?num(s.pot.h[g],0,0,99)|0:0),m:[0,1,2,3].map(g=>g&&s.pot&&s.pot.m?num(s.pot.m[g],0,0,99)|0:0)},use:{h:num((s.use||{}).h,0,0,3)|0,m:num((s.use||{}).m,0,0,3)|0},deep:num(s.deep,1,1,100)|0,bonus:num(s.bonus,0,0,20)|0,kills:num(s.kills,0,0,1e9)|0,time:num(s.time,0,0,1e9),ts:num(s.ts,0,0,1e15),trips:[0,1,2,3,4].map(i=>num((s.trips||[])[i],0,0,1e9)|0),bring:s.bring===0?0:1,bringm:s.bringm===0?0:1,man:Object.fromEntries(Object.keys(s.man||{}).filter(k=>k=='h'||k=='m'||C.sk[k]).map(k=>[k,1])),at:num(s.at,0,0,100)|0,ch:s.ch?1:0,rsg:1,eq:{},bag:[],mats:{},gems:{},sk:{},bar:[],q:{},won:[],seen:{}};
  const matsOf=m=>{const r={};for(const k in m||{})if(/^(s|f|rs|[tu]?\d)$/.test(k)||Object.hasOwn(RAW,k)){const n=num(m[k],0,0,1e7)|0;if(n)r[k]=n}return r},potOf=(p,top)=>({h:[0,1,2,3].map(g=>g&&p&&p.h?num(p.h[g],0,0,top)|0:0),m:[0,1,2,3].map(g=>g&&p&&p.m?num(p.m[g],0,0,top)|0:0)}),gemsOf=G=>{const r={};for(const k in GEMS)if((G||{})[k])r[k]=[0,1,2,3].map(g=>g?num(G[k][g],0,0,1e6)|0:0);return r},
   // what lies in the bank, and what fell with the hero on a floor
   hoard=(b,top)=>({gold:num((b||{}).gold,0,0,1e12)|0,bag:((b||{}).bag||[]).map(item).filter(Boolean).slice(0,300),mats:matsOf((b||{}).mats),pot:potOf((b||{}).pot,top),gems:gemsOf((b||{}).gems)});
  o.bank=hoard(s.bank,1e5);if(o.at&&s.run){const q=s.run;o.run={...hoard(q,1e6),xp:num(q.xp,0,0,1e12)|0,kills:num(q.kills,0,0,1e7)|0,t0:num(q.t0,0,0,1e12),from:num(q.from,1,1,100)|0,to:num(q.to,1,1,100)|0}}else o.run=null;o.graves=(s.graves||[]).slice(-GRAVES).map(q=>{const r=hoard(q,99);r.f=num(q.f,1,1,100)|0;r.eq={};for(const k in SLOTS){const i=item((q.eq||{})[k]);if(i&&i.s==k)r.eq[k]=i}return r});
- for(const k in SLOTS){const i=item((s.eq||{})[k]);if(i&&i.s==k)o.eq[k]=i}o.bag=(s.bag||[]).map(item).filter(Boolean).slice(0,300);
+ for(const k in SLOTS){const i=item((s.eq||{})[k]);if(i&&i.s==k)o.eq[k]=i}o.bag=(s.bag||[]).map(item).filter(Boolean).slice(0,300);if(o.eq.off&&both(o.eq.main)){o.bag.push(o.eq.off);delete o.eq.off}
  for(const k in s.mats||{})if(/^(s|f|rs|[tu]?\d)$/.test(k)||Object.hasOwn(RAW,k))o.mats[k]=num(s.mats[k],0,0,1e7)|0;if(!s.rsg)o.mats.rs=(o.mats.rs||0)+1;// an older save: what is in the bag, or what the floors already walked must have shown
  o.fnd={};for(const[k]of SMELT)if(s.fnd?s.fnd[k]||o.mats[k]:o.mats[k]||o.deep>(RAW[k]?rawFirst(k)+3:k*10+3))o.fnd[k]=1;for(const k in GEMS)if((s.gems||{})[k]){const a=[0,0,0,0];for(let i=1;i<7;i++)a[grade(i)]+=!old&&i>3?0:num(s.gems[k][i],0,0,1e6)|0;o.gems[k]=a};
  for(const k in s.sk||{})if(C.sk[k])o.sk[k]=num(s.sk[k],0,0,C.sk[k].max||TOP)|0;o.bar=(s.bar||[]).filter(k=>o.sk[k]&&C.sk[k].act).slice(0,3);o.won=(s.won||[]).filter(n=>n>=0&&n<10);
@@ -134,7 +140,7 @@ const tidy=t=>String(t??'').replace(/[^\p{L}\p{N} '._-]/gu,'').replace(/\s+/g,' 
 const lastName=()=>{try{return tidy(localStorage.getItem(KEY+'name'))}catch(e){return''}};
 function setName(t){P.name=tidy(t);try{localStorage.setItem(KEY+'name',P.name)}catch(e){}}
 // the gear pictures of the areas this hero has reached come in while the game runs, not before it starts
-function gearSheets(){const m=themeOf(P.deep);for(let t=Math.min(9,m+1);t>0;t--)for(const c of[P.cls,'all'])if(GEARART[c].includes(t))load('gear_'+c+'_'+t).catch(()=>{})}
+function gearSheets(){const m=themeOf(P.deep);for(let t=Math.min(9,m+1);t>0;t--)for(const c of[P.cls,'all',...(cls().arm=='mage'?['mag']:[])])if(GEARART[c].includes(t))load('gear_'+c+'_'+t).catch(()=>{})}
 // on the device a save is kept twice, in local storage and in the browser's database, because phones sometimes empty the first.
 // kept: when it last worked, and in how many of the two places
 const kept={at:0,ls:false,db:false};let devDb=null;
@@ -234,7 +240,7 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
  seenMap=new Uint8Array(N*N);mini0=null;track(boss?(f==100?'lord':'boss'):T.mus);say(boss?BOSSES[ti].name:f%10==1?T.name+', floor '+f:'Floor '+f);if(newF)learned(f);if(boss)snd('roar',.7);gearSheets();prune(new Set(foes.map(q=>q.k).concat(kinds,mb?[mb.b.k]:[],boss?BOSSES[ti].call||[]:[])));hud();save()}
 // tells the player what a floor reached for the first time adds to the forge
 function learned(f,won){const t=themeOf(f),c=P.cls,W=[];
- if(won)W.push(BOSSOF[t]+' armor and accessories');else{const add=(s,b,v)=>{if(recipeAt(c,s,b,t,v)==f)W.push(nameOf({s,b,t,v}))};forgeW(c).forEach(b=>add('main',b,0));if(cls().arm=='knight')add('off','off',0);for(const v of[0,1])for(const s of[...ARMORX,'ring','amulet'])add(s,s,v)}
+ if(won)W.push(BOSSOF[t]+' armor and accessories');else{const add=(s,b,v)=>{if(recipeAt(c,s,b,t,v)==f)W.push(nameOf({s,b,t,v}))};forgeW(c).forEach(b=>add('main',b,0));if(cls().arm=='knight')add('off','off',0);if(cls().arm=='mage')for(const b of['book','orb'])for(const v of[0,1])add('off',b,v);for(const v of[0,1])for(const s of[...ARMORX,'ring','amulet'])add(s,s,v)}
  if(W.length)setTimeout(()=>{if((won||fl==f)&&!over)say('New recipe'+(W.length>1||won?'s':'')+': '+W.map((w,i)=>i?w.replace(THEMES[t].adj+' ',''):w).join(', '),3800,'#ffcf6a')},won?7200:2900)}
 function foe(k,x,y,f,b,champ){const F=FOES[k]||{},m=b?1:(champ?BAL.champHp:1)*F.hp,dm=b?BAL.bossDmg*(b.m||1):(champ?BAL.champDmg:1)*F.dmg,hp=Math.round(BAL.mobHp(f)*(b?BAL.bossHp*(b.h||1):m));
  return{k,x,y,b,champ:!!champ,n:b?b.name:F.n,snd:(b||F).snd,shot:F.shot,atk:b?b.a||'swing':F.a||'swing',hp,mhp:hp,dmg:BAL.mobDmg(f)*dm,sp:b?b.sp:F.sp*(champ?1.08:1),sc:(b?b.sc:F.sc||1)*(champ?1.28:1),d:R1(8)|0,a:'stance',t:R1(),cd:R1(),sk:3.5,slam:5,th:f}}

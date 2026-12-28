@@ -5,7 +5,7 @@ const paused=()=>!$('pan').hidden&&!trip||!$('talk').hidden;
 const boxOpen=()=>!$('pan').hidden||!$('talk').hidden||!$('sum').hidden||!$('died').hidden;
 function stick(e){let[x,y]=pt(e);x-=joy.cx;y-=joy.cy;const l=Math.hypot(x,y),m=44;if(l>m){x*=m/l;y*=m/l}$('knob').style.transform=`translate(${x}px,${y}px)`;const k=Math.min(1,l/m);joy.x=k<.18?0:x/m;joy.y=k<.18?0:y/m}
 const stopStick=()=>{joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''},release=()=>{hitting=false;$('hit').classList.remove('on')};
-$('game').addEventListener('pointerdown',e=>{const[x,y]=pt(e);if(!running||trip||joy.id!==null||x>W*.6)return;const c=$('stick'),X=c.offsetLeft+62,Y=c.offsetTop+62,near=Math.hypot(x-X,y-Y)<90;joy.id=e.pointerId;joy.cx=near?X:x;joy.cy=near?Y:y;stick(e)});
+$('game').addEventListener('pointerdown',e=>{const[x,y]=pt(e);if(!running||trip||joy.id!==null||(OPT.left?x<W*.4:x>W*.6))return;const c=$('stick'),X=c.offsetLeft+62,Y=c.offsetTop+62,near=Math.hypot(x-X,y-Y)<90;joy.id=e.pointerId;joy.cx=near?X:x;joy.cy=near?Y:y;stick(e)});
 addEventListener('pointermove',e=>{if(e.pointerId===joy.id)stick(e)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===joy.id)stopStick();if(e.pointerId===hitting)release()});
 $('hit').addEventListener('pointerdown',e=>{hitting=e.pointerId;$('hit').classList.add('on');press()});
@@ -13,7 +13,7 @@ $('hit').addEventListener('keydown',e=>{if(e.key=='Enter')press()});
 // on touch, not on click: phones send no click for a second finger while the first is still down
 for(const[i,w]of[['pot','h'],['potm','m']]){$(i).addEventListener('pointerdown',e=>{e.preventDefault();drink(w)});$(i).addEventListener('keydown',e=>{if(e.key=='Enter')drink(w)})}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(!$('died').hidden){if((k=='enter'||k==' ')&&!$('rise').disabled){e.preventDefault();fallen()}return}if(!$('sum').hidden){if(k=='escape'){e.preventDefault();sumEnd()}return}if(k=='escape'){if(!$('talk').hidden)bye();else if(!$('pan').hidden)closePanel();return}if(!running)return;if(k=='i'||k=='b'){$('pan').hidden?panel('gear'):closePanel();return}if(boxOpen())return;keys[k]=1;if(k==' '||k.startsWith('arrow'))e.preventDefault();if(k==' '&&!e.repeat)press();if(k=='q'&&!e.repeat)drink('h');if(k=='e'&&!e.repeat)drink('m');if(k>='1'&&k<='3'&&!e.repeat)cast(P.bar[k-1])});
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(!$('died').hidden){if((k=='enter'||k==' ')&&!$('rise').disabled){e.preventDefault();fallen()}return}if(!$('sum').hidden){if(k=='escape'){e.preventDefault();sumEnd()}return}if(k=='escape'){if(!$('talk').hidden)bye();else if(!$('pan').hidden)closePanel();else if(running&&!over)panel('menu');return}if(!running)return;if(k=='i'||k=='b'){$('pan').hidden?panel('gear'):closePanel();return}if(boxOpen())return;keys[k]=1;if(k==' '||k.startsWith('arrow'))e.preventDefault();if(k==' '&&!e.repeat)press();if(k=='q'&&!e.repeat)drink('h');if(k=='e'&&!e.repeat)drink('m');if(k>='1'&&k<='3'&&!e.repeat)cast(P.bar[k-1])});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;stopStick();release()});
 
@@ -187,7 +187,7 @@ function kill(f){f.a='die';f.t=0;if(!over&&S.wildf&&f.burn){const L=near(f,4,0).
 function arrive(b,x,y,th){const m=foe(b.k,x,y,th,b);m.awake=true;foes.push(m);bossRef=m;burst('fx_blast',x,y,1.5,-20);snd('roar',.8);shake=Math.max(shake,10);say(b.name,3400,b.mini?'#ffb070':'#ff6a55');hud();return m}
 function popMini(){mb.out=1;const F=flood(hero.x|0,hero.y|0);let P0=[];for(let k=0;k<N*N;k++)if(F[k]>3&&F[k]<8&&free(k%N+.5,(k/N|0)+.5,.4))P0.push(k);const k=P0.length?any(P0):(exit.y|0)*N+(exit.x|0);arrive(mb.b,k%N+.5,(k/N|0)+.5,fl)}
 // one random piece the hero's class can use: weapon, armour or accessory
-function randomGear(t,l,Q){let r=R1(),q=0;while(q<4&&(r-=Q[q])>=0)q++;const z=R1(),W=cls().wep,s=z<.28?'main':z<.5?any(['ring','amulet']):any(['head','chest','hands','legs','feet'].concat(cls().arm=='knight'?['off']:[]));return mk(s=='main'?any(W):s,s,t,l,q,hasV(s)&&R1()<.25?1:0)}
+function randomGear(t,l,Q){let r=R1(),q=0;while(q<4&&(r-=Q[q])>=0)q++;const z=R1(),W=cls().wep,s=z<.28?'main':z<.5?any(['ring','amulet']):any(['head','chest','hands','legs','feet'].concat(['knight','mage'].includes(cls().arm)?['off']:[])),mg=s=='off'&&cls().arm=='mage';return mk(s=='main'?any(W):mg?any(['book','orb']):s,s,t,l,q,(mg||hasV(s))&&R1()<.25?1:0)}
 // gear from ordinary monsters: Common, or Uncommon one time in four. Up to which level, then the chance; expeditions a quarter of it.
 const NORMGEAR=[[10,.02],[20,.03],[35,.04],[1e9,.05]],gearChance=l=>NORMGEAR.find(t=>l<=t[0])[1]*S.drop*(trip?.25:1);
 function foeGear(f){if(R1()>=gearChance(f.th))return;const t=Math.min(themeOf(P.deep),themeOf(f.th));toss(f,'gear',1,randomGear(t,Math.max(t*10+1,Math.min(t*10+10,f.th)),[.75,.25,0,0,0]))}
@@ -339,11 +339,17 @@ function wound(dmg,by,who=hero,src=by){if(S.fskin&&who===hero){if(src&&src.chl>0
 // ---------- losing it all, and getting it back ----------
 // a fall in the dungeon leaves everything on that floor: gold, bag and worn gear. it lies there until the hero comes back for it
 const SCROLLDROP=.02,plain=it=>it&&!it.q&&it.l==1&&!it.u&&!(it.so||[]).some(Boolean);
-function dropAll(){const q={f:fl,gold:P.gold,bag:P.bag,eq:P.eq,mats:P.mats,pot:P.pot,gems:P.gems},some=q.gold||q.bag.length||stacks(q).length||Object.values(q.eq).some(i=>i&&!plain(i));
+// a quarter of the gear and of everything else is lost for good, another quarter of the gear turns into metal scrap. Jay: the game does not explain this
+const LOST=.25,partOf=n=>{const v=n*LOST;return Math.floor(v)+(R1()<v%1?1:0)},scrapN=it=>(it.s=='main'?4:3)+it.q+it.u,gemsBack=(it,put)=>{for(const g of it.so||[])if(g)put(g[0],g[1])};
+function perish(q){const keep=i=>plain(i)||i.name||i.s=='back',L=[...q.bag.map((it,i)=>[it,i]),...Object.entries(q.eq).map(([k,it])=>[it,k])].filter(([it])=>it&&!keep(it));for(let i=L.length-1;i>0;i--){const j=R1(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
+ const gone=partOf(L.length),scrap=partOf(L.length),out=new Set;L.slice(0,gone+scrap).forEach(([it,k],i)=>{out.add(it);if(i>=gone){q.mats.s=(q.mats.s||0)+scrapN(it);gemsBack(it,(g,n)=>{(q.gems[g]||(q.gems[g]=[0,0,0,0]))[n]++})}});
+ const less=n=>n-partOf(n);q.gold=less(q.gold);for(const k in q.mats){if(k=='s'&&scrap)continue;q.mats[k]=less(q.mats[k]);if(!q.mats[k])delete q.mats[k]}for(const k in q.gems)q.gems[k]=q.gems[k].map(n=>less(n||0));for(const w of'hm')q.pot[w]=q.pot[w].map(n=>less(n||0));
+ q.bag=q.bag.filter(i=>!out.has(i));for(const k in q.eq)if(out.has(q.eq[k]))delete q.eq[k]}
+function dropAll(){const q={f:fl,gold:P.gold,bag:P.bag,eq:P.eq,mats:P.mats,pot:P.pot,gems:P.gems};perish(q);const some=q.gold||q.bag.length||stacks(q).length||Object.values(q.eq).some(i=>i&&!plain(i));
  if(some){P.graves.push(q);if(P.graves.length>GRAVES)P.graves.shift();loot.push({k:'grave',x:hero.x,y:hero.y,t:0,q,fx:hero.x,fy:hero.y,p:0})}
  P.gold=0;P.bag=[];P.mats={};P.pot={h:[0,0,0,0],m:[0,0,0,0]};P.gems={};P.eq={main:mk(cls().start.main,'main',0,1,0)};P.at=0;P.run=null;save(1)}
-function dig(q){const i=P.graves.indexOf(q);if(i<0)return;P.graves.splice(i,1);P.gold+=q.gold;for(const k in q.mats)mat(k,q.mats[k]);for(const k in q.gems)for(let g=1;g<4;g++)if(q.gems[k][g])gem(k,g,q.gems[k][g]);for(const w of'hm')for(let g=1;g<4;g++)addPot(w,g,q.pot[w][g]);
- P.bag.push(...q.bag);for(const s in q.eq){const it=q.eq[s],o=P.eq[s];if(!it)continue;if(!o||plain(o))P.eq[s]=it;else P.bag.push(it)}calc();looks=dress();fresh++;say('You have your belongings back',3600,'#ffcf6a');snd('chest',.8);snd('level',.6);save(1)}
+function dig(q){const i=P.graves.indexOf(q);if(i<0)return;const got=[...Object.values(q.eq),...q.bag].filter(it=>it&&!plain(it)&&!it.name);P.graves.splice(i,1);P.gold+=q.gold;for(const k in q.mats)mat(k,q.mats[k]);for(const k in q.gems)for(let g=1;g<4;g++)if(q.gems[k][g])gem(k,g,q.gems[k][g]);for(const w of'hm')for(let g=1;g<4;g++)addPot(w,g,q.pot[w][g]);
+ P.bag.push(...q.bag);for(const s in q.eq){const it=q.eq[s],o=P.eq[s];if(!it)continue;if(!o||plain(o))P.eq[s]=it;else P.bag.push(it)}if(P.eq.off&&both(P.eq.main)){P.bag.push(P.eq.off);delete P.eq.off}calc();looks=dress();fresh++;say('You have your belongings back',3600,'#ffcf6a');snd('chest',.8);snd('level',.6);save(1);if(got.length&&!over)panel('spoils',{L:got,x:[]})}
 // ---------- the way home: a return scroll, a beaten boss, or walking out of an expedition ----------
 const SCROLLT=5,scrollWait=()=>Math.max(0,SCROLLT-(now-(hero.hitAt??-99))),bossDown=()=>!!(fl&&!trip&&!over&&fl%10==0&&bossRef&&!bossRef.b.mini&&!live(bossRef));
 // reading the scroll: runes light up at the feet, a pillar of light rises, and the hero is gone. A blow breaks it off and the scroll is kept
@@ -354,7 +360,7 @@ function readScroll(){if(!running||over||!fl||trip||boxOpen()||hero.home)return;
 // the fallen wake in the circle in town, whole. After an expedition they still have everything
 // the death screen stays until the hero is called back to town; the world stands still behind it
 function youDied(){if(!over||!running||!fl)return;$('died').hidden=false;$('rise').disabled=true;setTimeout(()=>{$('rise').disabled=false},1300)}
-function fallen(){$('died').hidden=true;if(!over||!running||!fl)return;const t=trip,m=t?`${t.A.name}: ${t.sum||0} beaten`:P.graves.some(q=>q.f==fl)?`Everything you carried lies on floor ${fl}`:`You fell on floor ${fl}`;trip=null;P.run=null;auto=false;if(boxOpen())closePanel();calc();looks=dress();town();hero.x=RISE.x;hero.y=RISE.y;hero.d=6;cam=null;hero.inv=2;RISE.t=0;burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');fade();say(m,5200);save(1);hud()}
+function fallen(){$('died').hidden=true;if(!over||!running||!fl)return;const t=trip,m=t?`${t.A.name}: ${t.sum||0} beaten`:P.graves.some(q=>q.f==fl)?`Your belongings lie on floor ${fl}`:`You fell on floor ${fl}`;trip=null;P.run=null;auto=false;if(boxOpen())closePanel();calc();looks=dress();town();hero.x=RISE.x;hero.y=RISE.y;hero.d=6;cam=null;hero.inv=2;RISE.t=0;burst('fx_heal',hero.x,hero.y,1.3,0);snd('heal');fade();say(m,5200);save(1);hud()}
 
 function descend(){const f=fl;
  if(f>=100){goHome();return}dungeon(f+1);fade()}

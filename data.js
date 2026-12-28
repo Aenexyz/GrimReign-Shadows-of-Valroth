@@ -63,19 +63,19 @@ const ARMORX2=['si2 cu3 cu2 hi2 wo2','hi2 fe3 si2 si2 bh2','ch2 sc3 am2 si2 am2'
  ACCX={ring:['cu2 si2','fe2 si2','am2 ch2','ci2 ru2','di2 si2','ob2 am2','co2 sc2','my2 ru2','di2 cu2','ob2 ru2'],amulet:['si2 wo2','hi2 bh2','sc2 am2','ru2 ci2','wo2 di2','am2 ru2','sc2 co2','ru2 co2','bh2 sc2','co2 my2']},ACCN={ring:['ring','lucky ring','signet'],amulet:['amulet','hero’s amulet','pendant']},
  hasV=s=>!!(ARMORCOST[s]||ACCX[s]),
  // the materials besides the area's own and scrap
- extras=(c,s,b,t,v)=>{const i=ARMORX.indexOf(s);if(s=='main'){const w=Math.max(0,forgeW(c).indexOf(b)),X=WEPX[WEPKIND[c]||'steel'][t][w];return w==2?[...X,['t'+t,1]]:X}const Q=ACCX[s]&&ACCX[s][t].split(' ').map(q=>[q.slice(0,2),+q.slice(2)]);if(i<0&&!Q)return[];const[k,n]=Q?Q[0]:ARMOREXTRA[t][i];return!v?[[k,n]]:v==1?[[k,Math.ceil(n*1.5)],Q?Q[1]:ARMORX2[t][i]]:[[k,n*2],['t'+t,1]]};
+ extras=(c,s,b,t,v)=>{const i=ARMORX.indexOf(s);if(s=='main'){const w=Math.max(0,forgeW(c).indexOf(b)),X=WEPX[WEPKIND[c]||'steel'][t][w];return w==2?[...X,['t'+t,1]]:X}const as=isMag({b})?{book:'amulet',orb:'ring'}[b]:s,Q=ACCX[as]&&ACCX[as][t].split(' ').map(q=>[q.slice(0,2),+q.slice(2)]);if(i<0&&!Q)return[];const[k,n]=Q?Q[0]:ARMOREXTRA[t][i];return!v?[[k,n]]:v==1?[[k,Math.ceil(n*1.5)],Q?Q[1]:ARMORX2[t][i]]:[[k,n*2],['t'+t,1]]};
 // recipes open one by one: the floor of each area on which Bram learns the piece, or later if a material turns up later. version 3 opens when the boss is beaten
 // the third weapon and every version 3 are made with the boss's own material
 const needsBoss=(c,s,b,v)=>v==2||s=='main'&&forgeW(c).indexOf(b)==2;
-const LEARN={hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amulet:8},rawFirst=k=>k=='co'?1:+rawSpans(k)[0].split('–')[0],
- recipeAt=(c,s,b,t,v)=>{if(v==2)return t*10+10;let f=t*10+(s=='main'?[1,3,5][Math.max(0,forgeW(c).indexOf(b))]:v&&LEARN[s]>6?9:LEARN[s]+(v?3:0));const X=extras(c,s,b,t,v);while(f%10&&f%10<9&&!X.every(([k])=>k=='co'||isTro(k)||(s=='main'?rawFirst(k)<=f:rawsAt(f).includes(k))))f++;return f},
+const LEARN={book:3,orb:5,hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amulet:8},rawFirst=k=>k=='co'?1:+rawSpans(k)[0].split('–')[0],
+ recipeAt=(c,s,b,t,v)=>{if(v==2)return t*10+10;let f=t*10+(s=='main'?[1,3,5][Math.max(0,forgeW(c).indexOf(b))]:v&&LEARN[s]>6?9:(LEARN[b]||LEARN[s])+(v?3:0));const X=extras(c,s,b,t,v);while(f%10&&f%10<9&&!X.every(([k])=>k=='co'||isTro(k)||(s=='main'?rawFirst(k)<=f:rawsAt(f).includes(k))))f++;return f},
  knows=(p,s,b,t,v)=>v==2?p.won.includes(t):p.deep>=recipeAt(p.cls,s,b,t,v);
 // drawn icons: art/gear_<class>_<area>.webp, 5 across and 4 down: three weapons, shield, then helm, armor, gloves, greaves and boots in three versions each. gear_all_<area> holds the three rings and three amulets
 // the areas that have their own pictures for gear and for their material
-const NOPIC={ranger9:[1,2,5,6,8,9,11,12,14,15,17,18],sorcerer9:[1,2,5,6,8,9,11,12,14,15,17,18],gravecaller9:[1,2,5,6,8,9,11,12,14,15,17,18]}, // pictures still to be drawn: class + area -> cells
- GEARART={knight:[0,1,2,3,4,5,6,7,8,9],warrior:[0,1,2,3,4,5,6,7,8,9],assassin:[0,1,2,3,4,5,6,7,8,9],ranger:[0,1,2,3,4,5,6,7,8,9],sorcerer:[0,1,2,3,4,5,6,7,8,9],gravecaller:[0,1,2,3,4,5,6,7,8,9],all:[0,1,2,3,4,5,6,7,8]},// the plain pair a Gravecaller starts with
+const NOPIC={}, // pictures still to be drawn: class + area -> cells
+ GEARART={knight:[0,1,2,3,4,5,6,7,8,9],warrior:[0,1,2,3,4,5,6,7,8,9],assassin:[0,1,2,3,4,5,6,7,8,9],ranger:[0,1,2,3,4,5,6,7,8,9],sorcerer:[0,1,2,3,4,5,6,7,8,9],gravecaller:[0,1,2,3,4,5,6,7,8,9],all:[0,1,2,3,4,5,6,7,8,9],mag:[0,1,2,3,4,5,6,7,8,9]},// the plain pair a Gravecaller starts with
  sandals=(it,c)=>c=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
- gearPic=(it,c)=>{if(sandals(it,c))return null;if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
+ gearPic=(it,c)=>{if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
 const MINIS=[
  {name:'Gorrak Splitjaw',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
@@ -122,11 +122,16 @@ const WEAPONS={
  twin:{n:'Twin shortswords',cls:'assassin',note:'Two fast hits',m:.86,as:1.42,twin:'off_steel',look:rep(['shortsword',10])},
  fangs:{n:'Venom shortswords',cls:'assassin',note:'Two fast hits that poison',m:.78,as:1.42,poison:.16,twin:'off_venom',look:rep(['as_venom',10])},
  reds:{n:'Bloodletters',cls:'assassin',note:'Two hits, +8% critical chance',m:.92,as:1.2,crit:.08,twin:'off_blood',look:rep(['as_blood',10])},
- gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['greatsword',10])},
+ gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, stuns',m:1.8,as:.6,stun:.16,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
 // the Gravecaller's wand is a bone wand: shadow instead of ice
 const BONEWAND={...WEAPONS.wand,n:'Bone wand',note:'Fast shadow bolts',rng:{a:'swing',fx:'shadow',k:1,sp:8.5,s:'shadow'}};
+// one hand: the second weapon slot stays free for a shield, and later for a book or an orb
+const ONEHAND=['sword','axe','hammer','wand','rod'],both=it=>!!it&&!ONEHAND.includes(it.b);
+// books and orbs: the second hand of the Gravecaller and the Sorcerer, next to a wand or a rod. No armor and no gem slots, only one or two of four stats, stronger with rarity and version
+const isMag=it=>it.b=='book'||it.b=='orb',MAGST=['mdmg','cdr','mp','reg'],MAGQ=[1,1.35,1.5,2,2.6],MAGV=[1,1.15,1.3],MAGK={mp:1.4,reg:1.4},MAGSURE={book:'cdr',orb:'mdmg'},magLines=q=>q<2?1:2,
+ MAGN={book:['spellbook','grimoire','tome'],orb:['orb','seer’s orb','soul orb']};
 const wepOf=(b,c)=>b=='wand'&&c=='gravecaller'?BONEWAND:WEAPONS[b];
 const SLOTS={head:'Head',chest:'Chest',hands:'Hands',main:'Weapon',legs:'Legs',feet:'Feet',off:'Shield',amulet:'Amulet',ring:'Ring'};
 const ARMW={head:.8,chest:1.4,hands:.6,legs:1,feet:.6,off:1.3};
@@ -153,9 +158,10 @@ const pts=(l,r)=>(2+.35*l)*r;
 const STAT={
  str:{n:'Strength',v:pts},dex:{n:'Dexterity',v:pts},int:{n:'Intelligence',v:pts},luck:{n:'Luck',v:pts},
  hp:{n:'life',v:(l,r)=>BAL.life(l)*.045*r},arm:{n:'armor',v:(l,r)=>BAL.armor(l)*.4*r},as:{n:'attack speed',pc:1,v:(l,r)=>(.02+.0003*l)*r},
- dodge:{n:'dodge',pc:1,v:(l,r)=>(.012+.00018*l)*r},mp:{n:'mana',v:(l,r)=>BAL.mana(l)*.07*r},reg:{n:'mana a second',d:1,v:(l,r)=>(.08+.005*l)*r}};
+ dodge:{n:'dodge',pc:1,v:(l,r)=>(.012+.00018*l)*r},mp:{n:'mana',v:(l,r)=>BAL.mana(l)*.07*r},reg:{n:'mana a second',d:1,v:(l,r)=>(.08+.005*l)*r},
+ mdmg:{n:'magic damage',pc:1,v:(l,r)=>(.04+.0005*l)*r},cdr:{n:'shorter cooldowns',pc:1,v:(l,r)=>(.02+.0002*l)*r}};
 const GEARSTATS=['int','dex','str','hp','arm','as','dodge','mp','reg'],ACCSTATS=['luck','str','dex','int'];
-const isAcc=it=>it.s=='ring'||it.s=='amulet';
+const isAcc=it=>it.s=='ring'||it.s=='amulet'||isMag(it);
 // what one point of each attribute does. Your class's own attribute also adds damage.
 const ATTR={hp:1.5,arm:.45,as:.0007,dodge:.0005,mp:.6,reg:.02,crit:.0005,drop:.0025,dmg:.0025};
 // ---------- gems: effect at grade g (1 to 6) ----------
