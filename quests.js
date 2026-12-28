@@ -109,7 +109,8 @@ const SEASON0=Math.floor(Date.UTC(2026,11,28)/864e5),SEASOND=60,PASSTOP=60,FRAME
 // rewards: g gold, p potions [healing or mana, grade 1 to 3, how many], bs blood stones, gem [grade, how many], m random materials of the hero's deepest floor,
 // fr a portrait frame: the first season's own. Later seasons pay 3 blood stones there until they have a frame too
 const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'g',1500],[15,'bs',1],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'bs',4],[40,'g',3000],[45,'bs',5],[50,'gem',3,2],[55,'m',15],[60,'fr',FRAMEPASS]];
-const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},passNeed=l=>300+10*l;
+const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},PASSTRIP=.1, // expeditions give a tenth of the points
+ passNeed=l=>300+10*l;
 const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
 function passAt(x){let l=1;while(l<PASSTOP&&x>=passNeed(l)){x-=passNeed(l);l++}return{l,x:l<PASSTOP?x:0,n:l<PASSTOP?passNeed(l):0}}
 const passList=()=>P.sp&&P.sp.s>1?PASSFREE.map(r=>r[1]=='fr'?[r[0],'bs',3]:r):PASSFREE;
