@@ -108,7 +108,7 @@ const dailyCost=()=>nice(BAL.gold(P.deep)*60)*2**Math.min(12,P.dq.r);
 const SEASON0=Math.floor(Date.UTC(2026,11,28)/864e5),SEASOND=60,PASSTOP=60,FRAMEPASS=5;
 // rewards: g gold, p potions [healing or mana, grade 1 to 3, how many], bs blood stones, gem [grade, how many], m random materials of the hero's deepest floor,
 // fr a portrait frame: the first season's own. Later seasons pay 3 blood stones there until they have a frame too
-const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'g',1500],[15,'bs',1],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'bs',4],[40,'g',3000],[45,'bs',5],[50,'gem',3,2],[55,'m',15],[60,'fr',FRAMEPASS]];
+const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'fr',1],[15,'bs',1],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'bs',4],[40,'g',3000],[45,'bs',5],[50,'gem',3,2],[55,'m',15],[60,'fr',FRAMEPASS]];
 const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},PASSTRIP=.1, // expeditions give a tenth of the points
  passNeed=l=>300+10*l;
 const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
@@ -124,7 +124,7 @@ const PASSALL=[...PASSFREE.map(([l,...r])=>[l,r]),...PASSPAID].sort((a,b)=>a[0]-
 const passList=()=>P.sp&&P.sp.s>1?PASSALL.map(([l,...R])=>[l,...R.map(r=>/^(fr|fa|co)$/.test(r[0])?['bs',3]:r)]):PASSALL;
 const passReady=()=>{if(!P.sp)return[];const l=passAt(P.sp.x).l;return passList().filter(r=>r[0]<=l&&!P.sp.c.includes(r[0])&&(P.sp.p||!passPaid(r[0])))};
 function passGive([k,a,b,n],got){if(k=='g'){P.gold+=a;got.push(GOLDF(a)+' gold')}else if(k=='bs'){P.bs=(P.bs||0)+a;got.push(a>1?a+' blood stones':'1 blood stone')}else if(k=='p'){addPot(a,b,n);got.push(n+' '+potName(a,b).toLowerCase()+'s')}
- else if(k=='fr'){if(!P.frs.includes(a))P.frs.push(a);P.fr=a;got.push('the '+FRAMES[a].toLowerCase()+' frame')}
+ else if(k=='fr'){if(P.frs.includes(a)&&a<FRAMEPASS)return passGive(['bs',FRAMEBS],got);if(!P.frs.includes(a))P.frs.push(a);P.fr=a;got.push('the '+FRAMES[a].toLowerCase()+' frame')}
  else if(k=='fa'){if(!P.faces.includes(a))P.faces.push(a);P.face=a;got.push('the '+FACES[a].n+' portrait')}
  else if(k=='co'){if(!P.cos.includes(a))P.cos.push(a);P.cw[COSTUMES[a].s]=a;got.push(COSTUMES[a].n)}
  else if(k=='it'){mat(a,b);got.push(b+' '+matName(a,b).toLowerCase())}
