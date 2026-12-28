@@ -97,8 +97,24 @@ const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4
 const dailyLeft=()=>{const d=new Date,e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),m=Math.max(1,Math.ceil((e-d)/6e4));return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
 function rollDaily(old=[]){return[0,1,2].map(s=>{const all=Object.keys(DAILY).filter(k=>DAILY[k].s==s&&(!DAILY[k].ok||DAILY[k].ok())),L=all.filter(k=>!old.some(q=>q.k==k)),k=someOf(...(L.length?L:all)),f=P.deep,t=themeOf(f),q={k,c:0,o:0,th:k=='area'?Math.max(0,t-someOf(0,0,1)):t,g:nice(BAL.gold(f)*DAILYPAY[s][0]*(.9+Math.random()*.2)),x:nice(BAL.xp(f)*DAILYPAY[s][1])};q.n=DAILY[k].n();
  q.e=s==0?['m',t,someOf(6,8,10)]:s==1?['g',anyGem(),gemQ(f)]:someOf(['m','rs',1],['m','s',12],['m','f',4]);return q})}
-function dailyPay(q){q.o=1;P.gold+=q.g;gainXp(q.x);if(q.e[0]=='g')gem(q.e[1],q.e[2],1);else mat(q.e[1],q.e[2])}
+function dailyPay(q){q.o=1;passXp(PASSKILL.daily);P.gold+=q.g;gainXp(q.x);if(q.e[0]=='g')gem(q.e[1],q.e[2],1);else mat(q.e[1],q.e[2])}
 // called while the hero is in town: a new day brings new quests, and pays what was finished but not collected
 function daily(){const d=today(),D=P.dq;if(D&&D.d>=d&&D.d-d<2)return D;if(D){const L=D.q.filter(q=>q.c>=q.n&&!q.o);L.forEach(dailyPay);if(L.length)say('Yesterday’s quest rewards are in your bag',4200)}P.dq={d,r:0,s:0,q:rollDaily()};return P.dq}
 function dqTick(k,n=1,th){const D=P&&P.dq;if(!D)return;for(const q of D.q)if(q.k==k&&!q.o&&q.c<q.n&&(k!='area'||q.th==th)){q.c=Math.min(q.n,q.c+n);if(q.c>=q.n){say('Daily quest done: '+DAILY[k].t(q),3600,'#ffd34a');snd('level',.45)}}}
 const dailyCost=()=>nice(BAL.gold(P.deep)*60)*2**Math.min(12,P.dq.r);
+// ===================== THE SEASON PASS =====================
+// 60 levels, a new season every 60 days on the player's own clock. Defeated monsters and daily quests fill it. Every hero has an own pass.
+// P.sp: {s:season, x:points, c:[levels whose reward was collected]}
+const SEASON0=Math.floor(Date.UTC(2026,11,28)/864e5),SEASOND=60,PASSTOP=60;
+// rewards: g gold, p potions [healing or mana, grade 1 to 3, how many], bs blood stones, gem [grade, how many], m random materials of the hero's deepest floor
+const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'g',1500],[15,'bs',1],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'p','m',3,5],[40,'g',3000],[45,'bs',1],[50,'gem',3,2],[55,'m',15],[60,'bs',3]];
+const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},passNeed=l=>300+10*l;
+const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
+function passAt(x){let l=1;while(l<PASSTOP&&x>=passNeed(l)){x-=passNeed(l);l++}return{l,x:l<PASSTOP?x:0,n:l<PASSTOP?passNeed(l):0}}
+const passReady=()=>P.sp?PASSFREE.filter(r=>r[0]<=passAt(P.sp.x).l&&!P.sp.c.includes(r[0])):[];
+function passPay(r){const[l,k,a,b,n]=r,got=[];P.sp.c.push(l);if(k=='g'){P.gold+=a;got.push(GOLDF(a)+' gold')}else if(k=='bs'){P.bs=(P.bs||0)+a;got.push(a>1?a+' blood stones':'1 blood stone')}else if(k=='p'){addPot(a,b,n);got.push(n+' '+potName(a,b).toLowerCase()+'s')}
+ else if(k=='gem')for(let i=0;i<b;i++){const j=anyGem();gem(j,a,1);got.push('1 '+GRADE[a].toLowerCase()+' '+GEMS[j].n.toLowerCase())}
+ else{const all=[themeOf(P.deep),...rawsAt(P.deep)],M={};for(let i=0;i<a;i++){const j=someOf(...all);M[j]=(M[j]||0)+1}for(const j in M){mat(j,M[j]);got.push(M[j]+' '+matName(j,M[j]).toLowerCase())}}return got.join(', ')}
+// a new season starts empty. What was earned but not collected in the old one is paid first
+function season(){const s=seasonNow(),D=P.sp;if(D&&D.s>=s)return D;if(D){const L=passReady();L.forEach(passPay);if(L.length)say('Last season’s rewards are in your bag',4200)}return P.sp={s,x:0,c:[]}}
+function passXp(n){if(!P)return;const D=P.sp||season(),a=passAt(D.x).l;D.x+=n;const b=passAt(D.x).l;if(b>a){const r=PASSFREE.some(r=>r[0]>a&&r[0]<=b);say(`Season pass level ${b}${r?': reward ready':''}`,3200,'#ffd34a')}}

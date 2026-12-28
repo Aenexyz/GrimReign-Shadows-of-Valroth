@@ -179,6 +179,7 @@ function kill(f){f.a='die';f.t=0;if(!over&&S.wildf&&f.burn){const L=near(f,4,0).
  if(S.souls&&!over&&dist(f,hero)<8){hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*GR.soulm(S.souls));waves.push({k:'soul',x0:f.x,y0:f.y,t:0,l:.55});if((hero.souls||0)<GR.souls&&(hero.souls=(hero.souls||0)+1)==GR.souls){float(hero,'8 souls','#bfe6ff');snd('level',.35)}}
  if(S.onkill&&!over){heal(S.maxhp*S.onkill);hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.onkill)}
  if(trip)tripKill();else{tick4('kill',q,ti);if(f.champ)tick4('champ',q)}
+ passXp((f.b?f.b.mini?PASSKILL.mini:PASSKILL.boss:f.champ?PASSKILL.champ:PASSKILL.mob)*(trip?.25:1));
  if(f.b&&R1()<(f.b.mini?MINIBS:BOSSBS)*(trip?.25:1))toss(f,'bs',1);
  if(trip)dqTick('trip');else{dqTick('kill');dqTick('area',1,ti);if(f.champ)dqTick('champ')}if(f.b)dqTick('boss');
  const G=BAL.gold(f.th)*(1+S.gold);
