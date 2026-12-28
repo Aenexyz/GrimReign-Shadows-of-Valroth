@@ -185,6 +185,7 @@ function kill(f){f.a='die';f.t=0;if(!over&&S.wildf&&f.burn){const L=near(f,4,0).
  if(trip)dqTick('trip');else{dqTick('kill');dqTick('area',1,ti);if(f.champ)dqTick('champ')}if(f.b)dqTick('boss');
  const G=BAL.gold(f.th)*(1+S.gold);
  if(R1()<COREDROP[f.b?f.b.mini?1:2:0]*S.drop*(trip?.25:1))toss(f,'mat',1,'co');
+ dropLuck(f);
  if(R1()<SCROLLDROP*(trip?.25:1))toss(f,'mat',1,'rs');
  if(f.b){const mini=f.b.mini,first=!trip&&!mini&&!P.won.includes(ti);toss(f,'gold',Math.max(1,Math.round(G*(first?26:mini?8:14)*(first?1:q))));const m=Math.round((first?12:mini?5:7)*(first?1:q));if(m)toss(f,'mat',m,ti);if(first||lucky(TRODROP[mini?'mini':'boss']*(trip?TRODROP.trip:S.drop)))toss(f,'tro',1,troOf(f.b));for(let i=0;i<(first?2:1);i++)if(first||lucky(mini?.35:.6))dropGem(f,1);toss(f,'pot',first?3:1,anyPot(f.th));dropGear(f,first);
   if(first)P.won.push(ti);say(f.b.name+' is slain',3600);if(first)learned(f.th,1);snd('level',.6);if(!mini&&!trip){zones=[];for(const e of foes)if(e!==f&&live(e)){e.a='die';e.t=0}}save(1)}
@@ -198,8 +199,10 @@ function popMini(){mb.out=1;const F=flood(hero.x|0,hero.y|0);let P0=[];for(let k
 // one random piece the hero's class can use: weapon, armour or accessory
 function randomGear(t,l,Q){let r=R1(),q=0;while(q<4&&(r-=Q[q])>=0)q++;const z=R1(),W=cls().wep,s=z<.28?'main':z<.5?any(['ring','amulet']):any(['head','chest','hands','legs','feet'].concat(['knight','mage'].includes(cls().arm)?['off']:[])),mg=s=='off'&&cls().arm=='mage';return mk(s=='main'?any(W):mg?any(['book','orb']):s,s,t,l,q,(mg||hasV(s))&&R1()<.25?1:0)}
 // gear from ordinary monsters: Common, or Uncommon one time in four. Up to which level, then the chance; expeditions a quarter of it.
-const NORMGEAR=[[10,.02],[20,.03],[35,.04],[1e9,.05]],gearChance=l=>NORMGEAR.find(t=>l<=t[0])[1]*S.drop*(trip?.25:1);
+const NORMGEAR=[[10,.04],[20,.05],[35,.06],[1e9,.07]],gearChance=l=>NORMGEAR.find(t=>l<=t[0])[1]*S.drop*(trip?.25:1);
 function foeGear(f){if(R1()>=gearChance(f.th))return;const t=Math.min(themeOf(P.deep),themeOf(f.th));toss(f,'gear',1,randomGear(t,Math.max(t*10+1,Math.min(t*10+10,f.th)),[.75,.25,0,0,0]))}
+function luckRing(f){const R=LUCKQ.find(r=>f<=r[0]);if(!R)return null;let r=R1(),q=0;while(q<3&&(r-=R[1][q])>=0)q++;return{b:'luck',s:'ring',t:themeOf(f),l:Math.max(1,f),q,st:luckSt(q),u:0,so:[]}}
+function dropLuck(f){if(trip||f.th>20||R1()>=LUCKDROP[f.b?f.b.mini?1:2:0]*S.drop)return;toss(f,'gear',1,luckRing(f.th))}
 function dropGear(f,first){const D=GEARDROP[(trip?'trip':'')+(trip?f.b.mini?'Mini':'Boss':f.b.mini?'mini':'boss')],n=trip?+(R1()<D.n*S.drop):D.n+(first?1:0)+(f.b.mini&&R1()<.25*S.drop?1:0),t=Math.min(themeOf(P.deep),themeOf(f.th)),l=Math.max(t*10+1,Math.min(t*10+10,f.th));for(let i=0;i<n;i++)toss(f,'gear',1,randomGear(t,l,D.q))}
 // gems from ordinary monsters: up to which floor, then the chance of a Chipped, Flawed and Polished one. Your luck raises them.
 const GEMT=[[20,.05,0,0],[30,.07,.03,0],[50,.08,.05,0],[70,.10,.07,.03],[1e9,.15,.10,.05]],TRIPGEM=.25; // an expedition uses the row of its area's level, at a quarter of the chance
@@ -219,7 +222,7 @@ function pick2(o){o.got=1;if(o.k=='grave')dig(o.q);else if(o.k=='pot'){addPot(o.
  else if(o.k=='mat'){mat(o.i,o.n);if(o.i!='rs')dqTick('mat',o.n);if(trip)trip.got.m[o.i]=(trip.got.m[o.i]||0)+o.n;float(hero,'+'+o.n+' '+matName(o.i,o.n),lootC(o));snd('metal',.25)}
  else if(o.k=='bs'){P.bs=(P.bs||0)+1;say('Blood stone',3200,'#ff5a5a');snd('level',.6);snd('loot',.8);save(1)}
  else if(o.k=='tro'){mat(o.i,o.n);say(troName(o.i),2600,lootC(o));snd('level',.4)}
- else if(o.k=='gem'){gem(o.i,o.g,1);if(trip)trip.got.gem++;say(GRADE[o.g]+' '+GEMS[o.i].n+': '+GEMS[o.i].t,2600,lootC(o));snd('loot',.6)}
+ else if(o.k=='gem'){gem(o.i,o.g,1);if(trip)trip.got.gem++;ting(o.g)}
  else if(o.k=='gear'){if(used()<slotsOf()){P.bag.push(o.i);fresh++;say(nameOf(o.i)+', '+RAR[o.i.q][0],3400,lootC(o))}else{scrapOf(o.i);say('Your bag is full',2000)}if(trip)trip.got.gear=(trip.got.gear||0)+1;snd('metal');snd('loot',.7)}
  else if(o.k=='find'){tick4('find',1);say('Found: '+o.what,3600);snd('page',.8)}
  else if(o.k=='chest'){snd('chest',.8);const at={x:o.x,y:o.y,th:fl};P.ch=0;toss(at,'gold',Math.max(1,Math.round(BAL.gold(fl)*9)));const ti=themeOf(fl);toss(at,'mat',3+R1(3)|0,ti);toss(at,'mat',3+R1(3)|0,'s');toss(at,'gear',1,randomGear(ti,Math.max(ti*10+1,Math.min(ti*10+10,fl)),chestRow(fl)[2]));if(R1()<.5)toss(at,'mat',1,'rs')}

@@ -125,7 +125,7 @@ button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}[hidden]{
 .nr{display:flex;gap:3px}.nr svg{width:11px;height:22px;fill:none;stroke:var(--n);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--n));opacity:.2;animation:nrune 4s ease-in-out infinite}
 @keyframes nfloat{50%{transform:translateY(-6px)}}@keyframes nglow{0%,100%{opacity:.45}50%{opacity:1}}@keyframes nrune{0%,100%{opacity:.16}45%{opacity:.75}}
 @container(max-width:720px){.nr svg:nth-child(n+3){display:none}#desc{gap:6px;padding:6px 10px}}
-#msg{position:absolute;left:27%;right:27%;top:37%;text-align:center;font:700 26px/1.1 var(--goth);text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0;transition:opacity .4s}
+#msg{position:absolute;left:27%;right:27%;top:37%;text-align:center;font:700 17px/1.15 var(--goth);text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0;transition:opacity .4s}
 </style>
 <div id="hud" hidden>
  <div id="top"><div id="who"><button id="bar" aria-label="Your hero. Tap to change the name"><i id="face"></i><i id="frame"></i><i class="fl2" id="hp"></i><i class="fl2" id="mp"></i><i class="fl2" id="xp"></i><i id="ring"></i><i id="shd"></i><span id="badge"><small>LVL</small><b id="lvl"></b></span><span id="hname"></span><i id="wd" hidden></i><span class="vn" id="hpn"></span><span id="wdn" hidden></span><span class="vn" id="mpn"></span><span id="xbo" hidden><i class="ico xbi"></i><span id="xbn"></span></span><span id="hg"><i class="ico" id="hgoldi"></i><span id="hgold">0</span></span></button><div id="aim"><div id="bfs" aria-label="Active effects"></div><div id="goal"></div><div id="quest"></div></div></div>
