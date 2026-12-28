@@ -385,7 +385,7 @@ function drawCamp(){const sit=pic('camp_sit'),you=pic('camp_you'),dt=1/60,e=calm
  g.imageSmoothingQuality='high';g.drawImage(sit,X(-S),Y(CAMP.top),2*S*K,full*K);
  for(const k of CK){const u=CAMP.up[k]=Math.max(0,Math.min(1,(CAMP.up[k]||0)+(CAMP.near&&k==picked?dt*3:-dt*3)));if(u>0){const s=slice(k);if(s){g.globalAlpha=u*u*(3-2*u);g.drawImage(s,X(A(k)-10*RAD),Y(tan(12)),20*RAD*K,(tan(12)+tan(20))*K)}}}g.globalAlpha=1;
  // the flames, their light on everything, and sparks
- const fl_=1+Math.sin(now*9)*.05+Math.sin(now*23)*.04+Math.sin(now*3.1)*.04,fx=X(0),fy=Y(-.40),m=K/2.45;g.globalCompositeOperation='lighter';
+ const fl_=1+Math.sin(now*9)*.05+Math.sin(now*23)*.04+Math.sin(now*3.1)*.04,fx=X(0),fy=Y(-.455),m=K/1.95;g.globalCompositeOperation='lighter';
  if(fx>-m*2&&fx<W+m*2){for(let i=0;i<26;i++){const p=(now*(.9+(i%5)*.13)+i*.381)%1,sd=Math.sin(i*12.9)*.17,w=m*(.17*(1-p)+.035),h=w*(1.5+p),x=fx+m*(sd*(1-p*.75)+Math.sin(now*5+i*2)*.035*p),y=fy-m*(p*(.62-Math.abs(sd)*1.4));g.globalAlpha=Math.min(1,p*6)*(1-p)*.62;g.drawImage(FL,x-w,y-h,w*2,h*2)}
   g.globalAlpha=.34*fl_;{const r=m*1.9*fl_;g.drawImage(GF,fx-r,fy-m*.25-r,r*2,r*2)}
   for(let i=0;i<22;i++){const u=(now*(.22+(i%4)*.05)+i*.137)%1,x=fx+m*(Math.sin(i*7+now*.9)*(.05+u*.55)),y=fy-m*(.2+u*2.1),s=1.3+(i%3)*.6;g.globalAlpha=(1-u)*.95;g.fillStyle=i%3?'#ffb04a':'#ffe09a';g.fillRect(x,y,s,s)}}
