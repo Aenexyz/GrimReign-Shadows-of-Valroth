@@ -40,7 +40,7 @@ const firsts=c=>{const T=CLASSES[c].sk;return[0,1,2].map(b=>Object.keys(T).find(
 const newBank=()=>({gold:0,bag:[],mats:{},pot:{h:[0,0,0,0],m:[0,0,0,0]},gems:{}});
 // what one run brings in, from walking out of town until the way back
 const newRun=(f,t=0)=>({...newBank(),xp:0,kills:0,t0:t,from:f,to:f}),RUNCAP=120;
-function newPlayer(c,first){const C=CLASSES[c],a=C.arm;P={v:1,gv:3,cls:c,level:1,xp:0,gold:0,pot:{h:[0,4,0,0],m:[0,2,0,0]},use:{h:0,m:0},face:FACE0[c],faces:[],deep:1,eq:{},bag:[],mats:{},gems:{},sk:{},bar:[],q:{},won:[],bonus:0,trips:[0,0,0,0,0],bring:1,bringm:1,man:{},fnd:{},seen:{},kills:0,time:0,ts:0,at:0,rsg:1,graves:[],run:null,ch:0,bank:newBank()};P.mats.rs=1;
+function newPlayer(c,first){const C=CLASSES[c],a=C.arm;P={v:1,gv:3,cls:c,level:1,xp:0,gold:0,pot:{h:[0,4,0,0],m:[0,2,0,0]},use:{h:0,m:0},face:FACE0[c],faces:[],fr:0,frs:[],deep:1,eq:{},bag:[],mats:{},gems:{},sk:{},bar:[],q:{},won:[],bonus:0,trips:[0,0,0,0,0],bring:1,bringm:1,man:{},fnd:{},seen:{},kills:0,time:0,ts:0,at:0,rsg:1,graves:[],run:null,ch:0,bank:newBank()};P.mats.rs=1;
  P.eq.main=mk(C.start.main,'main',0,1,0);if(C.start.off)P.eq.off=mk('off','off',0,1,0);for(const s of['chest','legs','feet'])P.eq[s]=mk(s,s,0,1,0);
  const k=first||firsts(c)[0];P.sk[k]=1;P.bar=[k]}
 const R1=(a=1)=>Math.random()*a,any=a=>a[Math.random()*a.length|0];
@@ -99,11 +99,11 @@ const known=k=>!!(P.fnd&&P.fnd[k]);
 const mat=(k,n=0)=>(n>0&&((P.fnd||(P.fnd={}))[k]=1),P.mats[k]=Math.max(0,(P.mats[k]||0)+n));
 const gem=(k,g,n=0)=>{const a=P.gems[k]||(P.gems[k]=[0,0,0,0]);return a[g]=Math.max(0,a[g]+n)};
 // potions: h heals, m restores mana, each in three levels. The strongest is drunk first unless you pick another one in the bag.
-// portraits: 0 to 7 are free, 8 to 15 are earned by reaching a goal (p gives how far you are) or bought for gold, some for blood stones (bs)
-const FACEGOLD=25000,FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
+// portraits: 0 to 7 are free, 8 to 15 are earned by reaching a goal (p gives how far you are) or bought for blood stones
+const FACEBS=10,FRAMEBS=5,FRAMES=['','Iron band','Bronze crest','Rune spikes','Horned skulls'],FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
 const FACES=[...['Squire','Hunter','Blacksmith','Herbalist','Guard','Wanderer','Hermit','Scout'].map(n=>({n})),
- {n:'Dread knight',bs:10,t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',bs:5,t:'Reach level 60',p:()=>[P.level,60]},
- {n:'Bone shaman',bs:5,t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',bs:5,t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]}];
+ {n:'Dread knight',t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',t:'Reach level 60',p:()=>[P.level,60]},
+ {n:'Bone shaman',t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]}];
 const earned=i=>{const[a,b]=FACES[i].p();return a>=b},hasFace=i=>i<8||P.faces.includes(i);
 const POTN=['','Lesser','Minor','Major'],POTV=[0,.4,.6,.9],potName=(w,g)=>`${POTN[g]} ${w=='h'?'healing':'mana'} potion`,npot=w=>P.pot[w][1]+P.pot[w][2]+P.pot[w][3];
 // what goes along on an expedition, and which buttons the player presses alone (man)
@@ -135,7 +135,7 @@ function clean(s){if(!s||!CLASSES[s.cls])return null;
  for(const k in s.sk||{})if(C.sk[k])o.sk[k]=num(s.sk[k],0,0,C.sk[k].max||TOP)|0;o.bar=(s.bar||[]).filter(k=>o.sk[k]&&C.sk[k].act).slice(0,3);o.won=(s.won||[]).filter(n=>n>=0&&n<10);
  for(const n of NPCS)if((s.q||{})[n.id]){const q=s.q[n.id];o.q[n.id]={c:num(q.c,0,0,99)|0,s:q.s?1:0,n:num(q.n,0,0,1e6),...(q.b?{b:{th:num(q.b.th,0,0,9)|0,n:num(q.b.n,20,1,200)|0}}:{})}}
  if(s.dq&&Array.isArray(s.dq.q)&&s.dq.q.length==3&&s.dq.q.every(q=>q&&Object.hasOwn(DAILY,q.k)&&Array.isArray(q.e)))o.dq={d:num(s.dq.d,0,0,1e6)|0,r:num(s.dq.r,0,0,99)|0,s:s.dq.s?1:0,q:s.dq.q.map(q=>{const n=num(q.n,1,1,1e9)|0,e=q.e[0]=='g'&&GEMS[q.e[1]]?['g',q.e[1],num(q.e[2],1,1,3)|0]:['m',/^(s|f|rs|\d)$/.test(q.e[1])?q.e[1]:'s',num(q.e[2],1,1,99)|0];return{k:q.k,n,c:num(q.c,0,0,n)|0,o:q.o?1:0,th:num(q.th,0,0,9)|0,g:num(q.g,0,0,1e6)|0,x:num(q.x,0,0,1e6)|0,e}})};
- if(s.seen&&s.seen.tip)o.seen.tip=1;if(s.seen&&s.seen.gift)o.seen.gift=1;if(s.stock&&Array.isArray(s.stock.g))o.stock={at:num(s.stock.at,0,0,1e9),g:[0,1,2].map(i=>item(s.stock.g[i]))};o.name=tidy(s.name);o.faces=[...new Set(s.faces||[])].filter(i=>i>7&&i<16&&i%1==0);o.face=s.face>=0&&s.face%1==0&&(s.face<8||o.faces.includes(s.face))?s.face:FACE0[s.cls];if(!s.pot&&s.pots)o.pot.h[2]=num(s.pots,0,0,99)|0;return o}
+ if(s.seen&&s.seen.tip)o.seen.tip=1;if(s.seen&&s.seen.gift)o.seen.gift=1;if(s.stock&&Array.isArray(s.stock.g))o.stock={at:num(s.stock.at,0,0,1e9),g:[0,1,2].map(i=>item(s.stock.g[i]))};o.name=tidy(s.name);o.faces=[...new Set(s.faces||[])].filter(i=>i>7&&i<16&&i%1==0);o.face=s.face>=0&&s.face%1==0&&(s.face<8||o.faces.includes(s.face))?s.face:FACE0[s.cls];o.frs=[...new Set(Array.isArray(s.frs)?s.frs:[])].filter(i=>i>0&&i<FRAMES.length&&i%1==0);o.fr=o.frs.includes(s.fr)?s.fr:0;if(!s.pot&&s.pots)o.pot.h[2]=num(s.pots,0,0,99)|0;return o}
 // what the player calls the hero; one name is remembered for heroes that have none yet
 const tidy=t=>String(t??'').replace(/[^\p{L}\p{N} '._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 const lastName=()=>{try{return tidy(localStorage.getItem(KEY+'name'))}catch(e){return''}};
@@ -178,12 +178,15 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 const grid=(n,v)=>Array.from({length:n},()=>Array(n).fill(v));
 const put=(x,y,o,c=2)=>{obj[y][x]=o;col[y][x]=c};
 const lamp=(x,y,o)=>{put(x,y,o);lights.push(o=='g102'?{x:x+.5,y:y+.5,z:62,r:480,c:2}:{x:x+.5,y:y+.5,z:84,r:450,c:2})};
-function clearStage(){wall=null;foes=[];allies=[];loot=[];shots=[];if(hero)hero.rel=null;bursts=[];floats=[];sparks=[];zones=[];if(typeof puffs!='undefined')puffs=[];exit=null;lights=[];slain=total=0;bossRef=mb=null;field=null}
+function clearStage(){posts=[];wall=null;foes=[];allies=[];loot=[];shots=[];if(hero)hero.rel=null;bursts=[];floats=[];sparks=[];zones=[];if(typeof puffs!='undefined')puffs=[];exit=null;lights=[];slain=total=0;bossRef=mb=null;field=null}
 // the resurrection circle on the south path: where the fallen come back
 const GUARDS=[{x:14.3,y:5.7,k:'town_guardl'},{x:19.1,y:5.7,k:'town_guardr'}],WILDS={x:30.9,y:16.5};let atDoor='';
 const RISE={x:17.1,y:22.9,t:9};
 // the bank's chest
-const BANK={x:13.5,y:18.5},BOARD={x:14.9,y:17.1};
+const BANK={x:13.5,y:18.5},BOARD={x:16.5,y:16.5};
+// what blocks the way in town, as close to the pictures as possible: circles [x, y, r], measured from the middle of an object's square
+const SHAPE={r289:[[-.05,-.05,.48]],r281:[[-.05,.28,.22],[.03,-.30,.22]],r283:[[-.25,-.23,.45]],g98:[[-.08,-.19,.32]],g96:[[-.11,-.13,.36]],g103:[[-.05,-.01,.45]],g138:[[-.10,-.10,.15]],r285:[[-.11,-.11,.3]],r287:[[-.09,-.09,.25]],g128:[[-.10,-.05,.38]],g102:[[-.05,-.05,.48]],g252:[[-.09,-.06,.14]],g253:[[-.09,-.06,.14]],g254:[[-.09,-.06,.14]],g255:[[-.09,-.06,.14]]},
+ GATEPOSTS=[[29.52,17.75,0.34],[29.41,18.28,0.16],[29.51,15.04,0.34],[29.59,14.52,0.16],[29.61,13.93,0.16]];let posts=[];
 function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=grid(N,0);bg=grid(N,0);const r=rng(77),pickR=a=>a[r()*a.length|0],O=3;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){bg[y][x]=pickR(ids('g',16,31));const e=Math.min(x,y,N-1-x,N-1-y);if(e<3)e==2||r()<.55?put(x,y,pickR(['g252','g253','g254','g255','g252']),1):col[y][x]=1}
  const T=(x,y,o,c)=>put(x+O,y+O,o,c),hutA=(x,y)=>{T(x,y,'g209');T(x-1,y,'g208');T(x,y-1,'g210');T(x,y-2,'g211');for(let b=0;b<3;b++)for(let a=0;a<2;a++)col[y+O-b][x+O-a]=1},hutB=(x,y)=>{T(x,y,'g214');T(x,y-1,'g215');T(x-1,y,'g213');T(x-2,y,'g212');for(let b=0;b<2;b++)for(let a=0;a<3;a++)col[y+O-b][x+O-a]=1};
@@ -195,13 +198,16 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=
  // Harl's smelter, at the north end, with a paved way to it
  for(let y=3;y<11;y++)for(let x=8;x<15;x++){obj[y][x]=0;col[y][x]=0;if(x>11||y>7)bg[y][x]=r()<.72?'g'+(32+(r()*10|0)):bg[y][x]}for(let y=5;y<9;y++)for(let x=9;x<13;x++)if(x<12||y<8)col[y][x]=2;
  for(const[x,y]of[[8,8],[18,8],[18,18]])lamp(x+O,y+O,'g102');
- for(const[x,y,o]of[[13,13,'r289'],[22,17,'r283'],[22,16,'g98'],[22,18,'g96'],[8,20,'g103'],[5,12,'r287'],[4,11,'r285'],[19,5,'r281'],[1,14,'g128'],[10,23,'g138'],[25,9,'g254'],[1,18,'g252'],[17,25,'g253'],[2,3,'g254'],[25,20,'g138'],[21,1,'g252'],[7,25,'g255']])T(x,y,o,o[0]=='r'&&y<2?1:2);
+ for(const[x,y,o]of[[21,9,'r289'],[22,17,'r283'],[22,16,'g98'],[22,18,'g96'],[8,20,'g103'],[5,12,'r287'],[4,11,'r285'],[19,5,'r281'],[1,14,'g128'],[10,23,'g138'],[25,9,'g254'],[1,18,'g252'],[17,25,'g253'],[2,3,'g254'],[25,20,'g138'],[21,1,'g252'],[7,25,'g255']])T(x,y,o,o[0]=='r'&&y<2?1:2);
  // the cave down, in the north, and the gate out to the wilds, in the east
  for(let y=0;y<5;y++)for(let x=12;x<21;x++){obj[y][x]=0;if(y<4||x<15||x>18)col[y][x]=1;if(y<5&&!bg[y][x])bg[y][x]='g16'}col[4][12]=col[4][20]=0;
- for(let y=14;y<21;y++)for(let x=27;x<33;x++){if(y>14&&y<18){obj[y][x]=0;col[y][x]=x>31?1:0;bg[y][x]='g'+(32+(r()*10|0))}else if(y>17&&obj[y][x]){obj[y][x]=x>28?pickR(['g112','g113','g116']):0;col[y][x]=1}}
- col[15][29]=col[17][29]=2;for(const G of GUARDS)col[G.y|0][G.x|0]=2;
+ for(let y=14;y<21;y++)for(let x=27;x<33;x++){if(y>14&&y<18){obj[y][x]=0;col[y][x]=x>31?1:0;bg[y][x]='g'+(32+(r()*10|0))}else if(y>17&&obj[y][x]){obj[y][x]=x>28?pickR(['g112','g113','g116']):0;col[y][x]=x>28?1:0}}
  exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3});
- obj[18][13]=0;col[18][13]=2;obj[17][14]=0;col[17][14]=2;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;col[n.y+O][n.x+O]=2;n.t=R1(4);n.face=n.d}
+ obj[18][13]=obj[16][16]=0;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;posts.push([n.wx,n.wy,.26]);n.t=R1(4);n.face=n.d}
+ // the squares of single objects open up, and a shape that fits the picture takes their place. Boxes are [x0, y0, x1, y1]
+ for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const s=col[y][x]==2&&SHAPE[obj[y][x]];if(s){col[y][x]=0;for(const[a,b,r]of s)posts.push([x+.5+a,y+.5+b,r])}}
+ for(let y=19;y<22;y++)for(let x=6;x<10;x++)col[y][x]=0;for(let y=5;y<9;y++)for(let x=9;x<13;x++)col[y][x]=0;col[3][12]=col[4][13]=col[4][19]=col[3][20]=0;
+ posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
  lights.forEach(l=>l.p=R1(9));place(RISE.x,RISE.y,6);seenMap=null;goal();track('town')}
 function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};
@@ -249,7 +255,8 @@ const monsterArt=new Set([...Object.keys(FOES),...BOSSES.map(b=>b.k)]);
 function prune(keep){for(const k in cls().sk){const a=cls().sk[k].act;if(a&&a.k)keep.add(a.k)}for(const k in img)if(monsterArt.has(k)&&!keep.has(k))delete img[k]}
 // ---------- walking ----------
 const solid=(x,y)=>{x|=0;y|=0;return !col[y]||col[y][x]!==0};
-const free0=(x,y,r=.28)=>!(solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r));
+const inPost=(x,y,r)=>posts.some(p=>p.length>3?x>p[0]-r&&x<p[2]+r&&y>p[1]-r&&y<p[3]+r:(x-p[0])**2+(y-p[1])**2<(p[2]+r)**2);
+const free0=(x,y,r=.28)=>!(solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r)||posts.length&&inPost(x,y,r));
 const free=free0;
 // the bone wall: one straight line of bones. Nobody walks through it but the summoned dead
 let wall=null;
