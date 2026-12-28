@@ -327,7 +327,8 @@ Object.assign(CLASSES,{
   night:{n:'Nightfall',ic:'u1',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'night'},d:n=>`The light goes out and five shadows of you rise ${pct2(2.4+.1*n)} meters away in a ring. You dash between them at random, ${4+n} times, for ${pc(1.5)} damage to every enemy you cut through. Nothing can touch you until you are back.`}}},
  warrior:{n:'Warrior',main:'str',arm:'warrior',wep:['gsword','zwei','claymore'],hp:1.3,dmg:1.02,ic:33,blurb:'One sword, both hands. Whatever it reaches does not get up.',start:{main:'gsword'},trees:['Fury','Might','Will'],sk:{
   // one = a skill for a single enemy. The numbers that are more than a single stat are in WA
-  bfrenzy:{n:'Blood Frenzy',ic:40,b:0,t:0,mp:14,cd:15,act:{t:'frenzy',one:1,r:3.2,m:.8,hits:5,dur:3},d:n=>`For 3 seconds your blade tears at one enemy by itself, 5 hits of ${pc(up(.8,n))} damage, while you keep fighting. You heal 5% of the damage.`},
+  // the key is older than the skill: saved heroes keep their points in it
+  bfrenzy:{n:'Savage Spin',ic:40,b:0,t:0,mp:14,cd:9,act:{t:'sspin',dist:4,r:1.9,m:1.8,kb:2.5},d:n=>`Spin forward up to 4 meters and hit every enemy you pass for ${pc(up(1.8,n))} damage. Those in front of you are knocked back.`},
   feast:{n:'Feast of Blood',ic:25,b:0,t:0,pas:{feast:1},d:n=>`Each kill restores ${pct2(100*WA.feast(n))}% life and gives +${pc(WA.feastas(n))} attack speed for 4 seconds. Stacks up to 5 times.`},
   brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,dmg:.4,dmgr:.05,as:.3,asr:.03},d:n=>`Give up 10% of the life you have left. For 8 seconds: +${40+5*(n-1)}% damage, +${30+3*(n-1)}% attack speed.`},
   bersblood:{n:'Blood of the Berserker',ic:29,b:0,t:1,pas0:{bers:.045},pas:{bers:.005},d:n=>`+${pct2(4.5+.5*n)}% damage for every 10% of your life that is missing, up to +${pct2(9*(4.5+.5*n))}%.`},
