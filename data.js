@@ -163,7 +163,8 @@ const STAT={
 const GEARSTATS=['int','dex','str','hp','arm','as','dodge','mp','reg'],ACCSTATS=['luck','str','dex','int'];
 const isAcc=it=>it.s=='ring'||it.s=='amulet'||isMag(it);
 // what one point of each attribute does. Your class's own attribute also adds damage.
-const ATTR={hp:1.5,arm:.45,as:.0007,dodge:.0005,mp:.6,reg:.02,crit:.0005,drop:.0025,dmg:.0025};
+// hreg: life a second from Strength, cd: critical damage from Dexterity, sk: skill damage from Intelligence
+const ATTR={hp:1.5,arm:.45,hreg:.1,as:.0007,dodge:.0005,cd:.01,mp:.6,reg:.02,sk:.001,crit:.0005,drop:.0025,dmg:.0025};
 // ---------- gems: effect at grade g (1 to 6) ----------
 const GRADE=['','Chipped','Flawed','Polished'];
 // Every gem has two or three possible effects and is found with one of them. v = strength at each quality, cap = most you can stack.
@@ -226,7 +227,7 @@ const CLASSES={
   holy:{n:'Holy Ground',ic:19,b:2,t:1,mp:20,cd:18,act:{t:'holy',r:2.8,m:.4,dur:6},d:n=>`Bless the ground under you for 6 seconds. Each second it burns enemies on it for ${pc(up(.4,n))} damage and heals you ${pct2(100*KN.holy(n))}% of your life while you stand on it.`},
   divine:{n:'Divine Shield',ic:45,b:2,t:2,pas:{divine:1},d:n=>`Every 20 seconds you get a shield that takes ${GOLDF(DIV.hp(n))} damage for you. After 8 seconds, or when it breaks, it explodes for ${pc(DIV.m(n))} damage to nearby enemies and heals ${pc(DIV.heal)} of your life 1 second later.`},
   cross:{n:'Grand Cross',ic:20,b:2,t:3,mp:34,cd:22,act:{t:'cross',r:6,m:3},d:n=>`A cross of light bursts from the ground, 6 meters in four directions, for ${pc(up(3,n))} damage. Bosses take half as much again.`},
-  wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas:{wrath:.08},d:n=>`The more life you have lost, the harder you hit: up to +${8*n}% damage near death.`},
+  wrath:{n:'Martyr’s Wrath',ic:31,b:2,t:3,pas0:{wrath:.075},pas:{wrath:.025,armF:10},d:n=>`Every 1% of life you have lost gives +${+(.075+.025*n).toFixed(3)}% damage, up to +${pct2(7.5+2.5*n)}%. Also gives +${10*n} armor.`},
   dawn:{n:'Sword of Dawn',ic:'u0',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'dawn'},d:n=>`A golden sword falls from heaven for ${pc(ug(8,n))} damage within 5 meters and stuns for 1 second. It floats there for 6 seconds: each second it burns enemies near it for ${pc(ug(.6,n))}, and beside it you heal 2% life and take a quarter less damage.`}}},
  ranger:{n:'Ranger',main:'dex',arm:'ranger',wep:['shortbow','longbow','greatbow'],hp:1.04,dmg:1.02,ic:3,blurb:'Kills from across the room and is gone before the body falls.',start:{main:'longbow'},trees:['Marksman','Trickster','Wild'],sk:{
   // arrow: flies at the strongest enemy (or straight ahead); trap 1 = Quick Hands makes it ready sooner. The numbers that are more than a single stat are in RA

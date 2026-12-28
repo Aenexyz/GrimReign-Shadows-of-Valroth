@@ -87,7 +87,7 @@ function calc(){if(P&&P.sk.bear)load(bearArt());if(P&&P.sk.snare2)load('smokebom
  for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
  t.spd+=.12; // base run speed
  const AR=arms(),was=AR.length?AR.reduce((a,i)=>a+wepOf(i.b,P.cls).as,0)/AR.length:1;for(const i of AR){const w=wepOf(i.b,P.cls);t.crit+=w.crit||0;t.stun=(t.stun||0)+(w.stun||0);t.ls+=w.ls||0;t.poison+=w.poison||0}
- for(const k of['str','dex','int'])t[k]=Math.round(t[k]);t.luck=Math.round(t.luck+t.luckF);const Q=ATTR;t.dmg+=t[C.main]*Q.dmg;t.as+=t.dex*Q.as;t.dodge=Math.min(.4,t.dodge+t.dex*Q.dodge);t.crit+=t.luck*Q.crit;t.drop=1+Math.min(1,t.luck*Q.drop);
+ for(const k of['str','dex','int'])t[k]=Math.round(t[k]);t.luck=Math.round(t.luck+t.luckF);const Q=ATTR;t.dmg+=t[C.main]*Q.dmg;t.as+=t.dex*Q.as;t.dodge=Math.min(.4,t.dodge+t.dex*Q.dodge);t.crit+=t.luck*Q.crit;t.cd+=t.dex*Q.cd;t.sk+=t.int*Q.sk;t.hreg=t.str*Q.hreg;t.drop=1+Math.min(1,t.luck*Q.drop);
  S=t;S.arm=(ar+t.armF+t.str*Q.arm)*(1+t.arm);S.maxhp=Math.round((BAL.life(P.level)*C.hp+t.hpF+t.str*Q.hp)*(1+t.hp));S.max0=S.maxhp;if(hero&&hero.tit&&t.titan)S.maxhp=Math.round(S.max0*1.1);S.maxmp=Math.round((BAL.mana(P.level)+t.mpF+t.int*Q.mp)*(1+t.mp));S.base=wpow()*(1+.02*P.level)*(1+t.dmg)*C.dmg;S.as=was*(1+t.as);S.reg=(.5+(P.level-1)*.015+t.regF+t.int*Q.reg)*(1+t.reg);
  if(hero){hero.hp=Math.min(hero.hp,S.maxhp);hero.mp=Math.min(hero.mp,S.maxmp)}}
 const buff=k=>{let v=0;for(const b of hero.buffs)v+=b[k]||0;return v};

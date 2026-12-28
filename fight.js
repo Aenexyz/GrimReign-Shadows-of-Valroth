@@ -421,7 +421,7 @@ function update(dt){
  if(hero.burn&&!over){const q=hero.burn;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hero.hitAt=now;const n=soak(Math.max(1,Math.round(q.d*.75)));if(n){hero.hp=Math.max(1,hero.hp-n);float(hero,'-'+n,'#ff9a4a')}hud()}if(q.t<=0)hero.burn=0}for(const k in cool)cool[k]-=dt;for(const b of hero.buffs)b.t-=dt;hero.buffs=hero.buffs.filter(b=>b.t>0);
  if(homing(dt))return;
  if(unyT>0)unyT-=dt;if(hero.uny>0)hero.uny-=dt;if(!over){divine(dt);relics(dt);shadows(dt);warblood(dt);hunt(dt);weave(dt);wonders(dt)}
- if(!over)hero.mp=Math.min(S.maxmp,hero.mp+S.reg*dt*(fl?1:5));
+ if(!over){hero.mp=Math.min(S.maxmp,hero.mp+S.reg*dt*(fl?1:5));if(S.hreg&&hero.hp>0)hero.hp=Math.min(S.maxhp,hero.hp+S.hreg*(1+S.hrec)*dt)}
  if(!over){
   let sx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),sy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
   if(trip){think();sx=bot.x;sy=bot.y}if(hero.chg){drawBow(dt,sx,sy);sx=sy=0}if(hero.home)sx=sy=0;
