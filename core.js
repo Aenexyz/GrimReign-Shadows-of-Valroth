@@ -104,9 +104,9 @@ const FACEBS=10,FRAMEBS=5,FRAMES=['','Iron band','Bronze crest','Rune spikes','H
  FACE0={knight:4,warrior:2,assassin:5,ranger:1,sorcerer:6,gravecaller:7},sumT=()=>(P.trips||[]).reduce((a,b)=>a+(b||0),0);
 const FACES=[...['Squire','Hunter','Blacksmith','Herbalist','Guard','Wanderer','Hermit','Scout'].map(n=>({n})),
  {n:'Dread knight',t:'Defeat Valroth on floor 100',p:()=>[+P.won.includes(9),1]},{n:'Warlord',t:'Reach level 30',p:()=>[P.level,30]},{n:'Frost sage',t:'Defeat the boss of floor 40',p:()=>[+P.won.includes(3),1]},{n:'Iron queen',t:'Reach level 60',p:()=>[P.level,60]},
- {n:'Bone shaman',t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]},{n:'Guardian',pass:1,t:'Level 36 of the paid season pass'}];
+ {n:'Bone shaman',t:'Defeat the boss of floor 20',p:()=>[+P.won.includes(1),1]},{n:'Shadow',t:'Defeat 3,000 monsters',p:()=>[P.kills,3000]},{n:'Horned raider',t:'Defeat 2,000 monsters on expeditions',p:()=>[sumT(),2000]},{n:'Veteran',t:'Defeat the boss of floor 10',p:()=>[+P.won.includes(0),1]},{n:'Guardian',pass:1,t:'Level 36 of the premium season pass'}];
 // costumes only change the looks. s: the place they cover, from: where they come from
-const COSTUMES={guard:{s:'head',n:'Guardian helm',pic:'co_helm',from:'Level 59 of the paid season pass.'},ember:{s:'main',n:'Ember edge',pic:'co_ember',from:'Level 9 of the paid season pass.'}};
+const COSTUMES={guard:{s:'head',n:'Guardian helm',pic:'co_helm',from:'Level 59 of the premium season pass.'},ember:{s:'main',n:'Ember edge',pic:'co_ember',from:'Level 9 of the premium season pass.'}};
 const wearsCo=(k,p=P)=>!!(p.cw&&p.cw[COSTUMES[k].s]==k&&p.cos.includes(k));
 const XPBOOST=1.25,XPBOOSTT=3600; // the exp boost potion: how much more, and for how many seconds of play
 const earned=i=>{const[a,b]=FACES[i].p();return a>=b},hasFace=i=>i<8||P.faces.includes(i);

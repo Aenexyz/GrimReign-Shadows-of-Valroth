@@ -13,32 +13,32 @@ function wings(c,E,a,t,d,x,y,front){const n=E.back;if(!n)return;const i=pic(n);i
 // E maps each slot to its art layer; off:1 marks a bow, held in the shield hand
 const GRED=glow([[0,'rgba(255,70,40,.7)'],[.3,'rgba(220,24,18,.3)'],[1,'rgba(150,0,0,0)']]),AFTER=[]; // AFTER: what still glows once the darkness lies over the picture
 const idx=(n,a,t)=>atlas[n][a].f.indexOf(pick(n,a,t));
-// ---------- costume: the Guardian helm's burning hair. a chain of points hangs on the crest, swings with the hero and leaves a short trail ----------
-// side, thickness, how many links long, color, sway
-const LOCKS=[[8,3,10,'#5e0a0e',1],[-8,3,9,'#5e0a0e',3],[6,3.4,11,'#8e1114',.6],[-6,3.4,11,'#861013',2.2],[3.5,3,10,'#a81616',2.8],[-3.8,2.8,11,'#b01a18',.2],[7,1.6,11,'#c9261c',1.8],[1.4,2.8,11,'#c4201a',1.2],[-1.6,2.4,10,'#d8301f',3.4],[-7,1.5,10,'#d02a1e',.9],[4.6,1.5,9,'#ef4a2a',.1],[-4.8,1.3,8,'#f0522e',2.5],[.2,1.6,11,'#f25a30',1.9],[2.6,1.1,8,'#ff8a44',3]];
-const HAIR=new WeakMap(),HN=11,HL=7.2,HBACK=[[1,0],[.7,.35],[0,.5],[-.7,.35],[-1,0],[-.7,-.35],[0,-.5],[.7,-.35]];
-function hairPath(c,p,from=0){c.beginPath();c.moveTo(p[from][0],p[from][1]);for(let i=from+1;i<p.length-1;i++)c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const e=p[p.length-1];c.lineTo(e[0],e[1])}
-// one lock: k = how far to the side, w = how wide at its thickest
-function lock(c,p,k,w,q){const L=[],R=[];for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,u=i/(p.length-1),o=k*Math.sin(Math.PI*Math.min(1,u*.75+.1))*(1+.35*Math.sin(now*6-u*5+q))+k*u*u*.6,h=w*Math.pow(Math.sin(Math.PI*Math.min(1,u*.86+.14)),.8)/2;L.push([p[i][0]+nx*(o+h),p[i][1]+ny*(o+h)]);R.push([p[i][0]+nx*(o-h),p[i][1]+ny*(o-h)])}
- hairPath(c,L);for(let i=R.length-1;i>=0;i--)c.lineTo(R[i][0],R[i][1]);c.closePath();c.fill()}
+// ---------- costume: the Guardian helm's trail of red light. a chain of points hangs on the crest and flows after the hero ----------
+const HAIR=new WeakMap(),HN=15,HL=6.6,HBACK=[[1,0],[.7,.35],[0,.5],[-.7,.35],[-1,0],[-.7,-.35],[0,-.5],[.7,-.35]];
+// threads of light: how far to the side, thickness, where it ends (1 = the tip), color, sway, strength
+const THREADS=[[10,.9,.82,'#b8060f',.4,.5],[-10,.9,.9,'#b8060f',2.1,.5],[8.4,1.1,1,'#c80a14',1.2,.65],[-8.2,1.1,.94,'#c80a14',3.3,.65],[6.6,1.7,.96,'#d8101a',.1,.75],[-6.4,1.6,1,'#d8101a',2.7,.75],[4.8,1.3,1,'#e2181c',1.9,.8],[-4.6,1.4,.92,'#e2181c',.8,.8],[3,2,1,'#d4121a',2.4,.8],[-3,1.9,1,'#d4121a',1.5,.8],[1.5,1.5,.95,'#f02a22',.3,.9],[-1.4,1.6,1,'#f02a22',3,.9]];
+function thread(c,p,k,w,q,z=1){const L=[],R=[],n=Math.max(3,Math.round((p.length-1)*z));for(let i=0;i<=n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,u=i/(p.length-1),o=k*Math.pow(Math.sin(Math.PI*Math.min(1,.1+.9*u)),.8)*(1+.3*Math.sin(now*3.4-u*5+q)),h=w*Math.pow(Math.sin(Math.PI*Math.min(1,.16+.84*i/n)),.7)/2;L.push([p[i][0]+nx*(o+h),p[i][1]+ny*(o+h)]);R.push([p[i][0]+nx*(o-h),p[i][1]+ny*(o-h)])}
+ c.beginPath();const go=(A,m)=>{c[m](A[0][0],A[0][1]);for(let i=1;i<A.length-1;i++)c.quadraticCurveTo(A[i][0],A[i][1],(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2);c.lineTo(A[A.length-1][0],A[A.length-1][1])};go(L,'moveTo');go(R.reverse(),'lineTo');c.closePath();c.fill()}
+function lightTrail(C,p,b,s,mv,seed){C.save();C.globalCompositeOperation='lighter';
+ for(let i=0;i<HN;i++){const u=i/(HN-1),r=(20-13*u)*(1+.06*Math.sin(now*5+i));C.globalAlpha=b*(.3-.2*u);C.drawImage(GRED,p[i][0]-r,p[i][1]-r,r*2,r*2)}
+ C.fillStyle='#d00812';C.globalAlpha=b*.2;thread(C,p,0,17,0);C.globalAlpha=b*.2;thread(C,p,0,9,1);
+ for(let j=1;j<s.old.length;j++){C.globalAlpha=b*mv*.2*(1-j/s.old.length);thread(C,s.old[j],0,8-j,j)}
+ for(const[k,w,z,col,q,a]of THREADS){C.fillStyle=col;C.globalAlpha=b*a;thread(C,p,k,w,q,z)}
+ // the white-hot middle fades out along the way
+ C.fillStyle='#ff3a26';C.globalAlpha=b*.45;thread(C,p,.6,3.2,.6,.75);C.fillStyle='#ffb49a';C.globalAlpha=b*.6;thread(C,p,.2,1.9,.9,.5);C.fillStyle='#fff0e4';C.globalAlpha=b*.6;thread(C,p,.2,1.1,.9,.36);
+ if(seed)for(let i=0;i<7;i++){const T=now*(.5+i*.07)+i*.31,k=T|0,u=T-k,h=Math.abs(Math.sin(k*12.9+i*78)*43758)%1,o=p[2+(h*(HN-3)|0)],z=(h*7%1-.5)*22;C.globalAlpha=b*Math.sin(Math.PI*u)*.9;C.fillStyle='#ffb0a0';C.beginPath();C.arc(o[0]+z*(.6+u*.6),o[1]+z*.5-u*7,.8,0,7);C.fill()}
+ C.restore()}
 function hair(c,a,t,d,x,y){const H=atlas.co_guard.hair[a],q=H&&H[Math.max(0,idx('co_guard',a,t))][d];if(!q||c.canvas===DK)return;const ax=x+q[0],ay=y+q[1],B=HBACK[d];let s=HAIR.get(c);
- if(!s||Math.hypot(ax-s.p[0][0],ay-s.p[0][1])>240||now-s.t>.5||now<s.t){const p=[];for(let i=0;i<HN;i++)p.push([ax+B[0]*Math.min(i,5)*4,ay+B[1]*4*Math.min(i,4)-4+i*i*.55,0,0]);s={p,t:now,old:[],n:0,x,y};HAIR.set(c,s)}
+ if(!s||Math.hypot(ax-s.p[0][0],ay-s.p[0][1])>240||now-s.t>.5||now<s.t){const p=[];for(let i=0;i<HN;i++)p.push([ax+B[0]*i*4.6,ay+B[1]*4*i-Math.sin(i*.55)*7+i*i*.16,0,0]);s={p,t:now,old:[],n:0,x,y};HAIR.set(c,s)}
  let p=s.p;if(now>s.t){const n=Math.min(4,Math.ceil((now-s.t)*90)),dt=Math.min(.05,now-s.t)/n;for(let k=0;k<n;k++){p[0][0]+=(ax-p[0][0])/(n-k);p[0][1]+=(ay-p[0][1])/(n-k);
-   for(let i=1;i<HN;i++){const o=p[i],u=i/HN,lift=Math.max(0,1-i/3.2);o[2]+=(B[0]*(900*lift+60)+Math.sin(now*4.2-i*.75)*130*u+Math.sin(now*9.7-i*1.3)*55*u)*dt;o[3]+=(B[1]*500*lift-1500*lift+620*(1-lift)+Math.cos(now*3.6-i*.6)*70*u)*dt;const f=Math.pow(.02,dt);o[2]*=f;o[3]*=f;o[4]=o[0];o[5]=o[1];o[0]+=o[2]*dt;o[1]+=o[3]*dt}
-   for(let r=0;r<5;r++)for(let i=1;i<HN;i++){const A=p[i-1],b=p[i],ex=b[0]-A[0],ey=b[1]-A[1],l=Math.hypot(ex,ey)||1,g=(l-HL)/l;if(i==1){b[0]-=ex*g;b[1]-=ey*g}else{A[0]+=ex*g*.35;A[1]+=ey*g*.35;b[0]-=ex*g*.65;b[1]-=ey*g*.65}}
+   // it floats rather than hangs: pushed back at the crest, then carried by a slow wave that runs down to the tip
+   for(let i=1;i<HN;i++){const o=p[i],u=i/HN,lift=Math.max(0,1-i/4);o[2]+=(B[0]*(900*lift+210)+Math.sin(now*2.7-i*.62)*(B[0]?300:520)*u)*dt;o[3]+=(B[1]*420*lift-1100*lift+250*(1-lift)+Math.cos(now*2.7-i*.62)*560*u)*dt;const f=Math.pow(.02,dt);o[2]*=f;o[3]*=f;o[4]=o[0];o[5]=o[1];o[0]+=o[2]*dt;o[1]+=o[3]*dt}
+   for(let r=0;r<6;r++)for(let i=1;i<HN;i++){const A=p[i-1],b=p[i],ex=b[0]-A[0],ey=b[1]-A[1],l=Math.hypot(ex,ey)||1,g=(l-HL)/l;if(i==1){b[0]-=ex*g;b[1]-=ey*g}else{A[0]+=ex*g*.35;A[1]+=ey*g*.35;b[0]-=ex*g*.65;b[1]-=ey*g*.65}}
    for(let i=1;i<HN;i++){const o=p[i];if(o[1]>y+4)o[1]=y+4;o[2]=(o[0]-o[4])/dt*.96;o[3]=(o[1]-o[5])/dt*.96}}
-  s.n+=now-s.t;if(s.n>.03){s.n=0;s.old.unshift(p.map(o=>[o[0],o[1]]));s.old.length=Math.min(s.old.length,5)}s.t=now;s.x=x;s.y=y}
+  s.n+=now-s.t;if(s.n>.03){s.n=0;s.old.unshift(p.map(o=>[o[0],o[1]]));s.old.length=Math.min(s.old.length,6)}s.t=now;s.x=x;s.y=y}
  else if(x!=s.x||y!=s.y)p=p.map(o=>[o[0]+ax-p[0][0],o[1]+ay-p[0][1]]); // drawn a second time in this picture, for a shadow double
- const b=c.globalAlpha,m=c.globalCompositeOperation,mv=s.old.length>4?Math.min(1,Math.hypot(s.old[4][HN-1][0]-p[HN-1][0],s.old[4][HN-1][1]-p[HN-1][1])/26):0;
- c.save();c.lineCap=c.lineJoin='round';
- const trail=C=>{C.lineCap='round';for(let j=1;j<s.old.length;j++){C.globalAlpha=b*mv*.15*(1-j/s.old.length);C.fillStyle='#ff3a20';lock(C,s.old[j].slice(2),0,11-j*1.5,j)}};
- c.globalCompositeOperation='lighter';trail(c);c.globalCompositeOperation=m;c.globalAlpha=b;
- c.fillStyle='#3a0509';lock(c,p,0,16,0);for(const[k,w,n,C,q]of LOCKS){c.fillStyle=C;lock(c,n<HN?p.slice(0,n):p,k,w,q)}
- c.globalCompositeOperation='lighter';c.fillStyle='#ff7a30';c.globalAlpha=b*.55;lock(c,p.slice(0,6),.8,1.4,.8);c.restore();
- const vis=d>4?Math.max(0,Math.min(1,Math.max((ay-p[6][1])/22,Math.abs(p[6][0]-ax)/26-.4))):1,late=C=>{C.save();C.globalCompositeOperation='lighter';C.fillStyle='#ff6a30';if(vis)for(let i=1;i<HN;i+=2){const r=(15-i*.6)*(1+.08*Math.sin(now*7+i));C.globalAlpha=b*vis*.3;C.drawImage(GRED,p[i][0]-r,p[i][1]-r,r*2,r*2)}
-   if(vis){C.globalAlpha=b*vis*.5;for(const[k,w,n,col,q]of LOCKS.slice(6)){C.fillStyle=col;lock(C,n<HN?p.slice(0,n):p,k,w*.8,q)}}trail(C);
-   for(let i=0;i<4;i++){const T=now*(.7+i*.13)+i*.31,k=T|0,u=T-k,h=Math.abs(Math.sin(k*12.9+i*78)*43758)%1,o=p[3+(h*7|0)];C.globalAlpha=b*vis*(1-u)*.9;C.fillStyle='#ffb050';C.beginPath();C.arc(o[0]+Math.sin(u*6+i)*5*u-B[0]*4*u,o[1]-u*20,1.1*(1.2-u),0,7);C.fill()}C.restore()};
- if(c===g){if(b>.9)AFTER.push(()=>late(g))}else late(c)}
+ const b=c.globalAlpha,mv=s.old.length>4?Math.min(1,Math.hypot(s.old[4][HN-1][0]-p[HN-1][0],s.old[4][HN-1][1]-p[HN-1][1])/26):0,m=HN>>1,vis=d>4?Math.max(0,Math.min(1,Math.max((ay-p[m][1])/22,Math.abs(p[m][0]-ax)/26-.4))):1;
+ if(c===g){if(d>4||b<=.9)lightTrail(g,p,b*(b>.9?1-vis:1),s,mv,0);if(b>.9&&vis>.05){const P=p.map(o=>[o[0],o[1]]);AFTER.push(()=>lightTrail(g,P,vis,s,mv,1))}}else lightTrail(c,p,b,s,mv,1)}
 // ---------- costume: Ember edge. small flames along the blade, found from the weapon's own picture ----------
 const EDGE={};
 function edge1(n,a,t,d){const an=atlas[n]&&atlas[n][a];if(!an)return[];const i=Math.max(0,idx(n,a,t)),k=n+a+i+'_'+d;if(EDGE[k])return EDGE[k];const f=an.f[i][d],m=pic(atlas[n].i||n);if(!f||!m)return[];const w=f[2],h=f[3],cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(m,f[0],f[1],w,h,0,0,w,h);const P0=[];

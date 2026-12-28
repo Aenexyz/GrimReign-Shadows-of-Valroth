@@ -113,7 +113,7 @@ const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},PASSTRIP=.1, // expedit
  passNeed=l=>300+10*l;
 const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
 function passAt(x){let l=1;while(l<PASSTOP&&x>=passNeed(l)){x-=passNeed(l);l++}return{l,x:l<PASSTOP?x:0,n:l<PASSTOP?passNeed(l):0}}
-// the paid pass, every other level: [level, reward, reward ...]. it: a material by its key, fa: a portrait, co: a costume
+// the premium pass, every level between the free ones (whose rewards show in both rows but are given once): [level, reward, reward ...]. it: a material by its key, fa: a portrait, co: a costume
 const PASSPAID=[[2,['it','rs',1]],[3,['g',1000]],[4,['bs',1]],[6,['p','m',3,3],['p','h',2,3]],[7,['it','s',10],['m',10]],[8,['it','xb',1]],[9,['co','ember']],
  [11,['g',1500]],[12,['p','h',3,5]],[13,['gem',3,1]],[14,['bs',1]],[16,['m',10]],[17,['it','rs',2]],[18,['it','co',2]],[19,['it','xb',2]],
  [21,['g',2000]],[22,['p','m',3,5]],[23,['it','f',20]],[24,['bs',2]],[26,['m',15]],[27,['it','co',5]],[28,['gem',3,1]],[29,['g',1500]],
