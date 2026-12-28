@@ -32,7 +32,7 @@ function swing(){if(hero.night)return;if(hero.home||hero.cd>0||hero.dash>0)retur
 const fwd=()=>{const a=(hero.d-4)*Math.PI/4;let dx=Math.cos(a)/2+Math.sin(a),dy=Math.sin(a)-Math.cos(a)/2;const l=Math.hypot(dx,dy);return[dx/l,dy/l]};
 // topaz: one roll for each attack or damaging skill, one enemy struck
 function bolt(f){if(!f||!live(f)||R1()>=S.bolt)return;boltAt(f.x,f.y);snd('shock',.4);hurt(f,dmgNow(),0,0,{skill:1})}
-function strike(){const w=wep().rng,D=dmgNow();bolt(w?hero.aim:near(hero,wep().reach||1.85)[0]);
+function strike(){if(hero.veil&&hero.veil.mir)unveil();const w=wep().rng,D=dmgNow();bolt(w?hero.aim:near(hero,wep().reach||1.85)[0]);
  if(w){const b=hero.aim;let[dx,dy]=fwd();if(b&&live(b)){const l=dist(b,hero)||1;dx=(b.x-hero.x)/l;dy=(b.y-hero.y)/l}
   if(w.fx=='arrows'&&hero.buffs.some(q=>q.k=='rapid')){const L=near(hero,9.5);if(L.length){const from=muzzle();for(const f of L){const l=dist(f,hero)||1;shoot(hero.x,hero.y,(f.x-hero.x)/l,(f.y-hero.y)/l,'arrows',17,D,0,{proc:1,k:w.k||1,gl:'pale',seek:f,from,to:f})}return}}
   shoot(hero.x,hero.y,dx,dy,w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0});if(R1()<S.multi){const a=Math.atan2(dy,dx)+(R1()<.5?-.12:.12);shoot(hero.x,hero.y,Math.cos(a),Math.sin(a),w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0})}return}
@@ -69,6 +69,7 @@ function cast(k){if(recall(k))return true;if(hero&&hero.chg&&running&&!over&&!(b
  if(A.corpse&&!bodies(A.corpse).length){if(!auto)float(hero,'No corpse nearby','#cfcadb');return false}
  release1();if(A.t!='charge')hero.idle=0;const was=[hero.a,hero.t,hero.rate,hero.struck,hero.cd];if(!c3)hero.mp-=K.mp;if(S.circle)hero.cir=c3?0:(hero.cir||0)+1;if(S.cond){const q=hero.con;D*=1+S.cond*(q?q.n:0);hero.con={n:Math.min(3,(q?q.n:0)+1),t:6}}if(A.m&&hero.nxt){D*=1+hero.nxt.v;hero.nxt=null}if(A.m&&S.fury&&hero.rage>=100){D*=1+WA.fury(S.fury);hero.rage=0;float(hero,'Rage!','#ff7a3a');snd('roar',.4)}cool[k]=cdOf(K,n)*(1-S.cdr)*(c3?1-S.circle:1);hero.t=0;hero.rate=1;hero.struck=true;hero.cd=.35;hero.a=A.fx=='arrows'&&wep().rng&&wep().rng.off?'shoot':'cast';
  let[dx,dy]=fwd();const fwd0=[dx,dy];was.push(hero.d);if(tg&&A.t!='dash'){const l=dist(tg,hero)||1;dx=(tg.x-hero.x)/l;dy=(tg.y-hero.y)/l;hero.d=face(dx,dy)}
+ if(hero.veil&&hero.veil.mir&&A.m&&A.t!='summon'&&A.t!='decoy'&&A.t!='mirage')unveil();
  if(A.m&&A.t!='summon'&&A.t!='charge')bolt(tg);
  const hitAll=(L,o={})=>{let sum=0;for(const f of L){const d=dist(f,hero)||1;sum+=hurt(f,D,(f.x-hero.x)/d,(f.y-hero.y)/d,{skill:1});if(A.stun)stun(f,A.stun);if(A.fz)stun(f,A.fz+(A.fzr||.25)*(n-1),1);if(S.haunt&&(k=='curse'||k=='dread'))f.hn=4;if(A.curse){f.cu=8;f.cuv=A.curse+A.curser*(n-1)}}if(A.heal)heal(sum*A.heal,1)};
  const T=A.t;
@@ -310,6 +311,8 @@ function warblood(dt){if(undT>0)undT-=dt;if(hero.ruT>0)hero.ruT-=dt;const over5=
   const f=z.tg,l=dist(f,hero)||1;z.k=z.every;z.n--;snd('swing',.7);waves.push({k:'slit',x:f.x,y:f.y,sc:f.sc,t:0,l:.32,c:BLOODC});if(hero.a!='swing'){hero.a='swing';hero.t=0;hero.struck=true;hero.d=face(f.x-hero.x,f.y-hero.y)}gore(f,7);heal(hurt(f,z.D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1})*.05);if(z.n<=0)hero.frz=null}}
 // up in the air and down again
 // Mirage: a short leap backwards, then he is gone from sight
+// he is seen again: when the time is up, or as soon as he shoots or uses an attack skill. after Mirage the dodge begins now
+function unveil(){const m=hero.veil.mir;hero.veil=null;poof(hero.x,hero.y);if(m)hero.buffs=hero.buffs.filter(b=>b.k!='deadfall').concat({k:'deadfall',t:m.dodget,T:m.dodget,dodge:m.dodge})}
 function hopBack(dt){const j=hero.hop,s=Math.min(dt,j.T-j.t);j.t+=dt;hero.a='run';hero.t=.1;move(hero,j.dx*j.v*s,j.dy*j.v*s);if(j.t<j.T)return;hero.hop=null;hero.a='stance';hero.t=0;hero.veil={t:j.A.hide,c:0,mir:j.A};poof(hero.x,hero.y);poof(hero.x,hero.y);snd('page',.6)}
 const STARF=.26;
 function leapt(dt){const j=hero.jump;j.t+=dt;hero.a='swing';hero.struck=true;hero.rate=1;hero.t=j.t<JUMPT*.8?.1:.25;if(j.t<JUMPT)return;hero.jump=null;hero.t=.3;const D=j.D*(hero.hp<S.maxhp*.3?1.5:1);snd('fireball',1);snd('gravehit',1);snd('roar',.4);shake=18;waves.push({k:'ring',x:hero.x,y:hero.y,r:j.r,t:0,l:.7,crack:R1(6),c:'255,110,40'},{k:'ring',x:hero.x,y:hero.y,r:j.r*.6,t:0,l:.5,c:'255,190,90'});dust(j.r*.8);for(let i=0;i<14;i++){const w=i*2.4,q=j.r*(.25+.65*((i*5)%7)/7);burst('fx_blast',hero.x+Math.cos(w)*q,hero.y+Math.sin(w)*q,.2+i%4*.05,-12)}for(let i=0;i<46;i++){const w=R1(6.28),q=R1(j.r*.9);sparks.push({x:hero.x+Math.cos(w)*q,y:hero.y+Math.sin(w)*q,z:6,vx:Math.cos(w)*2,vy:Math.sin(w)*2,vz:120+R1(200),t:.3,c:any(['#ff9a3a','#ffd27a','#8d8172','#ff5a2a'])})}
@@ -325,7 +328,7 @@ let lingT=0;
 function lingers(x,y){if(!S.linger||lingT>0)return;lingT=8;hero.ling={x,y,t:3,k:.3,d:hero.d,D:skillDmg()*up(.5,S.linger)*(1+S.shadow)}}
 // the second press of Shadow Dash: back to where the shadow stands
 function recall(k){const s=hero&&hero.shd;if(!s||s.k!=k||!running||over||!fl||hero.dash>0||hero.home||boxOpen()&&!(auto&&fl))return false;const l=dist(s,hero);release1();hero.shd=null;if(l<.3)return true;hero.vx=(s.x-hero.x)/l;hero.vy=(s.y-hero.y)/l;hero.d=face(hero.vx,hero.vy);hero.a='run';hero.t=0;hero.dash=l/17;hero.inv=hero.dash+.23;hero.cut=new Set();hero.cutD=s.D;hero.cutS=0;hero.cutO={skill:1,crit:!buff('coat')};hero.to=s;waves.push({k:'trail',c:1,x:hero.x,y:hero.y,t:0,l:hero.dash+.5,run:hero.dash});snd('swing',.8);return true}
-function shadows(dt){if(lingT>0)lingT-=dt;if(hero.ebT>0)hero.ebT-=dt;if(hero.veil&&(hero.veil.t-=dt)<=0){const m=hero.veil.mir;hero.veil=null;poof(hero.x,hero.y);if(m)hero.buffs=hero.buffs.filter(b=>b.k!='deadfall').concat({k:'deadfall',t:m.dodget,T:m.dodget,dodge:m.dodge})}
+function shadows(dt){if(lingT>0)lingT-=dt;if(hero.ebT>0)hero.ebT-=dt;if(hero.veil&&(hero.veil.t-=dt)<=0)unveil()
  const s=hero.shd;if(s&&(s.t-=dt)<=0){hero.shd=null;poof(s.x,s.y)}
  if(hero.to&&hero.dash<=0){const q=hero.to;hero.to=null;hero.cutO=null;if(dist(q,hero)<1.5){hero.x=q.x;hero.y=q.y}poof(q.x,q.y)}
  const w=hero.ling;if(w){w.t-=dt;if((w.k-=dt)<=0){w.k+=1;w.sw=.4;for(const f of near(w,2.2,0)){const l=dist(f,w)||1;hurt(f,w.D,(f.x-w.x)/l,(f.y-w.y)/l,{skill:1,ally:1,clone:1})}snd('swing',.35)}if(w.sw>0)w.sw-=dt;if(w.t<=0){hero.ling=null;poof(w.x,w.y)}}
