@@ -239,7 +239,7 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=42;const B=33;clearStage();col=gri
  for(let y=19;y<22;y++)for(let x=6;x<10;x++)col[y][x]=0;for(let y=5;y<9;y++)for(let x=9;x<13;x++)col[y][x]=0;col[3][12]=col[4][13]=col[4][19]=col[3][20]=0;
  posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],[STALL.x-1.5,STALL.y-2.45,STALL.x+.05,STALL.y+.05],[STALL.x-1.75,STALL.y,STALL.x-.45,STALL.y+.75],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
  lights.forEach(l=>l.p=R1(9));place(RISE.x,RISE.y,6);seenMap=null;goal();track('town')}
-function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
+function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,unyU:hero&&fl?hero.unyU:0,dmT:hero&&fl?hero.dmT:undefined,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};
 // Rooms joined by corridors. Boss floors are one entry room and an arena.
 function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=f>P.deep;const again=P.at==f;fl=f;if(!P.at||!P.run)P.run=newRun(f,P.time);P.run.to=Math.max(P.run.to,f);P.at=f;P.deep=Math.max(P.deep,f);const ti=themeOf(f),T=theme=THEMES[ti],boss=f%10==0;clearStage();N=boss?38:Math.min(54,42+(f%10)+(f/20|0));

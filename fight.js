@@ -486,7 +486,7 @@ const uCrit=(f,o)=>(uq('s15')&&f.hp>f.mhp*.8?uq('s15')/100:0)+(uq('s4')&&hero.ke
 function uSec(f,o,crit,mine){let m=0;if(uq('s11')&&f.hp<f.mhp*.3)m+=uq('s11')/100;if(uq('s13')&&hero.hp<S.maxhp*.4)m+=uq('s13')/100;if(uq('s16')&&R1()<.15)m+=uq('s16')/100;if(uq('s18')&&o.skill&&now<hero.srg)m+=uq('s18')/100;
  if(uq('s23')&&mine){hero.rlN=hero.rlF===f?Math.min(5,hero.rlN+1):0;hero.rlF=f;m+=hero.rlN*uq('s23')/100}return(1+m)*(crit&&uq('s7')?1+uq('s7')/100:1)}
 const uIn=()=>(magicIn?1-uq('s3')/100:1)*(critIn?1-uq('s9')/100:1),uShort=()=>1-uq('s21')/100;
-function uSecTick(dt){if(now-Math.max(hero.fightAt||-99,hero.hitAt||-99)>15)hero.unyU=0;if(!fl||over||hero.hp<=0)return;
+function uSecTick(dt){if(hero.unyU&&uq('s14')&&now-(hero.dmT??-99)>uw('s14')){hero.unyU=0;float(hero,'Unyielding ready','#cec4aa')}if(!fl||over||hero.hp<=0)return;
  if(uq('s1')){hero.rgT=(hero.rgT||0)+dt;if(hero.rgT>=uw('s1')&&hero.hp<S.maxhp){hero.rgT=0;heal(S.maxhp*uq('s1')/100,1)}}
  if(uq('s5')&&hero.hp<S.maxhp&&now-(hero.dmT??-99)>uw('s5')){heal(S.maxhp*uq('s5')/100*dt);if(uReady('s5f',2))float(hero,'Second Wind','#8fce7c')}
  if(uq('s6')){const L=near(hero,uw('s6'),0).filter(f=>!f.b&&!f.pv&&f.sp);if(L.length&&uReady('s6',4)&&R1()<uq('s6')/100){snd('roar',.4);waves.push({k:'ring',x:hero.x,y:hero.y,r:uw('s6'),t:0,l:.5,c:'200,60,60'});for(const f of L){f.fe=2;float(f,'Afraid','#ff9a80')}}}}
