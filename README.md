@@ -26,7 +26,7 @@ Then open http://localhost:8000.
 | `trip.js` | Expeditions |
 | `draw.js` | Drawing the world and effects |
 | `ui.js` | Menus, bank, forge, shop, start screen |
-| `net.js`, `supabase.js` | Accounts and online saves, and the Supabase library it uses (MIT) |
+| `net.js`, `supabase.js` | Accounts, online saves and the player market, and the Supabase library it uses (MIT) |
 | `atlas.json`, `tiles.json` | Where each picture sits in its sheet |
 | `art/`, `snd/` | Pictures, sounds and music |
 

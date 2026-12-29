@@ -205,15 +205,20 @@ function clearStage(){posts=[];wall=null;foes=[];allies=[];loot=[];shots=[];if(h
 const GUARDS=[{x:14.3,y:5.7,k:'town_guardl'},{x:19.1,y:5.7,k:'town_guardr'}],WILDS={x:30.9,y:16.5};let atDoor='';
 const RISE={x:17.1,y:22.9,t:9};
 // the bank's chest
+// the players' market: the square at the south end. x, y: where its counter's front corner stands, s: where a customer stands
+const STALL={x:13.6,y:35.6,sx:14.6,sy:34.4};
 const BANK={x:13.5,y:18.5},BOARD={x:16.5,y:16.5};
 // what blocks the way in town, as close to the pictures as possible: circles [x, y, r], measured from the middle of an object's square
 const SHAPE={r289:[[-.05,-.05,.48]],r281:[[-.05,.28,.22],[.03,-.30,.22]],r283:[[-.25,-.23,.45]],g98:[[-.08,-.19,.32]],g96:[[-.11,-.13,.36]],g103:[[-.05,-.01,.45]],g138:[[-.10,-.10,.15]],r285:[[-.11,-.11,.3]],r287:[[-.09,-.09,.25]],g128:[[-.10,-.05,.38]],g102:[[-.05,-.05,.48]],g252:[[-.09,-.06,.14]],g253:[[-.09,-.06,.14]],g254:[[-.09,-.06,.14]],g255:[[-.09,-.06,.14]]},
  GATEPOSTS=[[29.52,17.75,0.34],[29.41,18.28,0.16],[29.51,15.04,0.34],[29.59,14.52,0.16],[29.61,13.93,0.16]];let posts=[];
-function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=grid(N,0);bg=grid(N,0);const r=rng(77),pickR=a=>a[r()*a.length|0],O=3;
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){bg[y][x]=pickR(ids('g',16,31));const e=Math.min(x,y,N-1-x,N-1-y);if(e<3)e==2||r()<.55?put(x,y,pickR(['g252','g253','g254','g255','g252']),1):col[y][x]=1}
+function town(){fl=0;if(P)P.at=0;theme=null;N=42;const B=33;clearStage();col=grid(N,0);obj=grid(N,0);bg=grid(N,0);const r=rng(77),pickR=a=>a[r()*a.length|0],O=3;
+ for(let y=0;y<B;y++)for(let x=0;x<B;x++){bg[y][x]=pickR(ids('g',16,31));const e=Math.min(x,y,B-1-x,B-1-y);if(e<3)e==2||r()<.55?put(x,y,pickR(['g252','g253','g254','g255','g252']),1):col[y][x]=1}
  const T=(x,y,o,c)=>put(x+O,y+O,o,c),hutA=(x,y)=>{T(x,y,'g209');T(x-1,y,'g208');T(x,y-1,'g210');T(x,y-2,'g211');for(let b=0;b<3;b++)for(let a=0;a<2;a++)col[y+O-b][x+O-a]=1},hutB=(x,y)=>{T(x,y,'g214');T(x,y-1,'g215');T(x-1,y,'g213');T(x-2,y,'g212');for(let b=0;b<2;b++)for(let a=0;a<3;a++)col[y+O-b][x+O-a]=1};
  for(let n=0;n<54;n++){const x=r()*27|0,y=r()*27|0;if(!obj[O+y][O+x]&&Math.hypot(x-13,y-13)>9.6)T(x,y,pickR(['g112','g113','g116','g118','g119','g124']),0)}
  for(let y=0;y<27;y++)for(let x=0;x<27;x++)if(Math.abs(x-13)<=1||Math.abs(y-13)<=1||Math.hypot(x-13,y-13)<6.8){bg[O+y][O+x]='g'+(32+(r()*10|0));if(!col[O+y][O+x])obj[O+y][O+x]=0}
+ // the market square, south of the old edge of town: the path runs on through the trees to an open place. Nothing is walkable outside it
+ {const q=rng(913),one=a=>a[q()*a.length|0],T1=['g252','g253','g254','g255','g252'];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(x>=B||y>=B)col[y][x]=1;
+  for(let y=29;y<N;y++)for(let x=5;x<29;x++){const way=x>14&&x<18&&y<33,sq=((x-15.6)/4.6)**2+((y-35)/3.9)**2<1,near=((x-15.6)/6.2)**2+((y-35)/5.4)**2<1;if(y>=B)bg[y][x]=one(ids('g',16,31));if(way||sq){bg[y][x]='g'+(32+(q()*10|0));obj[y][x]=0;col[y][x]=0}else if(near){obj[y][x]=0;col[y][x]=0;if(y<33&&x>12&&x<20)continue;if(((x-15.6)/5.7)**2+((y-35)/4.9)**2>1&&q()<.5){obj[y][x]=one(['g112','g113','g116','g118'])}}else if(y>=B){col[y][x]=1;obj[y][x]=y+x>54&&q()<.75?one(['g112','g113','g116','g118','g119','g124']):q()<.5?one(T1):0}}}
  hutA(4,6);hutB(23,4);hutA(4,23);hutB(23,23);
  // Bram's smithy, right behind him
  for(let y=17;y<23;y++)for(let x=5;x<11;x++){if(x<10||y<22)obj[y][x]=0;if(x>5&&x<10&&y>18&&y<22)col[y][x]=2;else if(x!=10||y!=22)col[y][x]=0}
@@ -224,12 +229,12 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=33;clearStage();col=grid(N,0);obj=
  // the cave down, in the north, and the gate out to the wilds, in the east
  for(let y=0;y<5;y++)for(let x=12;x<21;x++){obj[y][x]=0;if(y<4||x<15||x>18)col[y][x]=1;if(y<5&&!bg[y][x])bg[y][x]='g16'}col[4][12]=col[4][20]=0;
  for(let y=14;y<21;y++)for(let x=27;x<33;x++){if(y>14&&y<18){obj[y][x]=0;col[y][x]=x>31?1:0;bg[y][x]='g'+(32+(r()*10|0))}else if(y>17&&obj[y][x]){obj[y][x]=x>28?pickR(['g112','g113','g116']):0;col[y][x]=x>28?1:0}}
- exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3});
+ exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3},{x:STALL.x+.2,y:STALL.y+.1,z:90,r:330,c:1},{x:STALL.x+.3,y:STALL.y-2.5,z:110,r:330,c:1},{x:16.8,y:35.6,z:190,r:380,c:1});
  obj[18][13]=obj[16][16]=0;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;posts.push([n.wx,n.wy,.26]);n.t=R1(4);n.face=n.d}
  // the squares of single objects open up, and a shape that fits the picture takes their place. Boxes are [x0, y0, x1, y1]
  for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const s=col[y][x]==2&&SHAPE[obj[y][x]];if(s){col[y][x]=0;for(const[a,b,r]of s)posts.push([x+.5+a,y+.5+b,r])}}
  for(let y=19;y<22;y++)for(let x=6;x<10;x++)col[y][x]=0;for(let y=5;y<9;y++)for(let x=9;x<13;x++)col[y][x]=0;col[3][12]=col[4][13]=col[4][19]=col[3][20]=0;
- posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
+ posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],[STALL.x-1.5,STALL.y-2.45,STALL.x+.05,STALL.y+.05],[STALL.x-1.75,STALL.y,STALL.x-.45,STALL.y+.75],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
  lights.forEach(l=>l.p=R1(9));place(RISE.x,RISE.y,6);seenMap=null;goal();track('town')}
 function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};

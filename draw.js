@@ -113,6 +113,7 @@ const stamp=(n,x,y,ax,ay)=>{const i=pic(n);if(i)g.drawImage(i,x-ax,y-ay)};
 function townArt(list){list.push({k:17.4,f(){stamp('town_cave',sX(16.5,4.3),sY(16.5,4.3),430,490)}});
  const hs=hero.x+hero.y,back=hero.x<SMITHY.x-1.5||hero.y<SMITHY.y-1.5;list.push({k:back?Math.min(30,hs+.01):Math.min(30,hs-.01),f:()=>smithy(back)});
  list.push({k:17.9,f:smelter});list.push({k:BOARD.x+BOARD.y,f:questBoard});list.push({k:BANK.x+BANK.y,f(){const x=sX(BANK.x,BANK.y),y=sY(BANK.x,BANK.y);g.fillStyle='#0007';g.beginPath();g.ellipse(x,y+4,62,27,0,0,7);g.fill();g.save();g.translate(x,y);g.scale(1.5,1.5);tile('d144',0,0);g.restore();label('Bank',x,y-92,'#ecc65c')}});
+ {const b=hero.x<STALL.x-1.4||hero.y<STALL.y-2.4&&hero.x<STALL.x;list.push({k:b?hs+.01:Math.min(STALL.x+STALL.y,Math.max(47.2,hs-.01)),f:()=>marketStall(b)})}
  for(const G of GUARDS)list.push({k:G.x+G.y,f(){const x=sX(G.x,G.y),y=sY(G.x,G.y),b=1+Math.sin(now*1.5+G.x)*.006;g.save();g.translate(x,y);g.scale(1,b);stamp(G.k,0,0,120,250);g.restore()}});
  const near=Math.abs(hero.x-29.6)<4&&Math.abs(hero.y-16.5)<4,h=hero.x+hero.y;list.push({k:near?hero.x<29.55?h+.01:h-.01:46.1,f(){stamp('town_gate',sX(29.6,16.5),sY(29.6,16.5),310,380)}})}
 const wayArrow=(p,c,hx,hy)=>{const a=Math.atan2(sY(p.x,p.y)-hy,sX(p.x,p.y)-hx),x=hx+Math.cos(a)*120,y=hy-45+Math.sin(a)*90;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.strokeStyle='#000a';g.lineWidth=3;g.beginPath();g.moveTo(20,0);g.lineTo(-10,-13);g.lineTo(-4,0);g.lineTo(-10,13);g.closePath();g.fill();g.stroke();g.restore()};
@@ -122,6 +123,10 @@ function smithy(back){const X=sX(SMITHY.x,SMITHY.y)-360,Y=sY(SMITHY.x,SMITHY.y)-
  g.save();for(let i=0;i<8;i++){const u=(now*.12+i/8)%1,s=Math.sin(i*4.3+now*.6);g.globalAlpha=Math.sin(u*Math.PI)*.28;g.fillStyle=i%2?'#a09c97':'#7d7975';g.beginPath();g.arc(X+478+s*24*u+u*50,Y+66-u*190,11+u*38,0,7);g.fill()}
  g.globalCompositeOperation='lighter';const f=.36+.10*Math.sin(now*8)+.07*Math.sin(now*21),G=g.createRadialGradient(X+500,Y+344,3,X+500,Y+344,125);g.globalAlpha=1;G.addColorStop(0,`rgba(255,140,40,${f})`);G.addColorStop(1,'rgba(255,80,10,0)');g.fillStyle=G;g.fillRect(X+375,Y+219,250,250);
  for(let i=0;i<5;i++){const u=(now*.7+i*.41)%1,w=Math.sin(i*6.1);g.globalAlpha=1-u;g.fillStyle='#ffc45a';g.fillRect(X+500+w*20*u,Y+350-u*(34+i*8),2.5,2.5)}g.restore()}
+// the market stall: the lanterns flicker, and it turns pale while the hero walks behind it
+function marketStall(behind){const K=.615,x=sX(STALL.x,STALL.y),y=sY(STALL.x,STALL.y),X=x-290*K,Y=y-772*K,m=pic('stall');if(!m)return;g.fillStyle='#0005';g.beginPath();g.ellipse(x-40*K,y-88*K,330*K,150*K,-.12,0,7);g.fill();const hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);g.save();if(behind&&hx>X-30&&hx<X+m.width*K+30&&hy>Y+60&&hy<y+40)g.globalAlpha=.5;g.drawImage(m,X,Y,m.width*K,m.height*K);
+ g.globalCompositeOperation='lighter';g.globalAlpha=1;for(const[a,b,o]of[[272,546,0],[702,366,3]]){const f=.36+.08*Math.sin(now*7+o)+.05*Math.sin(now*19+o),r=78*K+20,G=g.createRadialGradient(X+a*K,Y+b*K,3,X+a*K,Y+b*K,r);G.addColorStop(0,`rgba(255,170,70,${f})`);G.addColorStop(1,'rgba(255,110,20,0)');g.fillStyle=G;g.fillRect(X+a*K-r,Y+b*K-r,r*2,r*2)}g.restore();
+ const d=Math.hypot(STALL.sx-hero.x,STALL.sy-hero.y);if(d<5)label('Market',X+370*K,Y+20*K,d<1.9?'#ecc65c':'#eadfcb')}
 // Harl's smelter: the fire flickers, sparks jump off the running metal, and smoke leaves the chimney
 const SMELTER={x:10.5,y:6.5};
 function smelter(){const x=sX(SMELTER.x,SMELTER.y),y=sY(SMELTER.x,SMELTER.y),X=x-314,Y=y-412,hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);g.fillStyle='#0004';g.beginPath();g.ellipse(x+10,y+12,300,150,0,0,7);g.fill();if(hero.x+hero.y<17.9&&hx>X+80&&hx<X+560&&hy<y+40&&hy>Y+60)g.globalAlpha=.45;stamp('smelter',X,Y,0,0);g.globalAlpha=1;

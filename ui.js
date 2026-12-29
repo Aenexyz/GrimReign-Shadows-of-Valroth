@@ -56,7 +56,7 @@ $('home').onclick=()=>{if(!running)return;if(trip)leaveTrip();else readScroll()}
 for(const n of['frame','died','btn_rise'])(new Image).src=`art/${n}.webp`;
 $('rise').onclick=()=>fallen();
 $('ret').onclick=()=>{if(running&&bossDown()&&!boxOpen())goHome()};
-$('dun').onclick=()=>{if(running&&!fl)panel('gate')};$('exp').onclick=()=>{if(running&&!fl)panel('exped')};$('spb').onclick=()=>{if(running&&!fl){snd('page',.8);panel('pass')}};$('sto').onclick=()=>{if(running&&!fl){snd('coins',.5);panel('bstore')}};
+$('dun').onclick=()=>{if(running&&!fl)panel('gate')};$('exp').onclick=()=>{if(running&&!fl)panel('exped')};$('spb').onclick=()=>{if(running&&!fl){snd('page',.8);panel('pass')}};$('mkt').onclick=()=>{if(running&&!fl)goMarket()};$('sto').onclick=()=>{if(running&&!fl){snd('coins',.5);panel('bstore')}};
 applyOpt();
 $('cog').onclick=()=>{if(running&&!over)panel('menu')};
 $('bagb').onclick=()=>panel(points()&&!fresh?'skills':'gear');
