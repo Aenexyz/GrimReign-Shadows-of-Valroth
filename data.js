@@ -157,6 +157,9 @@ const SOCK=[[.05,1,1],[.25,1,1],[.3,1,2],[.4,1,3],[.5,2,3]];
 // [key, lowest, highest, text]. The rarity picks the part of the span: Common the lowest fifth, Legendary the highest. No span: always the same
 // ---------- powers of the second make: the one between the plain piece and the boss piece ----------
 // [key, lowest, highest, text, second number from Common to Legendary]. SECNOT: a piece that already has this stat never gets the power
+// chests in the store. q: chances for Common to Legendary, second: how often the golden one holds the second make, else boss gear
+const BOXES=[{n:'Common chest',art:'c1',c:50,q:[.8,.1,.1,0,0]},{n:'Golden chest',art:'c2',c:250,q:[0,0,.7,.25,.05],second:.75}],
+ BSPACKS=[['Small pack',20,1],['Medium pack',110,5],['Big bag',240,10],['Large chest',520,20]];
 const SECU=[
  ['s0',1,5,v=>`${v}% more critical chance`],
  ['s1',1,3,(v,w)=>`Restores ${v}% of your life every ${w} seconds`,[20,10]],

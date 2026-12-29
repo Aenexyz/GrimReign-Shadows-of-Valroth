@@ -131,21 +131,21 @@ const dailyCost=()=>nice(BAL.gold(P.deep)*60)*2**Math.min(12,P.dq.r);
 // P.sp: {s:season, x:points, c:[levels whose reward was collected]}
 const SEASON0=Math.floor(Date.UTC(2026,11,28)/864e5),SEASOND=60,PASSTOP=60,FRAMEPASS=5;
 // rewards: g gold, p potions [healing or mana, grade 1 to 3, how many], bs blood stones, gem [grade, how many], m random materials of the hero's deepest floor,
-// fr a portrait frame: the first season's own. Later seasons pay 3 blood stones there until they have a frame too
-const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'fr',1],[15,'bs',1],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'bs',4],[40,'g',3000],[45,'bs',5],[50,'gem',3,2],[55,'m',15],[60,'fr',FRAMEPASS]];
+// fr a portrait frame: the first season's own. Later seasons pay 8 blood stones there until they have a frame too
+const PASSFREE=[[1,'g',500],[5,'p','h',3,3],[10,'fr',1],[15,'bs',6],[20,'gem',3,1],[25,'g',2000],[30,'m',10],[35,'bs',9],[40,'g',3000],[45,'bs',10],[50,'gem',3,2],[55,'m',15],[60,'fr',FRAMEPASS]];
 const PASSKILL={mob:1,champ:4,mini:20,boss:60,daily:100},PASSTRIP=.1, // expeditions give a tenth of the points
  passNeed=l=>300+10*l;
 const seasonNow=()=>Math.max(1,Math.floor((today()-SEASON0)/SEASOND)+1),seasonLeft=()=>Math.max(1,SEASON0+seasonNow()*SEASOND-today());
 function passAt(x){let l=1;while(l<PASSTOP&&x>=passNeed(l)){x-=passNeed(l);l++}return{l,x:l<PASSTOP?x:0,n:l<PASSTOP?passNeed(l):0}}
 // the premium pass, every level between the free ones (whose rewards show in both rows but are given once): [level, reward, reward ...]. it: a material by its key, fa: a portrait, co: a costume
-const PASSPAID=[[2,['it','rs',1]],[3,['g',1000]],[4,['bs',1]],[6,['p','m',3,3],['p','h',2,3]],[7,['it','s',10],['m',10]],[8,['it','xb',1]],[9,['co','ember']],
- [11,['g',1500]],[12,['p','h',3,5]],[13,['gem',3,1]],[14,['bs',1]],[16,['m',10]],[17,['it','rs',2]],[18,['it','co',2]],[19,['it','xb',2]],
- [21,['g',2000]],[22,['p','m',3,5]],[23,['it','f',20]],[24,['bs',2]],[26,['m',15]],[27,['it','co',5]],[28,['gem',3,1]],[29,['g',1500]],
- [31,['g',2500]],[32,['p','h',3,5]],[33,['it','s',30]],[34,['bs',2]],[36,['fa',16]],[37,['m',15]],[38,['it','rs',3]],[39,['it','co',5]],
- [41,['g',3000]],[42,['p','m',3,5]],[43,['gem',3,2]],[44,['bs',2]],[46,['m',20]],[47,['it','co',5]],[48,['g',2000]],[49,['m',20]],
- [51,['g',4000]],[52,['p','h',3,10]],[53,['gem',3,2]],[54,['bs',3]],[56,['g',5000]],[57,['it','co',5]],[58,['bs',5]],[59,['co','guard']]];
+const PASSPAID=[[2,['it','rs',1]],[3,['g',1000]],[4,['bs',6]],[6,['p','m',3,3],['p','h',2,3]],[7,['it','s',10],['m',10]],[8,['it','xb',1]],[9,['co','ember']],
+ [11,['g',1500]],[12,['p','h',3,5]],[13,['gem',3,1]],[14,['bs',6]],[16,['m',10]],[17,['it','rs',2]],[18,['it','co',2]],[19,['it','xb',2]],
+ [21,['g',2000]],[22,['p','m',3,5]],[23,['it','f',20]],[24,['bs',7]],[26,['m',15]],[27,['it','co',5]],[28,['gem',3,1]],[29,['g',1500]],
+ [31,['g',2500]],[32,['p','h',3,5]],[33,['it','s',30]],[34,['bs',7]],[36,['fa',16]],[37,['m',15]],[38,['it','rs',3]],[39,['it','co',5]],
+ [41,['g',3000]],[42,['p','m',3,5]],[43,['gem',3,2]],[44,['bs',7]],[46,['m',20]],[47,['it','co',5]],[48,['g',2000]],[49,['m',20]],
+ [51,['g',4000]],[52,['p','h',3,10]],[53,['gem',3,2]],[54,['bs',8]],[56,['g',5000]],[57,['it','co',5]],[58,['bs',10]],[59,['co','guard']]];
 const PASSALL=[...PASSFREE.map(([l,...r])=>[l,r]),...PASSPAID].sort((a,b)=>a[0]-b[0]),passPaid=l=>PASSPAID.some(r=>r[0]==l);
-const passList=()=>P.sp&&P.sp.s>1?PASSALL.map(([l,...R])=>[l,...R.map(r=>/^(fr|fa|co)$/.test(r[0])?['bs',3]:r)]):PASSALL;
+const passList=()=>P.sp&&P.sp.s>1?PASSALL.map(([l,...R])=>[l,...R.map(r=>/^(fr|fa|co)$/.test(r[0])?['bs',8]:r)]):PASSALL;
 const passReady=()=>{if(!P.sp)return[];const l=passAt(P.sp.x).l;return passList().filter(r=>r[0]<=l&&!P.sp.c.includes(r[0])&&(P.sp.p||!passPaid(r[0])))};
 function passGive([k,a,b,n],got){if(k=='g'){P.gold+=a;got.push(GOLDF(a)+' gold')}else if(k=='bs'){P.bs=(P.bs||0)+a;got.push(a>1?a+' blood stones':'1 blood stone')}else if(k=='p'){addPot(a,b,n);got.push(n+' '+potName(a,b).toLowerCase()+'s')}
  else if(k=='fr'){if(P.frs.includes(a)&&a<FRAMEPASS)return passGive(['bs',FRAMEBS],got);if(!P.frs.includes(a))P.frs.push(a);P.fr=a;got.push('the '+FRAMES[a].toLowerCase()+' frame')}
