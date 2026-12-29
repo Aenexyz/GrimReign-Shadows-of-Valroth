@@ -249,7 +249,7 @@ let barT=0;
 function thaw(){const c=hero.ice;if(!c)return;hero.ice=null;snd('ice',.8);burst('fx_freeze',hero.x,hero.y,1.2,-24)}
 function weave(dt){if(barT>0)barT-=dt;if(hero.coT>0)hero.coT-=dt;if(hero.con&&(hero.con.t-=dt)<=0)hero.con=null;
  if(S.bwill){let c=0;for(const f of foes)if(live(f)&&f.burn&&dist(f,hero)<9)c++;hero.bw=Math.min(5,c)}
- if(hero.zap){const f=hero.zap;hero.zap=null;if(live(f)){boltAt(f.x,f.y);snd('shock',.6);hurt(f,dmgNow()*up(1,S.statc),0,0,{skill:1,fu:1})}}
+ if(hero.zap){const f=hero.zap;hero.zap=null;if(live(f))thunderclap(f)}
  if(S.barr&&fl&&barT<=0&&hero.hp>0&&hero.hp<S.maxhp*.35){barT=40;const hp=Math.round(S.maxhp*up(.2,S.barr));hero.ice={hp,mhp:hp,t:8,up:0};snd('ice',.9);float(hero,`Ice ${GOLDF(hp)}`,'#a8e4ff')}
  const c=hero.ice;if(c){c.up+=dt;if(c.flash>0)c.flash-=dt;if((c.t-=dt)<=0)thaw()}
  const s=hero.serp;if(s){s.t+=dt;s.w+=dt;s.tr.unshift([s.x,s.y]);if(s.tr.length>26)s.tr.pop();if(!s.tg||!live(s.tg)||!foes.includes(s.tg))s.tg=near(s,8,0)[0]||null;const f=s.tg;if(!f){if((s.miss=(s.miss||0)+dt)>1)hero.serp=null}else{
@@ -259,6 +259,11 @@ function weave(dt){if(barT>0)barT-=dt;if(hero.coT>0)hero.coT-=dt;if(hero.con&&(h
  const v=hero.lava;if(v){v.t-=dt;if((v.k-=dt)<=0){v.k+=1;for(const f of near(v,v.r,0))hurt(f,v.D,0,0,{skill:1,ally:1,clone:1})}if(v.t<=0)hero.lava=null}
  const w=hero.wheart;if(w){w.t-=dt;if((w.k-=dt)<=0){w.k+=.5;const L=near(w,w.r,0);if(L.length)snd('ice',.25);for(const f of L){hurt(f,w.D,0,0,{skill:1,ally:1,clone:1});chill(f,2)}}if(w.t<=0){burst('fx_freeze',w.x,w.y,1.2,-60);snd('ice',.9);waves.push({k:'ishards',x:w.x,y:w.y,z:158,n:16,v:260,t:0,l:.9,w:R1(6)},{k:'ring',x:w.x,y:w.y,r:w.r,t:0,l:.5,c:'140,215,255'});hero.wheart=null}}
  const e=hero.seye;if(e){e.t+=dt;if((e.k-=dt)<=0&&e.n>0){e.k+=.5;e.n--;const L=near(e,e.r,0),f=L.length&&(L.find(q=>q.b&&R1()<.6)||any(L)),x=f?f.x:e.x+R1(e.r)-e.r/2,y=f?f.y:e.y+R1(e.r)-e.r/2;e.hit={x,y,t:e.t,w:R1(6)};burst('fx_spark_blue',x,y,1.2,20);snd('shock',.6);shake=Math.max(shake,4);if(f)hurt(f,e.D,0,0,{skill:1})}if(e.t>5.4)hero.seye=null}}
+// Static Charge: a heavy strike, and sparks that run over the floor to everyone near it
+function thunderclap(f){const x=f.x,y=f.y,D=dmgNow(),near1=near(f,2.5,0).filter(e=>e!==f),P0=[],to=(X,Y,d)=>{const n=Math.max(4,Math.round(d*4)),p=[[x,y]],a=Math.atan2(Y-y,X-x)+Math.PI/2;for(let i=1;i<=n;i++){const u=i/n,j=(i==n?0:R1(.5)-.25);p.push([x+(X-x)*u+Math.cos(a)*j,y+(Y-y)*u+Math.sin(a)*j])}P0.push(p)};
+ for(const e of near1.slice(0,8))to(e.x,e.y,dist(e,f));const a0=R1(6.28),m=Math.max(3,7-near1.length);for(let i=0;i<m;i++){const a=a0+i*6.283/m+R1(.5),d=1.3+R1(1.2);to(x+Math.cos(a)*d,y+Math.sin(a)*d,d)}
+ waves.push({k:'clap',x,y,p:P0,t:0,l:.75,s:R1(80)-40},{k:'ring',x,y,r:2.5,t:0,l:.4,c:'150,175,255'});burst('fx_thunderstrike',x,y,1.25,0,0,.34);bang(1);shake=Math.max(shake,11);
+ hurt(f,D*up(1,S.statc),0,0,{skill:1,fu:1});for(const e of near1){burst('fx_spark_blue',e.x,e.y,.8,20);hurt(e,D*.2,0,0,{skill:1,fu:1})}}
 // ---------- the ultimates ----------
 // Convergence: when the frost strikes, when the first lightning is aimed, how long a target is marked before it is struck, when the star appears, and when all is over
 const TRI={ice:.55,bolt:1.15,aim:.5,star:3.25,land:4.1,end:5};

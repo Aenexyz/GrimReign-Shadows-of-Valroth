@@ -31,6 +31,13 @@ function applyOpt(){musVol();if(!OPT.mus)mus.pause();else if(mus.paused&&tune)mu
 let last={};
 // a small bright bell for a gem, higher for a better one
 function ting(g=1){if(!ac||!OPT.fx)return;const t=ac.currentTime,f=1760*[1,1,1.122,1.335][g];for(const[m,v,l]of[[1,.2,.9],[2.01,.09,.55],[3.02,.05,.3]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m;q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v*OPT.fx/10,t+.006);q.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+l+.05)}}
+// a clap of thunder close by: a hard crack, a crackle behind it and a deep boom that rolls away. made here, needs no file
+let bangB=null;
+function bang(v=1){if(!ac||!OPT.fx)return;const T=ac.currentTime;if(T-(last.bang??-1)<.09)return;last.bang=T;
+ if(!bangB){const r=ac.sampleRate,n=r*1.7|0,b=ac.createBuffer(1,n,r),d=b.getChannelData(0);let l1=0,l2=0,p=0,top=0;for(let i=0;i<n;i++){const t=i/r,w=Math.random()*2-1;l1+=(w-l1)*.16;l2+=(w-l2)*.018;p+=2*Math.PI*(34+70*Math.exp(-t*14))/r;const cr=t<.35&&Math.random()<.006*(1-t/.35)?(Math.random()*2-1)*1.3:0;
+   d[i]=Math.tanh(2.6*(w*Math.exp(-t*42)*1.1+cr+l1*1.5*Math.exp(-t*8)+l2*6*Math.exp(-t*2.9)*(.75+.25*Math.sin(t*23))+Math.sin(p)*.95*Math.exp(-t*5.5)));top=Math.max(top,Math.abs(d[i]))}
+  for(let i=0;i<n;i++)d[i]*=Math.min(1,(n-i)/(r*.2))/top;bangB=b}
+ const s=ac.createBufferSource(),q=ac.createGain();s.buffer=bangB;s.playbackRate.value=.92+Math.random()*.16;q.gain.value=v*OPT.fx/10;s.connect(q).connect(ac.destination);s.start()}
 function snd(n,v=.6){let pr=1;if(n=='shadow'){n='zgroan';v*=.5;pr=1.9}if(!ac||!OPT.fx||!bufs[n])return;const t=ac.currentTime;if(t-(last[n]||0)<.05)return;last[n]=t;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[n];s.playbackRate.value=pr*(.93+Math.random()*.14);g.gain.value=v*OPT.fx/10;s.connect(g).connect(ac.destination);s.start()}
 
 // ===================== THE PLAYER: P is everything that gets saved =====================
