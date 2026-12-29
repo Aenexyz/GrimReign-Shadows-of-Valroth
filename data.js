@@ -41,7 +41,7 @@ const RAWFLOOR=[[['wo','cu','si'],['hi']],[['fe','hi','si'],['bh']],[['am','si',
  rawsAt=f=>{const L=RAWFLOOR[(f-1)/10|0],n=f%10;return!L||!n?[]:n<4?L[0]:L[0].concat(L[1])},
  rawSpans=(k,t)=>{const q=[];for(let f=t==null?1:t*10+1;f<(t==null?101:t*10+10);f++)if(rawsAt(f).includes(k)){const l=q[q.length-1];if(l&&f==l[1]+1)l[1]=f;else q.push([f,f])}return q.map(a=>a.join('–'))};
 // what Harl smelts: two pieces of the first for all of the rest. each metal is made from the one before it, and none of it costs gold
-const SMELTN=2,SMELT=[[0],['cu',0],['fe','cu'],[2,'fe'],['ci',2],[4,'ci'],['di',4],['ob','di'],['my','ob'],[9,'my']].map(([k,from])=>[k,[['s',5],...(from==null?[]:[[from,5]])]]);
+const SMELTN=2,SMELT=[[0],['cu',0,10],['fe','cu'],[2,'fe'],['ci',2],[4,'ci'],['di',4],['ob','di'],['my','ob'],[9,'my']].map(([k,from,q=5])=>[k,[['s',5],...(from==null?[]:[[from,q]])]]);
 // what armor costs, the same for every class: [the area's own material, metal scrap], and then one more material found in that same area
 const ARMORCOST={head:[6,3],chest:[12,6],hands:[5,3],legs:[8,4],feet:[6,3]},ARMORX=['head','chest','hands','legs','feet'],
  ARMOREXTRA=['cu2 hi4 si2 cu3 hi2','fe2 bh4 hi2 fe3 si2','am2 ch4 si2 sc3 ch2','ru2 ci4 hi2 ci3 bh2','di2 di4 si2 si3 wo2','ru2 ob4 am2 ob3 ch2','co2 sc4 si2 sc3 bh2','ru2 my4 ru2 ob3 co2','di2 sc4 bh2 di3 bh2','co2 my4 ru2 di3 ob2'].map(r=>r.split(' ').map(q=>[q.slice(0,2),+q.slice(2)]));
