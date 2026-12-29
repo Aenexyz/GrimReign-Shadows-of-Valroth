@@ -26,12 +26,13 @@ Then open http://localhost:8000.
 | `trip.js` | Expeditions |
 | `draw.js` | Drawing the world and effects |
 | `ui.js` | Menus, bank, forge, shop, start screen |
+| `net.js`, `supabase.js` | Accounts and online saves, and the Supabase library it uses (MIT) |
 | `atlas.json`, `tiles.json` | Where each picture sits in its sheet |
 | `art/`, `snd/` | Pictures, sounds and music |
 
 ## Saves
 
-When run from this repository, progress is saved in the browser's local storage, on that device only.
+On its own web page the game signs players in, as a guest or with an email, and saves their heroes online with Supabase (`net.js`, `supabase.js`). The server decides who may change a save. While guest sign-in is switched off on the server, progress is saved in the browser's local storage, on that device only.
 
 ## Credits
 
