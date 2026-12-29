@@ -21,13 +21,13 @@ const FOES={
 const BOSSES=[
  {name:'Grubnak, King of Crumbs',k:'boss_grubnak',sp:2,sc:1.7,snd:'goblin',vol:'stone',call:'goblin'},
  {name:'The Gravelord',k:'boss_gravelord',sp:1.7,sc:1.4,m:.85,snd:'z',call:'grave_fiend',slam:3},
- {name:'The Burrow Queen',k:'boss_queen',sp:1.9,sc:1,m:.78,snd:'antlion',vol:'spit',call:'antlion_small'},
- {name:'Rimewing',k:'wyvern_water',sp:2.1,sc:1.3,snd:'wyvern',vol:'icicle',a:'cast',slam:3},
+ {name:'The Burrow Queen',k:'boss_queen',sp:1.9,sc:1,m:.78,snd:'antlion',vol:'spit',call:'antlion_small',fx:'tox'},
+ {name:'Rimewing',k:'wyvern_water',sp:2.1,sc:1.3,snd:'wyvern',vol:'icicle',a:'cast',slam:3,fx:'ice'},
  {name:'The Crypt Warden',k:'skeleton_knight_boss',sp:1.9,sc:1.15,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
  {name:'Cinderwing',k:'wyvern_fire',sp:2.2,sc:1.3,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
- {name:'Rotmaw',k:'boss_rotmaw',sp:2.2,sc:1.3,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4},
+ {name:'Rotmaw',k:'boss_rotmaw',sp:2.2,sc:1.3,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4,cloud:1},
  {name:'The Hollow Magus',k:'skeleton_mage_high_boss',sp:1.7,sc:1.1,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
- {name:'Asterion, the Minotaur',k:'minotaur',sp:2.1,sc:1.25,snd:'minotaur',rush:1,slam:4},
+ {name:'Asterion, the Minotaur',k:'minotaur',sp:2.1,sc:1.25,snd:'minotaur',rush:1,slam:4,fx:'bull',quake:1},
  {name:'Valroth, the Digging King',k:'boss_vharoth',sp:2.2,sc:1.2,snd:'minotaur',rush:1,vol:'plasmaball',ring:1,call:'void_imp',slam:6}];
 // ---------- raw materials: name and place in art/mats.webp; then where they turn up, and how often ----------
 const RAW={wo:['Wood',3],hi:['Raw hide',4],cu:['Copper ore',5],fe:['Iron ore',6],si:['Animal sinew',7],am:['Raw amber',8],sc:['Monster scales',9],bh:['Beast hide',10],my:['Mythril ore',11],di:['Dark iron',12],co:['Monster core',13],ch:['Chitin carapace',14],ob:['Obsidian shard',15],ci:['Cold iron',16],ru:['Runestone',17]};

@@ -196,13 +196,13 @@ async function cloudSaves(){setTimeout(filesReady,6000);await dbSaves();try{if(!
 function filesReady(){if(cloudDone)return;cloudDone=true;if(typeof fileCards=='function')fileCards()}
 
 // ===================== PLACES =====================
-let N=27,col,obj,bg,lights=[],fl=0,theme=null,foes=[],allies=[],loot=[],shots=[],bursts=[],floats=[],sparks=[],zones=[],exit=null,total=0,slain=0,seenMap=null,note='';
+let N=27,col,obj,bg,lights=[],fl=0,theme=null,foes=[],allies=[],loot=[],shots=[],bursts=[],floats=[],sparks=[],zones=[],clouds=[],exit=null,total=0,slain=0,seenMap=null,note='';
 let amb=[138,126,122],shake=0,over=false,running=false,auto=false,bossRef=null,mb=null;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const grid=(n,v)=>Array.from({length:n},()=>Array(n).fill(v));
 const put=(x,y,o,c=2)=>{obj[y][x]=o;col[y][x]=c};
 const lamp=(x,y,o)=>{put(x,y,o);lights.push(o=='g102'?{x:x+.5,y:y+.5,z:62,r:480,c:2}:{x:x+.5,y:y+.5,z:84,r:450,c:2})};
-function clearStage(){posts=[];wall=null;foes=[];allies=[];loot=[];shots=[];if(hero)hero.rel=null;bursts=[];floats=[];sparks=[];zones=[];if(typeof puffs!='undefined')puffs=[];exit=null;lights=[];slain=total=0;bossRef=mb=null;field=null}
+function clearStage(){posts=[];wall=null;foes=[];allies=[];loot=[];shots=[];if(hero)hero.rel=null;bursts=[];floats=[];sparks=[];zones=[];clouds=[];if(typeof puffs!='undefined')puffs=[];exit=null;lights=[];slain=total=0;bossRef=mb=null;field=null}
 // the resurrection circle on the south path: where the fallen come back
 const GUARDS=[{x:14.3,y:5.7,k:'town_guardl'},{x:19.1,y:5.7,k:'town_guardr'}],WILDS={x:30.9,y:16.5};let atDoor='';
 const RISE={x:17.1,y:22.9,t:9};
