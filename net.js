@@ -26,6 +26,8 @@ const fields=(neu,only)=>only=='pass'?FPASS(neu):only=='email'?FMAIL():FMAIL()+F
 const guest=()=>!!(user&&user.is_anonymous);
 let done=null,mode='',sure=false;const hasPw=()=>!!(user&&!user.is_anonymous&&(user.identities||[]).some(i=>i.provider=='email')||user&&!user.is_anonymous&&!user.identities);
 // a link from the reset email opens the game with this in its address
+// someone sent here from the old address (aenexyz.github.io) brings the key of the account he was playing with
+const HAND=(/^#gm=([\w.-]+)$/.exec(location.hash)||[])[1];if(HAND)history.replaceState(null,'',location.pathname);
 const HASH=location.hash,RESET=/type=recovery/.test(HASH),STALE=/error_code=/.test(HASH);
 function sheet(m,note=''){if(mode=='ban'&&/^(off|stale|taken|gate)$/.test(m))return;mode=m;if(m!='del')sure=false;const G=google?`<button type="button" class="btn quiet" data-net="google">Continue with Google</button>`:'';
  const V={
@@ -124,7 +126,7 @@ cloudSaves=async function(){let S=null;try{S=await timeout(fetch(URL_+'/auth/v1/
  if(!S.external||!S.external.anonymous_users)return local();
  on=true;google=!!S.external.google;try{localStorage.setItem('grimreign-online','1')}catch(e){}
  sb=supabase.createClient(URL_,KEY_,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'grimreign-auth'}});
- try{const{data}=await sb.auth.getSession();if(data.session){await enter(data.session);if(RESET)sheet('newpass')}else if(STALE||RESET)sheet('gate','That link is too old or was already used. Ask for a new one.');if(RESET||STALE)history.replaceState(null,'',location.pathname)}catch(e){sheet('off')}
+ try{let{data}=await sb.auth.getSession();if(!data.session&&HAND){const r=await sb.auth.refreshSession({refresh_token:HAND});if(r.data&&r.data.session)data=r.data}if(data.session){await enter(data.session);if(RESET)sheet('newpass')}else if(STALE||RESET)sheet('gate','That link is too old or was already used. Ask for a new one.');if(RESET||STALE)history.replaceState(null,'',location.pathname)}catch(e){sheet('off')}
  if(!user&&$('open').className=='two')sheet('gate')};
 // the way in: nobody passes the first screen without being signed in
 const ost=$('ost').onclick;$('ost').onclick=function(e){if(on&&!user){audio();done=()=>ost.call(this,e);sheet('gate');return}ost.call(this,e)};
