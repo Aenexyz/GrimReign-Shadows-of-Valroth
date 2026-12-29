@@ -6,7 +6,7 @@
 <p><b>Erased right away:</b> your email and password, all heroes with their gear, gold and blood stones, market listings, unopened gifts and arena records.</p>
 <p><b>Kept for a while:</b> copies in backups and technical logs, until our providers clear them. Gifts you already sent stay with your friends.</p>
 <form id="f"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="pass" type="password" autocomplete="current-password" required></label><p id="m" role="alert"></p><button id="b">Delete my account</button></form>
-<h2>Forgot your password?</h2><p>Open the <a href="./">game</a>, tap “Forgot your password?” and choose a new one first. If that does not work, write to us on <a href="https://discord.gg/W6ym393tZt">our Discord server</a>. Send a private message to an admin, and never share your password.</p>
+<h2>Forgot your password?</h2><p>Open the <a href="./">game</a>, tap “Forgot your password?” and choose a new one first. If that does not work, write to us at <a href="mailto:helpbotchannel@gmail.com">helpbotchannel@gmail.com</a> or on <a href="https://discord.gg/W6ym393tZt">our Discord server</a> (send a private message to an admin). Never share your password.</p>
 <script src="supabase.js"></script><script>
 const sb=supabase.createClient('https://uufeysxcqklwqwhhayar.supabase.co','sb_publishable_UuJd4-luziLCbK1Usjwctg_jNQ8gZws',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}),f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('b');let sure=false;
 f.oninput=()=>{sure=false;b.textContent='Delete my account'};

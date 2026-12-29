@@ -162,6 +162,8 @@ function cast(k){if(pv&&!pvFree()||hero&&hero.stn>0)return false;if(recall(k))re
   else{const cap=A.all?4:A.max+(n>2);for(let i=0;i<(A.all?4:1);i++){if(mine.length>=cap&&mine[0])mine.shift().life=0;const w=R1(6.28);let x=hero.x+Math.cos(w)*1.1,y=hero.y+Math.sin(w)*1.1;if(!free(x,y)){x=hero.x;y=hero.y}rise(x,y,hero.d)}}snd('gravehit',.8)}
  if(A.sh)lingers(hero.x,hero.y);
  hud();return true}
+// life steal: a normal attack gives at least 1 life outside the arena; what came in shows as one number each second
+function steal(v,atk){if(atk&&!pv)v=Math.max(1,v);const a=hero.hp;heal(v);hero.lsN=(hero.lsN||0)+hero.hp-a;if(hero.lsN>=1&&!(now-(hero.lsT??-9)<1)){float(hero,'+'+Math.round(hero.lsN),'#8fce7c');hero.lsN=0;hero.lsT=now}}
 // ---------- damage to monsters ----------
 function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const mine=!o.dot&&!o.ally,own=mine||o.clone;if(mine&&hero.veil&&!hero.veil.mir){hero.vz=now;hero.vc=hero.veil.c;hero.veil=null;poof(hero.x,hero.y)}if(mine){hero.idle=0;if(hero.ph){hero.ph=0;hero.phz=now}}const P2=mine&&hero.phz===now,V=mine&&hero.vz===now,mk=own&&f.mk>0,crit=!o.dot&&(V||P2||o.crit||mine&&hero.ren>0||R1()<S.crit+(own?uCrit(f,o):0));let n=base*(o.dot?1:.85+R1(.3))*(crit?1.25+S.cd+(mk?f.mkc:0)+(V?hero.vc:0):1)*(f.cu>0?1+f.cuv:1);
  if(mine&&S.statc&&o.proc&&(hero.stc=(hero.stc||0)+1)>=5){hero.stc=0;hero.zap=f}
@@ -175,7 +177,7 @@ function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const mine=!o.dot&&!o.ally
   const c={z:'#7c1a14',goblin:'#7c1a14',minotaur:'#7c1a14',antlion:'#8a9a3a',wyvern:'#7c1a14'}[f.snd]||'#cfc3a8';if(sparks.length<140)for(let i=0;i<6;i++)sparks.push({x:f.x,y:f.y,z:50+R1(30),vx:R1(3)-1.5+kx*2,vy:R1(3)-1.5+ky*2,vz:60+R1(90),t:0,c});
   if(own){const c=buff('coat');if(c)venom(f,skillDmg()*c);if(S.u)uHit(f,n/sc1)}
   if(mine){hero.fightAt=now;const q=buff('ls')+(S.drink?S.drink*(f.b?.5:1):0);if(q)heal(n*q);}
-  if(!o.ally){if(S.ls)heal(n*S.ls);
+  if(!o.ally){if(S.ls)steal(n*S.ls,o.proc);
    // gem and passive effects
    if(S.burn){f.burn={t:3,d:Math.max(f.burn?f.burn.d:0,n/sc1*S.burn/3)}}if(S.poison)f.pois={t:3+S.vdur,d:Math.max(f.pois?f.pois.d:0,n/sc1*S.poison*(1+S.vdmg))};
    if(R1()<S.freeze){stun(f,1.4,1);snd('ice',.3)}
