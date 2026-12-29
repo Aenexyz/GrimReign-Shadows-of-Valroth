@@ -153,6 +153,25 @@ const RAR=[['Common','#f4f0e6',1],['Uncommon','#6fd35f',1.1],['Rare','#5c9dff',1
 // the most gem slots a found piece can have, and how many Bram will bring a piece up to, one at a time
 const MAXSLOT=3,MAXCUT=2;
 const SOCK=[[.05,1,1],[.25,1,1],[.3,1,2],[.4,1,3],[.5,2,3]];
+// ---------- boss powers: every piece made with a boss's trophy has exactly one, from that boss ----------
+// [key, lowest, highest, text]. The rarity picks the part of the span: Common the lowest fifth, Legendary the highest. No span: always the same
+const UNIQ=[
+ [['g0',1,5,v=>`Killing an enemy restores ${v}% of your life`],['g1',15,25,v=>`Killing an elite or a boss restores ${v}% of your life`],['g2',1,5,v=>`After 10 seconds without a fight, heals ${v} life a second`],['g3',10,15,v=>`${v} more armor while your life is full`],['g4',5,10,v=>`You take ${v}% less damage`]],
+ [['l0',.5,3,v=>`A deadly hit leaves you with 1 life and unharmed for ${v} seconds. Once every 10 minutes`],['l1',0,0,()=>'Below 20% life you take half damage for 5 seconds. Once a minute'],['l2',0,0,()=>'10% chance to rise again when you fall, with a skeleton at your side for 10 seconds. Once every 10 minutes']],
+ [['q0',10,20,v=>`Your hits have a ${v}% chance to poison: the same damage again over 4 seconds`],['q1',8,15,v=>`${v}% chance that a kill hatches a burrowling. It fights for you for 10 seconds`],['q2',15,30,v=>`Losing 15% of your life in one hit hardens your skin: ${v}% less damage for 4 seconds. Once every 15 seconds`]],
+ [['r0',10,25,v=>`Your hits have a ${v}% chance to slow the enemy for 3 seconds`],['r1',8,16,v=>`${v}% chance to freeze whoever hits you for 1.5 seconds`],['r2',10,20,v=>`${v}% more damage to slowed and frozen enemies`]],
+ [['w0',5,10,v=>`${v}% chance to block a hit completely`],['w1',4,10,v=>`Your hits have a ${v}% chance to chain the enemy to the ground for 2 seconds`],['w2',8,16,v=>`${v}% less damage while three or more enemies stand around you`]],
+ [['c0',10,20,v=>`Your hits have a ${v}% chance to set the enemy on fire: 120% of the hit over 3 seconds`],['c1',8,18,v=>`A kill makes you attack ${v}% faster for 4 seconds`],['c2',6,14,v=>`${v}% chance when you are hit to burst into flames: 150% damage to everything within 3 meters`]],
+ [['m0',12,25,v=>`${v}% chance that a kill leaves a poison cloud for 5 seconds`],['m1',.5,2,v=>`Heals you for ${v}% of the damage you deal`],['m2',8,18,v=>`Your hits have a ${v}% chance to weaken the enemy: 20% less damage for 4 seconds`]],
+ [['a0',6,14,v=>`${v}% chance that a skill is ready again at once`],['a1',3,8,v=>`Killing an enemy restores ${v}% of your mana`],['a2',8,16,v=>`Skills do ${v}% more damage while your mana is above 70%`]],
+ [['b0',40,80,v=>`After running for 2 seconds your next hit does ${v}% more damage`],['b1',4,9,v=>`Your hits have a ${v}% chance to stun the enemy for 1 second`],['b2',10,20,v=>`${v}% more damage while your life is below 40%`]],
+ [['v0',12,25,v=>`${v}% more damage to enemies below 30% life`],['v1',5,10,v=>`Your hits have a ${v}% chance to tear open the abyss: 200% damage to everything within 2.5 meters`],['v2',12,25,v=>`Enemies drop ${v}% more gold`]]],
+ UQ=Object.fromEntries(UNIQ.flat().map(u=>[u[0],u])),BOSSW=['hammer','greatbow','greatstaff','reds','claymore'],
+ uFits=(i,k)=>(i.v==2||i.s=='main'&&BOSSW.includes(i.b))&&UNIQ[i.t|0].some(u=>u[0]==k),
+ uVal=it=>{const u=UQ[it.x[0]];return u[2]?Math.round((u[1]+(u[2]-u[1])*(it.q+it.x[1])/5)*10)/10:1},uText=it=>UQ[it.x[0]][3](uVal(it)),
+ newU=t=>[UNIQ[t][Math.random()*UNIQ[t].length|0][0],Math.floor(Math.random()*100)/100],
+ // boss gear from before there were powers gets one too, always the same for the same piece
+ oldU=(t,st)=>{let h=7;for(const c of JSON.stringify(st))h=(h*31+c.charCodeAt(0))>>>0;return[UNIQ[t][h%UNIQ[t].length][0],(h>>>9)%100/100]};
 // ---------- random stats. v(l,r): how much, for a level l piece with a roll r of .75 to 1.25 ----------
 const pts=(l,r)=>(2+.35*l)*r;
 const STAT={
