@@ -162,7 +162,7 @@ const STAT={
  lk:{n:'Luck',v:(l,r)=>r},gf:{n:'gold drop',pc:1,v:(l,r)=>r},
  mdmg:{n:'magic damage',pc:1,v:(l,r)=>(.04+.0005*l)*r},cdr:{n:'shorter cooldowns',pc:1,v:(l,r)=>(.02+.0002*l)*r}};
 const GEARSTATS=['int','dex','str','hp','arm','as','dodge','mp','reg'],ACCSTATS=['luck','str','dex','int'];
-// the Ring of luck: never made at the forge, only monsters on floors 1 to 20 carry it. [Luck, extra gold] for Common to Epic
+// the Ring of fortune: never made at the forge, only monsters on floors 1 to 20 carry it. [Luck, extra gold] for Common to Epic
 const LUCKR=[[2,.10],[3,.12],[5,.15],[7,.20]],isLuck=it=>it.s=='ring'&&it.b=='luck',luckSt=q=>{const[a,b]=LUCKR[Math.min(3,q)];return[['lk',a],['gf',b]]},
  LUCKDROP=[.01,.05,.10], // chance from a monster, a mini boss, a boss. your Luck raises it
  LUCKQ=[[10,[.75,.25,0,0]],[20,[.5,.3,.15,.05]]]; // up to which floor, then how often each rarity
@@ -331,7 +331,7 @@ Object.assign(CLASSES,{
   // the key is older than the skill: saved heroes keep their points in it
   bfrenzy:{n:'Savage Spin',ic:40,b:0,t:0,mp:14,cd:9,act:{t:'sspin',dist:4,r:1.9,m:1.8,kb:2.5},d:n=>`Spin forward up to 4 meters and hit every enemy you pass for ${pc(up(1.8,n))} damage. Those in front of you are knocked back.`},
   feast:{n:'Feast of Blood',ic:25,b:0,t:0,pas:{feast:1},d:n=>`Each kill restores ${pct2(100*WA.feast(n))}% life and gives +${pc(WA.feastas(n))} attack speed for 4 seconds. Stacks up to 5 times.`},
-  brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,dmg:.4,dmgr:.05,as:.3,asr:.03},d:n=>`Give up 10% of the life you have left. For 8 seconds: +${40+5*(n-1)}% damage, +${30+3*(n-1)}% attack speed.`},
+  brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,durr:.5,dmg:.4,dmgr:.1,as:.5,asr:.125},d:n=>`For ${8+.5*(n-1)} seconds: +${40+10*(n-1)}% damage and +${50+12.5*(n-1)}% attack speed, but you lose 3% of your life each second.`},
   bersblood:{n:'Blood of the Berserker',ic:29,b:0,t:1,pas0:{bers:.045},pas:{bers:.005},d:n=>`+${pct2(4.5+.5*n)}% damage for every 10% of your life that is missing, up to +${pct2(9*(4.5+.5*n))}%.`},
   drinker:{n:'Blood Drinker',ic:5,b:0,t:2,pas0:{drink:.04},pas:{drink:.01},d:n=>`Heal ${4+n}% of the damage your hits deal. Half as much from bosses.`},
   unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. Each kill makes it last 1 second longer, up to 5 seconds more. It costs you 3% of your life each second.`},
