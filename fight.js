@@ -216,6 +216,10 @@ const matName=(i,n)=>i=='xb'?n>1?'Exp boost potions':'Exp boost potion':i=='rs'?
 function pick1(o){const R=o.k=='grave'?null:P.run;if(!R)return pick2(o);const n=P.bag.length,g=P.gold,c=new Map(stacks().map(e=>[e.join('_'),holdN(P,e)]));pick2(o);
  R.gold+=P.gold-g;if(P.bag.length>n&&R.bag.length<RUNCAP)R.bag.push(P.bag[P.bag.length-1]);
  for(const e of stacks()){const[t,k,q]=e,d=holdN(P,e)-(c.get(e.join('_'))||0);if(d<=0)continue;if(t=='p')R.pot[k][q]+=d;else if(t=='g')(R.gems[k]||(R.gems[k]=[0,0,0,0]))[q]+=d;else R.mats[k]=(R.mats[k]||0)+d}}
+// down in the dungeon a full bag takes nothing more: it stays on the floor until there is room. a stack that is already in the bag still grows
+const pickE=o=>o.k=='pot'?['p',...o.i]:o.k=='gem'?['g',o.i,o.g]:o.k=='mat'||o.k=='tro'?['m',String(o.i)]:0;
+function noRoom(o){if(trip||used()<slotsOf())return false;if(o.k=='gear')return true;const e=pickE(o);return!!e&&!holdN(P,e)}
+let fullT=-9;function fullWarn(){if(now-fullT<2.2)return;fullT=now;float(hero,'Inventory is full','#ff5a4a',1);snd('cloth',.5)}
 function pick2(o){o.got=1;if(o.k=='grave')dig(o.q);else if(o.k=='pot'){addPot(o.i[0],o.i[1],o.n);float(hero,potName(...o.i),o.i[0]=='h'?'#ff8a78':'#8ab4ff');snd('potion',.35)}
  else if(o.k=='gold'){P.gold+=o.n;dqTick('gold',o.n);if(trip)trip.got.g+=o.n;float(hero,'+'+GOLDF(o.n)+' gold','#ecc65c');snd('coins',.4)}
  else if(o.k=='mat'){mat(o.i,o.n);if(o.i!='rs')dqTick('mat',o.n);if(trip)trip.got.m[o.i]=(trip.got.m[o.i]||0)+o.n;float(hero,'+'+o.n+' '+matName(o.i,o.n),lootC(o));snd('metal',.25)}
@@ -448,7 +452,7 @@ function update(dt){
   else if(l>.1){if(hero.a!='run'){hero.a='run';hero.t=0}hero.d=(Math.round(Math.atan2(sy,sx)/(Math.PI/4))+4)&7;
    const sp=1+S.spd+buff('spd'),vx=sx*330*sp*dt,vy=sy*215*sp*dt;move(hero,(vx/96+vy/48)/2,(vy/48-vx/96)/2);hero.step-=dt;if(hero.step<=0){hero.step=.27;snd(R1()<.5?'step1':'step2',.18)}}
   else if(hero.a!='stance'){hero.a='stance';hero.t=0}
-  for(const o of loot){o.t+=dt;const d=Math.hypot(o.x-hero.x,o.y-hero.y);if(o.t>(trip?1.5:.9)&&o.k!='chest'&&o.k!='find'&&o.k!='grave'&&d<(trip?99:2.4)&&d>.5){o.x+=(hero.x-o.x)/d*7*dt;o.y+=(hero.y-o.y)/d*7*dt}if(o.t>(trip&&o.k!='chest'?1.5:.6)&&d<(o.k=='chest'||o.k=='grave'?1.2:.75))pick1(o)}
+  for(const o of loot){o.t+=dt;const d=Math.hypot(o.x-hero.x,o.y-hero.y);if(d>1.7)o.fw=0;if(d<1.1&&o.t>.6&&noRoom(o)){if(!o.fw){o.fw=1;fullWarn()}continue}if(d<2.4&&noRoom(o))continue;if(o.t>(trip?1.5:.9)&&o.k!='chest'&&o.k!='find'&&o.k!='grave'&&d<(trip?99:2.4)&&d>.5){o.x+=(hero.x-o.x)/d*7*dt;o.y+=(hero.y-o.y)/d*7*dt}if(o.t>(trip&&o.k!='chest'?1.5:.6)&&d<(o.k=='chest'||o.k=='grave'?1.2:.75))pick1(o)}
   loot=loot.filter(o=>!o.got);
   // the circle counts as discovered once it has been on the screen with no wall in the way
   if(fl&&!trip&&exit&&!exit.found&&Math.abs(sX(exit.x,exit.y)-sX(hero.x,hero.y))<W/2/Z-40&&Math.abs(sY(exit.x,exit.y)-sY(hero.x,hero.y)+40)<H/2/Z-20&&sees(hero,exit)){exit.found=1;nextBtn()}
