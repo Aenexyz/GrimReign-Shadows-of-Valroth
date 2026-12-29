@@ -91,6 +91,7 @@ function townArt(list){list.push({k:17.4,f(){stamp('town_cave',sX(16.5,4.3),sY(1
  list.push({k:17.9,f:smelter});list.push({k:BOARD.x+BOARD.y,f:questBoard});list.push({k:BANK.x+BANK.y,f(){const x=sX(BANK.x,BANK.y),y=sY(BANK.x,BANK.y);g.fillStyle='#0007';g.beginPath();g.ellipse(x,y+4,62,27,0,0,7);g.fill();g.save();g.translate(x,y);g.scale(1.5,1.5);tile('d144',0,0);g.restore();label('Bank',x,y-92,'#ecc65c')}});
  for(const G of GUARDS)list.push({k:G.x+G.y,f(){const x=sX(G.x,G.y),y=sY(G.x,G.y),b=1+Math.sin(now*1.5+G.x)*.006;g.save();g.translate(x,y);g.scale(1,b);stamp(G.k,0,0,120,250);g.restore()}});
  const near=Math.abs(hero.x-29.6)<4&&Math.abs(hero.y-16.5)<4,h=hero.x+hero.y;list.push({k:near?hero.x<29.55?h+.01:h-.01:46.1,f(){stamp('town_gate',sX(29.6,16.5),sY(29.6,16.5),310,380)}})}
+const wayArrow=(p,c,hx,hy)=>{const a=Math.atan2(sY(p.x,p.y)-hy,sX(p.x,p.y)-hx),x=hx+Math.cos(a)*120,y=hy-45+Math.sin(a)*90;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.strokeStyle='#000a';g.lineWidth=3;g.beginPath();g.moveTo(20,0);g.lineTo(-10,-13);g.lineTo(-4,0);g.lineTo(-10,13);g.closePath();g.fill();g.stroke();g.restore()};
 // Bram's smithy: the forge glows and the chimney smokes. it turns glassy while the hero is behind it
 const SMITHY={x:8.4,y:20.4};
 function smithy(back){const X=sX(SMITHY.x,SMITHY.y)-360,Y=sY(SMITHY.x,SMITHY.y)-394,hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);if(back&&hx>X+60&&hx<X+640&&hy>Y+90&&hy<Y+440)g.globalAlpha=.45;stamp('smithy',X,Y,0,0);g.globalAlpha=1;
@@ -170,8 +171,9 @@ function draw(){
  if(trip)weather(1/60);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  riseBeam();homeBeam();
  confusedMarks();for(const f of floats){if(!OPT.nums&&/^[-+]?\d[\d,.]*[kKM]?!?$/.test(f.s))continue;g.globalAlpha=Math.min(1,(.9-f.t)*3);g.font='700 '+((f.big?22:18)/Z)+'px "Alegreya Sans",sans-serif';g.lineWidth=(f.big?4:3)/Z;g.strokeStyle='#000c';const x=sX(f.x,f.y),y=sY(f.x,f.y)-f.z-f.t*46;g.strokeText(f.s,x,y);g.fillStyle=f.c;g.fillText(f.s,x,y)}g.globalAlpha=1;
+ {const T=tutAt();if(T&&dist(T,hero)>3)wayArrow(T,'#ffd34a',hx,hy)}
  // arrow to the way down once it is open
- if(fl&&exit.on&&dist(exit,hero)>6){const a=Math.atan2(sY(exit.x,exit.y)-hy,sX(exit.x,exit.y)-hx),x=hx+Math.cos(a)*120,y=hy-45+Math.sin(a)*90;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#9ac4ff';g.strokeStyle='#000a';g.lineWidth=3;g.beginPath();g.moveTo(20,0);g.lineTo(-10,-13);g.lineTo(-4,0);g.lineTo(-10,13);g.closePath();g.fill();g.stroke();g.restore()}
+ if(fl&&exit.on&&dist(exit,hero)>6)wayArrow(exit,'#9ac4ff',hx,hy)
 }
 // a turning circle of runes under a boss (red, two rings) or a mini boss (amber, one ring), so nobody mistakes them
 const auraArt={};

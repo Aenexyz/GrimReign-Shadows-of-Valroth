@@ -77,6 +77,28 @@ const NPCS=[
  {id:'corin',k:'peasant_man2',name:'Corin',role:'Bounty board',x:12,y:18,d:1,shop:'bounty',
   idle:'New names go up as soon as the old ones come down.',q:[]}];
 
+// ===================== CORIN SHOWS A NEW HERO AROUND =====================
+// One after another, only for heroes who start fresh. P.tu: {c:chapter, s:started, n:count}, gone when it is over. The other stories wait until then.
+// say: the offer, go: what to do now, at: where the arrow points, give: what Corin hands over (worked out in tutNeed)
+const TUT=[
+ {t:'A new face',say:'A new face! Welcome to Hearthstead. I am Corin, and I look after the bounty board. Names go up, people go down, and I like it best when they come back. So let me show you around first.',yes:'Good to meet you, Corin',o:{t:'meet'},end:'Good to meet you too. Now, I could not help noticing that your hands are empty. We should fix that.',r:{xp:2}},
+ {t:'Empty hands',say:()=>`Nobody should walk into that hole without a weapon. I have some iron and a little coin put aside, enough for ${tutArm()}. Old Bram can make it for you.`,go:()=>`Take this to Old Bram at the smithy and have him make ${tutArm()}. Hold it in your hand when you come back, I want to see it.`,at:'bram',o:{t:'craft'},goal:()=>P.tu.n<tutMax()?`Craft ${tutArm()} at Old Bram’s forge`:'Equip your new weapon',end:'That will do nicely. Bram pretends not to care, but look at that edge.',r:{xp:3}},
+ {t:'Three ferns',say:'Next, something for the bad days. Mira makes potions out of ferns, and I happen to have three. You will find more of them in the dungeon.',go:'Three ferns, and the coin for her trouble. Ask Mira to make you a potion.',at:'mira',o:{t:'brew'},goal:()=>'Make a potion with Mira',end:'Keep it close. The people who come back are the ones who drink before they need to.',r:{xp:3}},
+ {t:'Bad iron, good ore',say:'Goblin iron is poor stuff, but Harl has a fire that can make something better of it. Scrap and iron go in, copper ore comes out. Try it once and you will know how.',go:'Here is the scrap and the goblin iron. Harl stands by the smelter. Ask him to make copper ore.',at:'harl',o:{t:'smelt'},goal:()=>'Smelt copper ore with Harl',end:'Copper ore! Bram will ask you for that one day, when he makes you something better.',r:{xp:3}},
+ {t:'Somewhere safe',say:'You do not need that copper ore right now, and if you fall in the dungeon you might drop it down there. Put it in the bank. What lies in the bank stays yours.',go:'Put the copper ore in the bank. You can always come and get it when you need it.',at:'bank',o:{t:'stash'},goal:()=>'Store the copper ore in the bank',end:'Good. That is everything I can teach you. Go and explore the rest on your own now. Talk to people, look into every corner, and when you are ready for the dungeon, my board always has work.',r:{xp:3}}];
+const tutMax=()=>{const o=TUT[P.tu.c].o.t;return o=='craft'?isBlade({s:'main',b:forgeW(P.cls)[0]})?2:1:o=='stash'?SMELTN:1},
+ tutArm=()=>{const n=WEAPONS[forgeW(P.cls)[0]].n.toLowerCase();return tutMax()>1?'two '+n+'s':(/^[aeiou]/.test(n)?'an ':'a ')+n},
+ tutSay=v=>typeof v=='function'?v():v;
+// what the hero needs for the step that is still open
+function tutNeed(){const t=TUT[P.tu.c].o.t,k=Math.max(0,tutMax()-P.tu.n);return!k?[]:t=='craft'?makeCost('main',forgeW(P.cls)[0],0,0).map(([a,n])=>[a,n*k]):t=='brew'?brewCost(1):t=='smelt'?SMELT.find(([a])=>a=='cu')[1]:t=='stash'?[['cu',SMELTN]]:[]}
+// hands it over; with top only what is missing, so nobody gets stuck after losing it
+function tutGive(top){const got=[],B=P.bank||{};for(const[k,n]of tutNeed()){const m=top?n-(k=='g'?P.gold+(B.gold||0):(P.mats[k]||0)+((B.mats||{})[k]||0)):n;if(m<=0)continue;if(k=='g'){P.gold+=m;got.push(m+' gold')}else{mat(k,m);got.push(m+' '+matName(k,m).toLowerCase())}}if(TUT[P.tu.c].o.t=='smelt')(P.fnd||(P.fnd={})).cu=1;return got}
+function tutQuest(n){const st=P.tu,q=TUT[st.c],max=tutMax(),cur=Math.min(max,st.n),ok=q.o.t=='meet'||cur>=max&&(q.o.t!='craft'||wepIn(Object.values(P.eq)));return{npc:n,st,q,t:q.t,o:q.o,cur,max,on:st.s==1,done:st.s==1&&ok,ready:1,tut:1}}
+// the copper counts as stored as soon as it lies in the bank
+function tutStash(){const T=P&&P.tu;if(!T||!T.s||TUT[T.c].o.t!='stash'||T.n>=SMELTN)return;if(((P.bank.mats||{}).cu||0)>=SMELTN){T.n=SMELTN;say('Quest ready: '+TUT[T.c].t);snd('level',.4)}}
+// where to go next: Corin, the one he sent you to, or the bank
+function tutAt(){if(!P||!P.tu||fl||trip)return null;const q=tutQuest(),id=q.on&&!q.done&&(q.o.t!='craft'||q.cur<q.max)?q.q.at:'corin';if(q.on&&!q.done&&id=='corin')return null;if(id=='bank')return{x:BANK.x,y:BANK.y};const n=NPCS.find(n=>n.id==id);return{x:n.wx,y:n.wy,n}}
+const tutGoal=()=>{const q=tutQuest();return!q.on?'Talk to Corin':q.done?'Return to Corin':q.q.goal()};
 // ===================== THE DAILY QUEST BOARD =====================
 // Three quests a day for each hero, new ones at midnight on the player's own clock: one hunt, one harder fight, one errand.
 // P.dq: {d:day, r:how often refreshed today, s:looked at, q:[{k:kind, n:needed, c:done so far, o:reward taken, th:area, g:gold, x:XP, e:extra}]}
