@@ -75,7 +75,7 @@ const LEARN={book:3,orb:5,hands:2,off:3,head:4,feet:4,legs:5,chest:6,ring:7,amul
 const NOPIC={}, // pictures still to be drawn: class + area -> cells
  GEARART={knight:[0,1,2,3,4,5,6,7,8,9],warrior:[0,1,2,3,4,5,6,7,8,9],assassin:[0,1,2,3,4,5,6,7,8,9],ranger:[0,1,2,3,4,5,6,7,8,9],sorcerer:[0,1,2,3,4,5,6,7,8,9],gravecaller:[0,1,2,3,4,5,6,7,8,9],all:[0,1,2,3,4,5,6,7,8,9],mag:[0,1,2,3,4,5,6,7,8,9]},// the plain pair a Gravecaller starts with
  sandals=(it,c)=>c=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
- gearPic=(it,c)=>{if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(isLuck(it))return['gear_luck',0];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
+ gearPic=(it,c)=>{if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(isLuck(it))return['gear_luck',0];if(isDoran(it))return['gear_doran',0];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
 const MINIS=[
  {name:'Gorrak Splitjaw',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
@@ -159,13 +159,17 @@ const STAT={
  str:{n:'Strength',v:pts},dex:{n:'Dexterity',v:pts},int:{n:'Intelligence',v:pts},luck:{n:'Luck',v:pts},
  hp:{n:'life',v:(l,r)=>BAL.life(l)*.045*r},arm:{n:'armor',v:(l,r)=>BAL.armor(l)*.4*r},as:{n:'attack speed',pc:1,v:(l,r)=>(.02+.0003*l)*r},
  dodge:{n:'dodge',pc:1,v:(l,r)=>(.012+.00018*l)*r},mp:{n:'mana',v:(l,r)=>BAL.mana(l)*.07*r},reg:{n:'mana a second',d:1,v:(l,r)=>(.08+.005*l)*r},
- lk:{n:'Luck',v:(l,r)=>r},gf:{n:'gold drop',pc:1,v:(l,r)=>r},
+ lk:{n:'Luck',v:(l,r)=>r},gf:{n:'gold drop',pc:1,v:(l,r)=>r},dh:{n:'life when below 30% life',v:(l,r)=>r},
  mdmg:{n:'magic damage',pc:1,v:(l,r)=>(.04+.0005*l)*r},cdr:{n:'shorter cooldowns',pc:1,v:(l,r)=>(.02+.0002*l)*r}};
 const GEARSTATS=['int','dex','str','hp','arm','as','dodge','mp','reg'],ACCSTATS=['luck','str','dex','int'];
 // the Ring of fortune: never made at the forge, only monsters on floors 1 to 20 carry it. [Luck, extra gold] for Common to Epic
 const LUCKR=[[2,.10],[3,.12],[5,.15],[7,.20]],isLuck=it=>it.s=='ring'&&it.b=='luck',luckSt=q=>{const[a,b]=LUCKR[Math.min(3,q)];return[['lk',a],['gf',b]]},
  LUCKDROP=[.01,.05,.10], // chance from a monster, a mini boss, a boss. your Luck raises it
  LUCKQ=[[10,[.75,.25,0,0]],[20,[.5,.3,.15,.05]]]; // up to which floor, then how often each rarity
+// Doran's Trinket: an amulet that only monsters on floors 1 to 25 carry. It heals when a hit leaves the hero under 30% life. heal: life for Common to Legendary
+const DORAN={n:'Doran’s Trinket',heal:[30,40,60,90,130],under:.3,wait:10,drop:.001,
+ q:[[11,[.75,.25,0,0,0]],[25,[0,0,.75,.2,.05]]]},isDoran=it=>it.s=='amulet'&&it.b=='doran',doranSt=q=>[['dh',DORAN.heal[Math.min(4,q)]]],
+ oddOne=it=>isLuck(it)?1:isDoran(it)?2:0; // these two are never compared with ordinary jewelry
 const isAcc=it=>it.s=='ring'||it.s=='amulet'||isMag(it);
 // what one point of each attribute does. Your class's own attribute also adds damage.
 // hreg: life a second from Strength, cd: critical damage from Dexterity, sk: skill damage from Intelligence
