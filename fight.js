@@ -36,7 +36,9 @@ function strike(){if(hero.veil&&hero.veil.mir)unveil();const w=wep().rng,D=dmgNo
  if(w){const b=hero.aim;let[dx,dy]=fwd();if(b&&live(b)){const l=dist(b,hero)||1;dx=(b.x-hero.x)/l;dy=(b.y-hero.y)/l}
   if(w.fx=='arrows'&&hero.buffs.some(q=>q.k=='rapid')){const L=near(hero,9.5);if(L.length){const from=muzzle();for(const f of L){const l=dist(f,hero)||1;shoot(hero.x,hero.y,(f.x-hero.x)/l,(f.y-hero.y)/l,'arrows',17,D,0,{proc:1,k:w.k||1,gl:'pale',seek:f,from,to:f})}return}}
   shoot(hero.x,hero.y,dx,dy,w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0});if(R1()<S.multi){const a=Math.atan2(dy,dx)+(R1()<.5?-.12:.12);shoot(hero.x,hero.y,Math.cos(a),Math.sin(a),w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:muzzle(),to:b&&live(b)?b:0})}return}
- const W=wep(),cut=q=>{for(const f of near(hero,W.reach||1.85)){const d=dist(f,hero),df=Math.abs(((face(f.x-hero.x,f.y-hero.y)-hero.d+12)&7)-4);if(df>(W.reach?2:1)&&d>.7)continue;hurt(f,D*q,(f.x-hero.x)/(d||1),(f.y-hero.y)/(d||1),{proc:1});hitN++}};let hitN=0;
+ const W=wep(),cut=q=>{const cl=buff('cleave'),got=[];for(const f of near(hero,W.reach||1.85)){const d=dist(f,hero),df=Math.abs(((face(f.x-hero.x,f.y-hero.y)-hero.d+12)&7)-4);if(df>(W.reach?2:1)&&d>.7)continue;hurt(f,D*q,(f.x-hero.x)/(d||1),(f.y-hero.y)/(d||1),{proc:1});hitN++;got.push(f)}
+  // Blood Rage: half of the blow also reaches whoever stands next to the one that was struck
+  if(cl)for(const f of [...got])for(const e of near(f,1.9))if(!got.includes(e)){got.push(e);const d=dist(e,f)||1;waves.push({k:'slit',x:e.x,y:e.y,sc:e.sc,t:0,l:.3,c:BLOODC});hurt(e,D*q*cl,(e.x-f.x)/d,(e.y-f.y)/d,{})}};let hitN=0;
  const L2=bladesOn();if(L2.length>1){const[p,q]=L2.map(power),m=(p+q)/2;cut(.55*p/m);hero.second=.11;hero.cut2=()=>cut(.55*q/m)}else cut(1);if(hitN)manaHit();
  if(hero.veil&&!hero.veil.mir){hero.veil=null;poof(hero.x,hero.y)}
  if(S.echo){hero.ec=(hero.ec||0)+1;if(hero.ec>=4){hero.ec=0;const[x,y]=fwd();snd('fireball',.25);auraCone(Math.atan2(y,x),3.3,D*KN.echo(S.echo),0,1)}}}
@@ -87,7 +89,7 @@ function cast(k){if(recall(k))return true;if(hero&&hero.chg&&running&&!over&&!(b
    else if(T=='skull'){snd('metal',.7);waves.push({k:'ring',x:f.x,y:f.y,r:1.5*f.sc,t:0,l:.45,crack:R1(6)});hurt(f,held?D*1.4:D,ux,uy,{skill:1});if(live(f)){f.a='stance';f.t=0;f.vol=0;f.rush=0;stun(f,A.stun);float(f,'Staggered','#ffcf6a')}}
    else{cut(BLOODC,1.35);hurt(f,low?D*2:D,ux,uy,{skill:1});if(!live(f)){gore(f,26);heal(S.maxhp*.15,1);snd('heal',.6)}}}}}
  else if(T=='cry'){hero.buffs=hero.buffs.filter(o=>o.k!=k).concat({k,t:A.dur,dmg:A.dmg+A.dmgr*(n-1),as:A.as+A.asr*(n-1)});for(const f of near(hero,A.r,0)){f.wk=A.dur;f.wkv=WA.weak(n);f.awake=true}hero.nxt={t:A.dur,v:WA.next(n)};snd('roar',1);shake=Math.max(shake,11);for(const[r,l]of[[A.r,.75],[5.4,.62],[2.9,.5]])waves.push({k:'ring',x:hero.x,y:hero.y,r,t:0,l,c:'255,96,48'});float(hero,K.n,'#ff9a5a')}
- else if(T=='brage'){hero.buffs=hero.buffs.filter(o=>o.k!=k).concat({k,t:A.dur+A.durr*(n-1),dmg:A.dmg+A.dmgr*(n-1),as:A.as+A.asr*(n-1)});gore(hero,24);snd('roar',.7);snd('gravehit',.5);waves.push({k:'ring',x:hero.x,y:hero.y,r:1.9,t:0,l:.45,c:'255,40,40'});float(hero,K.n,'#ff5a4a')}
+ else if(T=='brage'){hero.buffs=hero.buffs.filter(o=>o.k!=k).concat({k,cleave:A.cleave,t:A.dur+A.durr*(n-1),dmg:A.dmg+A.dmgr*(n-1),as:A.as+A.asr*(n-1)});gore(hero,24);snd('roar',.7);snd('gravehit',.5);waves.push({k:'ring',x:hero.x,y:hero.y,r:1.9,t:0,l:.45,c:'255,40,40'});float(hero,K.n,'#ff5a4a')}
  else if(T=='wind'){heal(S.maxhp*WA.wind(n),1);hero.wind={t:A.dur,k:1,p:WA.windr(n)};burst('fx_heal',hero.x,hero.y,1.2,0);waves.push({k:'ring',x:hero.x,y:hero.y,r:1.9,t:0,l:.5,c:'120,220,140'});snd('heal')}
  else if(T=='cata'){hero.a='swing';hero.jump={t:0,D,r:A.r,kb:A.kb};hero.cd=JUMPT+.25;hero.inv=JUMPT+.35;snd('roar',.6);snd('swing',.7)}
  else if(T=='fball'){hero.relT=.2;hero.rel=()=>{snd('fireball',.8);shoot(hero.x,hero.y,dx,dy,'fireball',12,D,0,{skill:1,k:1.35,from:muzzle(),to:tg&&live(tg)?tg:0,far:9,end:(x,y)=>{snd('fireball',.9);shake=Math.max(shake,8);burst('fx_blast',x,y,.85,-20);waves.push({k:'ring',x,y,r:A.r,t:0,l:.45,c:'255,130,40'});for(const e of near({x,y},A.r,0)){const l=dist(e,{x,y})||1;hurt(e,D,(e.x-x)/l,(e.y-y)/l,{skill:1});ignite(e,skillDmg()*up(A.dot,n),5)}}})}}
@@ -163,7 +165,7 @@ function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const mine=!o.dot&&!o.ally
    if(S.burn){f.burn={t:3,d:Math.max(f.burn?f.burn.d:0,n*S.burn/3)}}if(S.poison)f.pois={t:3+S.vdur,d:Math.max(f.pois?f.pois.d:0,n*S.poison*(1+S.vdmg))};
    if(R1()<S.freeze){stun(f,1.4,1);snd('ice',.3)}
    if(o.proc&&R1()<S.burnc)f.burn={t:3,d:Math.max(f.burn?f.burn.d:0,n*.3)};
-   if(o.proc){if(R1()<S.stun)stun(f,1);if(R1()<S.chain){snd('shock',.4);for(const e of near(f,4.5,0).slice(0,3)){boltAt(e.x,e.y);hurt(e,base*S.chainm,0,0,{skill:1})}}}}}
+   if(o.proc){if(R1()<S.chain){snd('shock',.4);for(const e of near(f,4.5,0).slice(0,3)){boltAt(e.x,e.y);hurt(e,base*S.chainm,0,0,{skill:1})}}}}}
  if(mine&&!o.fu&&S.comb&&f.burn&&!(hero.coT>0)&&R1()<S.comb){hero.coT=1;snd('fireball',.6);burst('fx_blast',f.x,f.y,.6,-20);waves.push({k:'ring',x:f.x,y:f.y,r:2,t:0,l:.35,c:'255,120,40'});const D=dmgNow()*up(.6,S.combn);for(const e of near(f,2,0))if(e!==f)hurt(e,D,0,0,{skill:1,fu:1});if(f.hp>0){hurt(f,D,0,0,{skill:1,fu:1});if(!live(f))return n}}
  if(f.hp<=0)kill(f);else if(!o.dot){snd(f.snd+'hit',.45);if(!f.b&&!f.champ&&f.a!=f.atk&&R1()<.6){f.a='hit';f.t=0}}return n}
 const rate=()=>auto?BAL.AUTO:1;
@@ -309,8 +311,8 @@ const lifeReg=()=>(S.hreg+(S.vigor&&hero?WA.vigor(S.vigor)*Math.floor((1-hero.hp
 function warblood(dt){if(undT>0)undT-=dt;const over5=1+S.primal,calm=now-Math.max(hero.fightAt??-99,hero.hitAt??-99)>5,rg=p=>heal(S.maxhp*p*over5,1);
  if(S.titan){if(!hero.tit&&S.maxhp>S.max0){S.maxhp=S.max0;hero.hp=Math.min(hero.hp,S.maxhp)}if(!hero.tit&&hero.hp>0&&hero.hp<S.max0*.3){hero.tit=1;S.maxhp=Math.round(S.max0*1.1);hero.hp+=S.max0*.1;float(hero,'Titan’s Blood','#ffb070')}else if(hero.tit&&hero.hp>S.max0*.6){hero.tit=0;S.maxhp=S.max0;hero.hp=Math.min(hero.hp,S.maxhp)}}
  if(hero.dare>0)hero.dare-=dt;
- const burn=hero.buffs.filter(b=>b.k=='unchain'||b.k=='brage').length; // Blood Rage and Unchained each cost 3% of full life a second, but never the last point
- if(burn){if((hero.uck=(hero.uck??.98)-dt)<=0){hero.uck+=1;const q=Math.min(hero.hp-1,S.maxhp*.03*burn);if(q>0){hero.hp-=q;float(hero,'-'+Math.round(q),'#ff6a55');gore(hero,5);if(S.fury)hero.rage=Math.min(100,(hero.rage||0)+q/S.maxhp*200)}}}else hero.uck=.98;
+ const burn=hero.buffs.reduce((a,b)=>a+(b.k=='unchain'?.03:b.k=='brage'?.04:0),0); // Blood Rage costs 4% of full life a second and Unchained 3%, but never the last point
+ if(burn){if((hero.uck=(hero.uck??.98)-dt)<=0){hero.uck+=1;const q=Math.min(hero.hp-1,S.maxhp*burn);if(q>0){hero.hp-=q;float(hero,'-'+Math.round(q),'#ff6a55');gore(hero,5);if(S.fury)hero.rage=Math.min(100,(hero.rage||0)+q/S.maxhp*200)}}}else hero.uck=.98;
  if(hero.nxt&&(hero.nxt.t-=dt)<=0)hero.nxt=null;
  if(hero.rage>0&&calm)hero.rage=Math.max(0,hero.rage-10*dt);
  if(fl&&(S.thick||S.primal)&&(hero.thk=(hero.thk||0)+dt)>=5){hero.thk=0;let p=S.thick?WA.thick(S.thick)*(hero.hp<S.maxhp*.4?1.5:1)*over5:0;if(S.primr)p+=WA.prim(S.primr)*(calm?2:1);if(p&&hero.hp<S.maxhp)heal(S.maxhp*p,1)}

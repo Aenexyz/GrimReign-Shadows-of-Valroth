@@ -110,7 +110,7 @@ const rep=(...a)=>a.flatMap(([l,n])=>Array(n).fill(l));
 const WEAPONS={
  sword:{n:'Sword',cls:'knight',note:'Balanced',m:1,as:1,look:rep(['shortsword',3],['longsword',3],['greatsword',2],['zweihander',2])},
  axe:{n:'Axe',cls:'knight',note:'+6% critical chance',m:1.02,as:.95,crit:.06,look:rep(['hand_axe',3],['infantry_axe',3],['battle_axe',4])},
- hammer:{n:'Hammer',cls:'knight',note:'Slow and heavy, may stun',m:1.38,as:.74,stun:.12,look:rep(['smith_hammer',2],['mace',3],['war_hammer',2],['maul',3])},
+ hammer:{n:'Hammer',cls:'knight',note:'Slow and heavy',m:1.38,as:.74,look:rep(['smith_hammer',2],['mace',3],['war_hammer',2],['maul',3])},
  shortbow:{n:'Shortbow',cls:'ranger',note:'Fast',m:.8,as:1.28,rng:{a:'shoot',fx:'arrows',sp:12,s:'shoot',off:1},look:rep(['shortbow',10])},
  longbow:{n:'Longbow',cls:'ranger',note:'Balanced',m:1,as:1,rng:{a:'shoot',fx:'arrows',sp:14,s:'shoot',off:1},look:rep(['longbow',10])},
  greatbow:{n:'Greatbow',cls:'ranger',note:'Slow, arrows pierce',m:1.3,as:.74,rng:{a:'shoot',fx:'arrows',sp:16,s:'shoot',off:1,pierce:1},look:rep(['greatbow',10])},
@@ -123,7 +123,7 @@ const WEAPONS={
  fangs:{n:'Venom dagger',cls:'assassin',note:'Fast, poisons',m:.78,as:1.42,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
  reds:{n:'Bloodletter',cls:'assassin',note:'+4% critical chance',m:.92,as:1.2,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
- zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, stuns',m:1.8,as:.6,stun:.16,reach:2.55,look:rep(['zweihander',10])},
+ zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, hits the hardest',m:1.8,as:.6,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
 // the Gravecaller's wand is a bone wand: shadow instead of ice
 const BONEWAND={...WEAPONS.wand,n:'Bone wand',note:'Fast shadow bolts',rng:{a:'swing',fx:'shadow',k:1,sp:8.5,s:'shadow'}};
@@ -331,7 +331,7 @@ Object.assign(CLASSES,{
   // the key is older than the skill: saved heroes keep their points in it
   bfrenzy:{n:'Savage Spin',ic:40,b:0,t:0,mp:14,cd:9,act:{t:'sspin',dist:4,r:1.9,m:1.8,kb:2.5},d:n=>`Spin forward up to 4 meters and hit every enemy you pass for ${pc(up(1.8,n))} damage. Those in front of you are knocked back.`},
   feast:{n:'Feast of Blood',ic:25,b:0,t:0,pas:{feast:1},d:n=>`Each kill restores ${pct2(100*WA.feast(n))}% life and gives +${pc(WA.feastas(n))} attack speed for 4 seconds. Stacks up to 5 times.`},
-  brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',dur:8,durr:.5,dmg:.4,dmgr:.1,as:.5,asr:.125},d:n=>`For ${8+.5*(n-1)} seconds: +${40+10*(n-1)}% damage and +${50+12.5*(n-1)}% attack speed, but you lose 3% of your life each second.`},
+  brage:{n:'Blood Rage',ic:31,b:0,t:1,mp:10,cd:25,act:{t:'brage',cleave:.5,dur:8,durr:.5,dmg:.4,dmgr:.1,as:.5,asr:.125},d:n=>`For ${8+.5*(n-1)} seconds: +${40+10*(n-1)}% damage and +${50+12.5*(n-1)}% attack speed, and your weapon hits splash ${pc(.5)} damage to enemies next to the target. You lose 4% of your life each second.`},
   bersblood:{n:'Blood of the Berserker',ic:29,b:0,t:1,pas0:{bers:.045},pas:{bers:.005},d:n=>`+${pct2(4.5+.5*n)}% damage for every 10% of your life that is missing, up to +${pct2(9*(4.5+.5*n))}%.`},
   drinker:{n:'Blood Drinker',ic:5,b:0,t:2,pas0:{drink:.04},pas:{drink:.01},d:n=>`Heal ${4+n}% of the damage your hits deal. Half as much from bosses.`},
   unchain:{n:'Unchained Berserker',ic:18,b:0,t:3,mp:36,cd:60,act:{t:'buff',dur:10,dmg:.6,dmgr:.08,as:.4,asr:.05,ls:.15,lsr:.02},d:n=>`Pure rage for 10 seconds: +${60+8*(n-1)}% damage, +${40+5*(n-1)}% attack speed, and you heal ${15+2*(n-1)}% of the damage you deal. Each kill makes it last 1 second longer, up to 5 seconds more. It costs you 3% of your life each second.`},
