@@ -1,6 +1,6 @@
 "use strict";
 // ===================== HUD =====================
-const ico=(i,s=50)=>{if(typeof i=='string'&&i.startsWith('sk:')){const[,c,n]=i.split(':');return`<i class="ico skc" style="--z:${s}px;--x:${n%6};--y:${n/6|0};background-image:url(art/sk_${c}.webp)"></i>`}if(/^u\d$/.test(i))return`<i class="ico ulti" style="--z:${s}px;--x:${i[1]}"></i>`;if(i=='xb')return`<i class="ico xbi" style="--z:${s}px"></i>`;if(i=='bg'||i=='bx'||i=='rs'||i=='bs')return`<i class="ico ${i=='bg'?'ugi':i=='bs'?'bsi':i=='rs'?'usi':'uwi'}" style="--z:${s}px"></i>`;if(i[0]=='m')return`<i class="ico mt${i=='m2'?'':' mi'}" style="--z:${s}px;--x:${i.slice(1)%6};--y:${i.slice(1)/6|0}"></i>`;if(isTro(i))return`<i class="ico tr" style="--z:${s}px;--x:${troAt(i)%5};--y:${troAt(i)/5|0}"></i>`;if(i==951)return`<i class="ico fn" style="--z:${s}px"></i>`;const[a,b]=icoAt(i);return`<i class="ico${i>919&&i<930?' mi':''}" style="--z:${s}px;background-position:calc(var(--z)*${-a}) calc(var(--z)*${-b})"></i>`};
+const ico=(i,s=50)=>{if(typeof i=='string'&&i.startsWith('sk:')){const[,c,n]=i.split(':');return`<i class="ico skc" style="--z:${s}px;--x:${n%6};--y:${n/6|0};background-image:url(art/sk_${c}.webp)"></i>`}if(/^u\d$/.test(i))return`<i class="ico ulti" style="--z:${s}px;--x:${i[1]}"></i>`;if(i=='xb')return`<i class="ico xbi" style="--z:${s}px"></i>`;if(i=='bx'||i=='rs'||i=='bs')return`<i class="ico ${i=='bs'?'bsi':i=='rs'?'usi':'uwi'}" style="--z:${s}px"></i>`;if(i[0]=='m')return`<i class="ico mt${i=='m2'?'':' mi'}" style="--z:${s}px;--x:${i.slice(1)%6};--y:${i.slice(1)/6|0}"></i>`;if(isTro(i))return`<i class="ico tr" style="--z:${s}px;--x:${troAt(i)%5};--y:${troAt(i)/5|0}"></i>`;if(i==951)return`<i class="ico fn" style="--z:${s}px"></i>`;const[a,b]=icoAt(i);return`<i class="ico${i>919&&i<930?' mi':''}" style="--z:${s}px;background-position:calc(var(--z)*${-a}) calc(var(--z)*${-b})"></i>`};
 {const[a,b]=icoAt(88);for(const e of['goldi','hgoldi'])$(e).style.backgroundPosition=`calc(var(--z)*${-a}) calc(var(--z)*${-b})`}
 // the six potion pictures: healing 1 to 3, then mana 1 to 3
 const gico=(k,g,s=50)=>`<i class="ico gm" style="--z:${s}px;--x:${GEMCOL(k)};--y:${g-1}"></i>`;
@@ -10,7 +10,7 @@ const can=m=>m.every(([k,n])=>(k=='g'?P.gold:P.mats[k]||0)>=n);
 const spend=m=>{for(const[k,n]of m)if(k=='g')P.gold-=n;else mat(k,-n)};
 let shownBar='';
 const fill=(id,p)=>{$(id).style.clipPath=`inset(0 ${(100-8-92*Math.max(0,Math.min(1,p))).toFixed(2)}% 0 0)`},putT=(id,t)=>{const e=$(id);if(e.textContent!=t)e.textContent=t};
-function vitals(){const w=warder()||hero.ice;$('wd').hidden=!w;$('wdn').hidden=!w;if(w){$('wd').style.setProperty('--w',w.hp/w.mhp);putT('wdn','+'+GOLDF(Math.ceil(w.hp)))}fill('hp',hero.hp/S.maxhp);fill('mp',hero.mp/S.maxmp);fill('xp',P.level>=BAL.cap?1:P.xp/need());putT('hpn',GOLDF(Math.max(0,Math.ceil(hero.hp)))+' / '+GOLDF(S.maxhp));putT('mpn',GOLDF(Math.floor(hero.mp))+' / '+GOLDF(S.maxmp))}
+function vitals(){const w=hero.ice;$('wd').hidden=!w;$('wdn').hidden=!w;if(w){$('wd').style.setProperty('--w',w.hp/w.mhp);putT('wdn','+'+GOLDF(Math.ceil(w.hp)))}fill('hp',hero.hp/S.maxhp);fill('mp',hero.mp/S.maxmp);fill('xp',P.level>=BAL.cap?1:P.xp/need());putT('hpn',GOLDF(Math.max(0,Math.ceil(hero.hp)))+' / '+GOLDF(S.maxhp));putT('mpn',GOLDF(Math.floor(hero.mp))+' / '+GOLDF(S.maxmp))}
 // portraits you reach the goal for are yours at once
 function newFaces(){const L=[];for(let i=8;i<16;i++)if(!P.faces.includes(i)&&earned(i)){P.faces.push(i);L.push(FACES[i].n)}if(L.length)setTimeout(()=>say(L.length>1?L.length+' new portraits unlocked':'New portrait: '+L[0],3600),4200)}
 const faceI=(i,s='')=>`<i class="fc ${s}" style="background-position:${i%8/7*100}% ${(i/8|0)*50}%"></i>`;
@@ -35,8 +35,8 @@ function goal(){if(!P)return;if(trip){$('goal').textContent=trip.A.name;$('quest
  $('goal').textContent=fl?bossRef&&!bossRef.b.mini?`Floor ${fl}, ${theme.name}`:exit&&exit.on?`Floor ${fl}: you can descend`:bossRef&&live(bossRef)?`Floor ${fl}: defeat ${bossRef.b.name}`:`Floor ${fl}: ${Math.min(slain,Math.ceil(total*BAL.clear))} of ${Math.ceil(total*BAL.clear)} slain`:P.tu?tutGoal():''}
 // everything a skill gives the hero for a while: [skill, seconds left, stacks]. Shown under the experience bar
 const BUFFSK={bfury:'titanf',rapid:'hunt',smoke:'snare2'};
-function buffsOn(){const T=sksOf(),L=hero.buffs.map(b=>[BUFFSK[b.k]||b.k,b.t,b.n]),w=warder(),add=(k,t,n)=>{if(t>0)L.push([k,t,n])},h=hero;
- if(h.veil)add(h.veil.mir?'deadfall':'veil2',h.veil.t);if(h.wind)add('wind2',h.wind.t);if(h.con)add('cond',h.con.t,h.con.n);if(h.orb)add('blades',h.orb.t);if(h.ds)add('divine',h.ds.t);if(h.ice)add('barr',h.ice.t);if(h.holy)add('holy',h.holy.t);if(h.dawn)add('dawn',h.dawn.T+6.1-h.dawn.t);if(w)add('boneguard',w.life);add('renewal',h.ren);add('undying',h.und);add('unyield',h.uny);
+function buffsOn(){const T=sksOf(),L=hero.buffs.map(b=>[BUFFSK[b.k]||b.k,b.t,b.n]),add=(k,t,n)=>{if(t>0)L.push([k,t,n])},h=hero;
+ if(h.veil)add(h.veil.mir?'deadfall':'veil2',h.veil.t);if(h.wind)add('wind2',h.wind.t);if(h.con)add('cond',h.con.t,h.con.n);if(h.orb)add('blades',h.orb.t);if(h.ds)add('divine',h.ds.t);if(h.ice)add('barr',h.ice.t);if(h.holy)add('holy',h.holy.t);if(h.dawn)add('dawn',h.dawn.T+6.1-h.dawn.t);if(h.yard)add('yard',h.yard.T-h.yard.t);add('renewal',h.ren);add('undying',h.und);add('unyield',h.uny);
  return L.filter(([k,t])=>T[k]&&t>0)}
 const BUFFEL=new Map;let buffWho=null;
 function buffBar(){const box=$('bfs');if(buffWho!==P){buffWho=P;BUFFEL.clear();box.textContent=''}const on=new Set;
