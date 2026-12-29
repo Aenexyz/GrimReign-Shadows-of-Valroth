@@ -167,7 +167,7 @@ const LUCKR=[[2,.10],[3,.12],[5,.15],[7,.20]],isLuck=it=>it.s=='ring'&&it.b=='lu
  LUCKDROP=[.01,.05,.10], // chance from a monster, a mini boss, a boss. your Luck raises it
  LUCKQ=[[10,[.75,.25,0,0]],[20,[.5,.3,.15,.05]]]; // up to which floor, then how often each rarity
 // Doran's Trinket: an amulet that only monsters on floors 1 to 25 carry. It heals when a hit leaves the hero under 30% life. heal: life for Common to Legendary
-const DORAN={n:'Doran’s Trinket',heal:[30,40,60,90,130],under:.3,wait:10,drop:.001,
+const DORAN={n:'Doran’s Trinket',heal:[30,40,60,90,130],under:.3,wait:20,drop:.001,
  q:[[11,[.75,.25,0,0,0]],[25,[0,0,.75,.2,.05]]]},isDoran=it=>it.s=='amulet'&&it.b=='doran',doranSt=q=>[['dh',DORAN.heal[Math.min(4,q)]]],
  oddOne=it=>isLuck(it)?1:isDoran(it)?2:0; // these two are never compared with ordinary jewelry
 const isAcc=it=>it.s=='ring'||it.s=='amulet'||isMag(it);
