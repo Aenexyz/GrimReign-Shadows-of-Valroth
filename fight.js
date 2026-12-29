@@ -106,7 +106,7 @@ function cast(k){if(recall(k))return true;if(hero&&hero.chg&&running&&!over&&!(b
    hero.night={t:0,wait:.45,n:4+n,D:skillDmg()*1.5,S:S5,at:-1,x:hero.x,y:hero.y,px:hero.x,py:hero.y,d:hero.d,go:null};hero.inv=1;hero.cd=1;snd('page',.8);snd('swing',.5)}
   else if(A.u=='fury'){const d=5+.334*(n-1);hero.buffs=hero.buffs.filter(b=>b.k!='bfury').concat({k:'bfury',t:d,T:d,as:.8});snd('roar',1);snd('gravehit',.5);gore(hero,18);waves.push({k:'ring',x:hero.x,y:hero.y,r:3.2,t:0,l:.6,crack:R1(6),c:'255,60,30'},{k:'ring',x:hero.x,y:hero.y,r:1.8,t:0,l:.45,c:'255,170,60'});hero.a='stance'}
   else if(A.u=='rapid'){const d=RA.rapT(n);hero.buffs=hero.buffs.filter(b=>b.k!='rapid').concat({k:'rapid',t:d,T:d,as:RA.rapS(n)});snd('swing',.8);snd('shoot',.8);waves.push({k:'ring',x:hero.x,y:hero.y,r:3.4,t:0,l:.6,c:'110,240,170'},{k:'ring',x:hero.x,y:hero.y,r:1.8,t:0,l:.45,c:'255,225,130'});hero.a='stance';hero.cd=.1}
-  else{const f=crowd(5);hero.tri={x:f.x,y:f.y,t:0,a:0,k:.75,n:8,f:U(2),s:U(.6),m:U(5)};snd('ice',.8);snd('shock',.6)}}
+  else{const f=crowd(5);hero.tri={x:f.x,y:f.y,t:0,k:TRI.bolt,n:8,mk:[],f:U(2),s:U(.6),m:U(5)};snd('ice',.8);snd('shock',.6)}}
  else if(T=='charge'){hero.chg={k,t:0,T:RA.chg(n),D,dx,dy,reach:A.reach,sp:A.sp,len:0,hand:0};hero.a='shoot';hero.cd=.2;snd('metal',.35)}
  else if(T=='arrow'){const f=near(hero,9).sort((a,b)=>rankF(b)-rankF(a))[0];if(f&&f!==tg){const l=dist(f,hero)||1;dx=(f.x-hero.x)/l;dy=(f.y-hero.y)/l;hero.d=face(dx,dy)}
   hero.a='shoot';hero.relT=.2;hero.rel=()=>{const o={skill:1,k:A.big?1.45:1.15,from:muzzle(),to:f&&live(f)?f:0,far:9,gl:A.boom?'ember':A.big?'blood':'pale',seek:A.seek?f:0};
@@ -259,15 +259,19 @@ function weave(dt){if(barT>0)barT-=dt;if(hero.coT>0)hero.coT-=dt;if(hero.con&&(h
  const w=hero.wheart;if(w){w.t-=dt;if((w.k-=dt)<=0){w.k+=.5;const L=near(w,w.r,0);if(L.length)snd('ice',.25);for(const f of L){hurt(f,w.D,0,0,{skill:1,ally:1,clone:1});chill(f,2)}}if(w.t<=0){burst('fx_freeze',w.x,w.y,1.2,-60);hero.wheart=null}}
  const e=hero.seye;if(e){e.t+=dt;if((e.k-=dt)<=0&&e.n>0){e.k+=.5;e.n--;const L=near(e,e.r,0),f=L.length&&(L.find(q=>q.b&&R1()<.6)||any(L)),x=f?f.x:e.x+R1(e.r)-e.r/2,y=f?f.y:e.y+R1(e.r)-e.r/2;boltAt(x,y);snd('shock',.6);shake=Math.max(shake,4);if(f)hurt(f,e.D,0,0,{skill:1})}if(e.t>5.4)hero.seye=null}}
 // ---------- the ultimates ----------
+// Convergence: when the frost strikes, when the first lightning is aimed, how long a target is marked before it is struck, when the star appears, and when all is over
+const TRI={ice:.55,bolt:1.15,aim:.5,star:3.25,land:4.1,end:5};
 function wonders(dt){const d=hero.dawn;hero.dawnin=0;if(d){const t0=d.t;d.t+=dt;if(t0<d.T&&d.t>=d.T){snd('gravehit',1);snd('metal',1);snd('fireball',.8);shake=22;waves.push({k:'ring',x:d.x,y:d.y,r:5,t:0,l:.8,holy:1,crack:R1(6)},{k:'ring',x:d.x,y:d.y,r:3,t:0,l:.5,holy:1});for(const f of near(d,5,0)){const l=dist(f,d)||1;hurt(f,d.D,(f.x-d.x)/l,(f.y-d.y)/l,{skill:1});if(live(f))stun(f,1)}}
    if(d.t>=d.T){hero.dawnin=dist(d,hero)<3.5?1:0;if((d.k-=dt)<=0){d.k+=1;waves.push({k:'ring',x:d.x,y:d.y,r:3.5,t:0,l:.6,holy:1});for(const f of near(d,3.5,0))hurt(f,d.p,0,0,{skill:1,ally:1,clone:1});if(hero.dawnin)heal(S.maxhp*.02,1)}}if(d.t>d.T+6.1)hero.dawn=null}
  const q=hero.night;if(q){q.t+=dt;hero.inv=Math.max(hero.inv,.3);hero.cd=Math.max(hero.cd,.2);for(const s of q.S)if(s.on>0)s.on-=dt;const g0=q.go;
   if(g0){const v=Math.min(g0.l-g0.s,20*dt),k=Math.max(1,Math.ceil(v/.5));for(let i=0;i<k;i++){g0.s+=v/k;q.px=g0.x+g0.dx*g0.s;q.py=g0.y+g0.dy*g0.s;if(!g0.back)for(const f of foes)if(live(f)&&!g0.hit.has(f)&&Math.hypot(f.x-q.px,f.y-q.py)<1.15+(f.sc-1)*.35){g0.hit.add(f);snd('swing',.5);shake=Math.max(shake,5);waves.push({k:'slit',x:f.x,y:f.y,sc:f.sc,t:0,l:.32});hurt(f,q.D,g0.dx*.5,g0.dy*.5,{skill:1})}}
    if(g0.s>=g0.l-1e-6){waves.push({k:'trail',c:1,x:g0.x,y:g0.y,X:q.px,Y:q.py,t:0,l:.35,run:0});q.go=null;if(g0.back){hero.night=null;hero.inv=.6;hero.a='stance';hero.t=0;hero.d=q.d;poof(hero.x,hero.y)}else{q.S[q.at].on=.3;q.wait=.07}}}
   else if((q.wait-=dt)<=0){let to;if(q.n>0){q.n--;let i;do i=R1(5)|0;while(i==q.at);q.at=i;to=q.S[i]}else to={x:q.x,y:q.y,back:1};const dx=to.x-q.px,dy=to.y-q.py,l=Math.hypot(dx,dy)||.01;q.go={x:q.px,y:q.py,dx:dx/l,dy:dy/l,l,s:0,hit:new Set(),back:to.back};q.d=face(dx,dy);snd('swing',.7)}}
- const r=hero.tri;if(r){const t0=r.t;r.t+=dt;if(t0<.35&&r.t>=.35){snd('ice',1);shake=Math.max(shake,10);waves.push({k:'ring',x:r.x,y:r.y,r:5,t:0,l:.55,c:'140,215,255'},{k:'spikes',ice:1,x:r.x,y:r.y,r:5,t:0,l:1.5,w:R1(6)});for(const f of near(r,5,0)){hurt(f,r.f,0,0,{skill:1});if(live(f)){chill(f,5);stun(f,2,1)}}}
-   if(r.n>0&&(r.k-=dt)<=0){r.k+=.24;r.n--;const L=near(r,5,0),f=L.length&&(L.find(e=>e.b)||any(L));boltAt(f?f.x:r.x+R1(6)-3,f?f.y:r.y+R1(6)-3);snd('shock',.6);if(f)hurt(f,r.s,0,0,{skill:1})}
-   if(!r.star&&r.t>2.3){r.star=1;(hero.stars=hero.stars||[]).push({x:r.x,y:r.y,r:5,t:0,T:.85,D:r.m,big:1})}if(r.t>3.6)hero.tri=null}}
+ const r=hero.tri;if(r){const t0=r.t;r.t+=dt;if(t0<TRI.ice&&r.t>=TRI.ice){snd('ice',1);shake=Math.max(shake,10);waves.push({k:'ring',x:r.x,y:r.y,r:5,t:0,l:.55,c:'140,215,255'},{k:'spikes',ice:1,x:r.x,y:r.y,r:5,t:0,l:1.5,w:R1(6)});for(const f of near(r,5,0)){hurt(f,r.f,0,0,{skill:1});if(live(f)){chill(f,5);stun(f,2,1)}}}
+   // every bolt first marks the feet of the one it will strike. if that one is gone by then, it takes another
+   if(r.n>0&&(r.k-=dt)<=0){r.k+=.2;r.n--;const L=near(r,5,0),free=L.filter(e=>!r.mk.some(m=>m.f===e)),f=L.find(e=>e.b)||(free.length?any(free):L.length?any(L):null);r.mk.push(f?{f,t:0,x:f.x,y:f.y}:{t:0,x:r.x+R1(6)-3,y:r.y+R1(6)-3})}
+   for(const m of r.mk){m.t+=dt;if(m.f&&live(m.f)){m.x=m.f.x;m.y=m.f.y}if(m.t<TRI.aim||m.hit)continue;m.hit=1;let f=m.f;if(!f||!live(f)){const L=near(r,5,0);f=L.length?any(L):null;if(f){m.x=f.x;m.y=f.y}}boltAt(m.x,m.y);snd('shock',.6);shake=Math.max(shake,4);if(f)hurt(f,r.s,0,0,{skill:1})}r.mk=r.mk.filter(m=>m.t<TRI.aim+.25);
+   if(!r.star&&r.t>TRI.star){r.star=1;(hero.stars=hero.stars||[]).push({x:r.x,y:r.y,r:5,t:0,T:.85,D:r.m,big:1})}if(r.t>TRI.end)hero.tri=null}}
 // ---------- the Ranger ----------
 // how strong an enemy is, for the bear
 const mighty=e=>(e.b?1e12:e.champ?1e11:0)+e.mhp-dist(e,hero)*.01;

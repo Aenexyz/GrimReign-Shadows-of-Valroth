@@ -75,8 +75,10 @@ const NPCS=[
   {t:'Warm hands',f:53,say:'Pocket stoves! An ember core in a tin. I have tested them on myself. My eyebrows were a bit much anyway. Twenty-five cores.',o:{t:'mat',i:5,n:25},end:'The duke’s cellar is somewhat on fire. But he says we are even, because he cannot find the ledger.',r:{g:7000,xp:12,gem:['ruby',2]}},
   {t:'An honest exhibit',f:84,say:'I have been thinking. No more fragments of nothing. I want a museum. Real things, true labels, their names on the wall. Maren. Ilse. Tam. Bring me twenty horns for the door, and I will charge what people can pay.',o:{t:'mat',i:8,n:20},end:'I wrote the labels myself. I did not make anything up. It was surprisingly hard and I should like to do it again.',r:{g:12000,xp:15,gem:['amethyst',3]}}]},
  {id:'corin',k:'peasant_man2',name:'Corin',role:'Bounty board',x:12,y:18,d:1,shop:'bounty',
-  idle:'New names go up as soon as the old ones come down.',q:[]}];
+  idle:'More of them crawl up every day.',q:[]}];
 
+// Corin's bounty asks for 20 more monsters each time it is paid, up to 200. The pay stays the same
+const bountyN=st=>Math.min(200,40+20*st.c);
 // ===================== CORIN SHOWS A NEW HERO AROUND =====================
 // One after another, only for heroes who start fresh. P.tu: {c:chapter, s:started, n:count}, gone when it is over. The other stories wait until then.
 // say: the offer, go: what to do now, at: where the arrow points, give: what Corin hands over (worked out in tutNeed)
