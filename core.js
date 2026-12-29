@@ -279,7 +279,7 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
 function learned(f,won){const t=themeOf(f),c=P.cls,W=[];
  if(won)W.push(BOSSOF[t]+' armor and accessories');else{const add=(s,b,v)=>{if(recipeAt(c,s,b,t,v)==f)W.push(nameOf({s,b,t,v}))};forgeW(c).forEach(b=>add('main',b,0));if(cls().arm=='knight')add('off','off',0);if(cls().arm=='mage')for(const b of['book','orb'])for(const v of[0,1])add('off',b,v);for(const v of[0,1])for(const s of[...ARMORX,'ring','amulet'])add(s,s,v)}
  if(W.length)setTimeout(()=>{if((won||fl==f)&&!over)say('New recipe'+(W.length>1||won?'s':'')+': '+W.map((w,i)=>i?w.replace(THEMES[t].adj+' ',''):w).join(', '),3800,'#ffcf6a')},won?7200:2900)}
-function foe(k,x,y,f,b,champ){const F=FOES[k]||{},m=b?1:(champ?BAL.champHp:1)*F.hp,dm=b?BAL.bossDmg*(b.m||1):(champ?BAL.champDmg:1)*F.dmg,hp=Math.round(BAL.mobHp(f)*(b?BAL.bossHp*(b.h||1):m));
+function foe(k,x,y,f,b,champ){if(b&&b.pf){load('bfx_'+b.pf);if(b.cloud){load('bfx_gas');load('bfx_floor')}if(b.quake)load('bfx_floor');if(b.king)for(const n of['portal','floor','slash'])load('bfx_'+n)}const F=FOES[k]||{},m=b?1:(champ?BAL.champHp:1)*F.hp,dm=b?BAL.bossDmg*(b.m||1):(champ?BAL.champDmg:1)*F.dmg,hp=Math.round(BAL.mobHp(f)*(b?BAL.bossHp*(b.h||1):m));
  return{k,x,y,b,champ:!!champ,n:b?b.name:F.n,snd:(b||F).snd,shot:F.shot,atk:b?b.a||'swing':F.a||'swing',hp,mhp:hp,dmg:BAL.mobDmg(f)*dm,sp:b?b.sp:F.sp*(champ?1.08:1),sc:(b?b.sc:F.sc||1)*(champ?1.28:1),d:R1(8)|0,a:'stance',t:R1(),cd:R1(),sk:3.5,slam:5,th:f}}
 const monsterArt=new Set([...Object.keys(FOES),...BOSSES.map(b=>b.k)]);
 function prune(keep){for(const k in cls().sk){const a=cls().sk[k].act;if(a&&a.k)keep.add(a.k)}for(const k in img)if(monsterArt.has(k)&&!keep.has(k))delete img[k]}
