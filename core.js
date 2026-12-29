@@ -99,7 +99,7 @@ function calc(){if(P&&P.sk.bear)load(bearArt());if(P&&P.sk.snare2)load('smokebom
  for(const k in P.sk)if(C.sk[k]&&C.sk[k].pas){add(C.sk[k].pas,P.sk[k]);if(P.sk[k]&&C.sk[k].pas0)add(C.sk[k].pas0)}
  t.u={};let ar=0;for(const it of worn()){if(it.x)t.u[it.x[0]]=Math.max(t.u[it.x[0]]||0,uVal(it)); // the same power twice does not add up, the higher one counts
   if(it.s!='main')ar+=power(it);for(const[k,r]of statsOf(it))t[{hp:'hpF',arm:'armF',mp:'mpF',reg:'regF',mdmg:'dmg',lk:'luck',gf:'gold'}[k]||k]+=statV(it,k,r);for(const g of it.so||[])if(g)t[GEMS[g[0]].k]+=GEMS[g[0]].v[g[1]]}
- t.gold+=(t.u.v2||0)/100;t.ls+=(t.u.m1||0)/100;for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
+ t.ls+=(t.u.m1||0)/100;t.thorns+=(t.u.w3||0)/100;t.spd+=(t.u.b3||0)/100;for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
  t.spd+=.12; // base run speed
  const AR=arms(),was=AR.length?AR.reduce((a,i)=>a+wepOf(i.b,P.cls).as,0)/AR.length:1;for(const i of AR){const w=wepOf(i.b,P.cls);t.crit+=w.crit||0;t.ls+=w.ls||0;t.poison+=w.poison||0}
  for(const k of['str','dex','int'])t[k]=Math.round(t[k]);t.luck=Math.round(t.luck+t.luckF);const Q=ATTR;t.dmg+=t[C.main]*Q.dmg;t.as+=t.dex*Q.as;t.dodge=Math.min(.4,t.dodge+t.dex*Q.dodge);t.crit+=t.luck*Q.crit;t.cd+=t.dex*Q.cd;t.sk+=t.int*Q.sk;t.hreg=t.str*Q.hreg;t.drop=1+Math.min(1,t.luck*Q.drop);
