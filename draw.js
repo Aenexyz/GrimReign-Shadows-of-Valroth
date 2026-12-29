@@ -126,7 +126,7 @@ function smithy(back){const X=sX(SMITHY.x,SMITHY.y)-360,Y=sY(SMITHY.x,SMITHY.y)-
 // the market stall: the lanterns flicker, and it turns pale while the hero walks behind it
 function marketStall(behind){const K=.615,x=sX(STALL.x,STALL.y),y=sY(STALL.x,STALL.y),X=x-290*K,Y=y-772*K,m=pic('stall');if(!m)return;g.fillStyle='#0005';g.beginPath();g.ellipse(x-40*K,y-88*K,330*K,150*K,-.12,0,7);g.fill();const hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);g.save();if(behind&&hx>X-30&&hx<X+m.width*K+30&&hy>Y+60&&hy<y+40)g.globalAlpha=.5;g.drawImage(m,X,Y,m.width*K,m.height*K);
  g.globalCompositeOperation='lighter';g.globalAlpha=1;for(const[a,b,o]of[[272,546,0],[702,366,3]]){const f=.36+.08*Math.sin(now*7+o)+.05*Math.sin(now*19+o),r=78*K+20,G=g.createRadialGradient(X+a*K,Y+b*K,3,X+a*K,Y+b*K,r);G.addColorStop(0,`rgba(255,170,70,${f})`);G.addColorStop(1,'rgba(255,110,20,0)');g.fillStyle=G;g.fillRect(X+a*K-r,Y+b*K-r,r*2,r*2)}g.restore();
- const d=Math.hypot(STALL.sx-hero.x,STALL.sy-hero.y);if(d<5)label('Market',X+370*K,Y+20*K,d<1.9?'#ecc65c':'#eadfcb')}
+ const d=Math.hypot(STALL.sx-hero.x,STALL.sy-hero.y);if(d<5)label('Market',x+190*K,y-330*K,atMarket()?'#ecc65c':'#eadfcb')}
 // Harl's smelter: the fire flickers, sparks jump off the running metal, and smoke leaves the chimney
 const SMELTER={x:10.5,y:6.5};
 function smelter(){const x=sX(SMELTER.x,SMELTER.y),y=sY(SMELTER.x,SMELTER.y),X=x-314,Y=y-412,hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);g.fillStyle='#0004';g.beginPath();g.ellipse(x+10,y+12,300,150,0,0,7);g.fill();if(hero.x+hero.y<17.9&&hx>X+80&&hx<X+560&&hy<y+40&&hy>Y+60)g.globalAlpha=.45;stamp('smelter',X,Y,0,0);g.globalAlpha=1;

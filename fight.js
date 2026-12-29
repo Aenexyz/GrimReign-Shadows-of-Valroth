@@ -26,7 +26,7 @@ const atBoard=()=>{if(fl)return false;const d=Math.hypot(BOARD.x-hero.x,BOARD.y-
 const atBank=()=>!fl&&!atBoard()&&Math.hypot(BANK.x-hero.x,BANK.y-hero.y)<1.9;
 const ANVIL={x:11.5,y:23.5},atAnvil=()=>{if(fl)return false;const d=Math.hypot(ANVIL.x-hero.x,ANVIL.y-hero.y);return d<1.9&&!NPCS.some(n=>Math.hypot(n.wx-hero.x,n.wy-hero.y)<d)};
 const chat=()=>fl?null:NPCS.find(n=>Math.hypot(n.wx-hero.x,n.wy-hero.y)<1.9);
-const atMarket=()=>!fl&&Math.hypot(STALL.sx-hero.x,STALL.sy-hero.y)<1.9;
+const atMarket=()=>{if(fl)return false;const y=Math.max(STALL.y-2.6,Math.min(STALL.y,hero.y));return hero.x>STALL.x-.3&&Math.hypot(hero.x-STALL.x,hero.y-y)<1.7}; // anywhere along the counter
 // the market itself needs the server, so only the online version of the game opens it
 let market=null;const goMarket=()=>{snd('coins',.5);if(market)market();else say('The market opens in the online game',3000)};
 function press(){if(!running||over||trip||boxOpen())return;if(atMarket()){goMarket();release();return}if(atBoard()){snd('page',.8);panel('board');release();return}if(atAnvil()){snd('metal',.5);panel('forge');release();return}if(atBank()){snd('chest',.6);panel('bank');release();return}const c=chat();if(c){talk(c);release();return}if(!fl&&exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.2){panel('gate');release();return}if(!fl&&Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<2.4){panel('exped');release();return}swing()}
