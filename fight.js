@@ -45,7 +45,7 @@ function strike(){if(hero.veil&&hero.veil.mir)unveil();const w=wep().rng,D=dmgNo
 // amethyst: once per swing or shot that lands
 const manaHit=()=>{if(S.mhit)hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.mhit)};
 // where the tip of the weapon in hand is on screen, measured from the hero's feet
-function muzzle(){const n=looks.main,A=n&&atlas[n],T=A&&A.tip&&A.tip[hero.a];return T?T[Math.min(3,frameOf(A[hero.a],hero.t*(hero.rate||1)))][hero.d]:0}
+function muzzle(){const n=looks.main,A=n&&atlas[n],T=A&&A.tip&&A.tip[hero.a];if(T&&looks.wp&&!looks.wp.bow){const W=looks.wp,V=heldPose(looks,hero.a,hero.t*(hero.rate||1),hero.d);if(V){const l=Math.hypot(V[2],V[3])||1,q=Math.max(52,l)/l*W.len*(.94-W.g);return[V[0]+V[2]*q,V[1]+V[3]*q]}}return T?T[Math.min(3,frameOf(A[hero.a],hero.t*(hero.rate||1)))][hero.d]:0}
 // a shot moves over the floor from x,y; what you see starts at `from` (weapon tip) and flies in a straight line to the body of `to`
 function shoot(x,y,dx,dy,fx,sp,dmg,foe,o={}){const j=(col[y+dy*.5|0]||[])[x+dx*.5|0]===1?.1:.5,s={x:x+dx*j,y:y+dy*j,dx,dy,fx,sp,dmg,foe,t:0,hit:new Set(),k:1,...o},to=o.to,m=o.from||[0,-62*(o.fs||1)];
  s.D=Math.max(.7,(to?Math.hypot(to.x-x,to.y-y):6)-j);const gx=sX(dx,dy),gy=sY(dx,dy),h=to?to===hero?58:48*(to.sc||1):55;let ax=m[0]-gx*j,ay=m[1]-gy*j;
