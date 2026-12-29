@@ -27,6 +27,7 @@ Then open http://localhost:8000.
 | `draw.js` | Drawing the world and effects |
 | `ui.js` | Menus, bank, forge, shop, start screen |
 | `net.js`, `supabase.js` | Accounts, online saves and the player market, and the Supabase library it uses (MIT) |
+| `privacy.html`, `delete-account.html` | Privacy policy, and deleting an account without opening the game |
 | `atlas.json`, `tiles.json` | Where each picture sits in its sheet |
 | `art/`, `snd/` | Pictures, sounds and music |
 
@@ -36,4 +37,4 @@ On its own web page the game signs players in, as a guest or with an email, and 
 
 ## Credits
 
-Much of the art, sound and music comes from the [Flare](https://flarerpg.org) project and its contributors, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Images were cropped, repacked, recolored and compressed, and sounds were converted to MP3. Those files, and the changed versions here, stay under that license. See [flare-credits.txt](flare-credits.txt) and the [per-file credits](https://github.com/flareteam/flare-game/wiki/Credits). The game's More menu lists the same credits.
+Much of the art, sound and music comes from the [Flare](https://flarerpg.org) project and its contributors, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Images were cropped, repacked, recolored and compressed, and sounds were converted to MP3. Those files, and the changed versions here, stay under that license. See [flare-credits.txt](flare-credits.txt) and the [per-file credits](https://github.com/flareteam/flare-game/wiki/Credits). The Credits page in the game's settings lists the same credits. Many icons, buttons and spell effects were made with AI image tools.
