@@ -83,7 +83,7 @@ function cast(k){if(recall(k))return true;if(hero&&hero.lan&&hero.lan.k==k&&runn
   shake=Math.max(shake,5);hitAll(near(hero,A.r))}
  else if(T=='drain'){graveArt();hero.drn={k,n,A,D,t:0,nx:.1,c:2+(n>2)+(n>4),L:near(hero,A.r+1).slice(0,2+(n>2)+(n>4)),lost:0};snd('potion',.9);snd('zgroan',.4)}
  else if(T=='bnova'){graveArt();hero.bnv={t:0,T:.55,D,A};snd('potion',.8);snd('roar',.35)}
- else if(T=='skulls'){graveArt();snd('shadow',.9);hero.skl={D,t:0,L:Array.from({length:A.c},(_,i)=>({i,w:hero.d,a:i*Math.PI*2/A.c,x:hero.x,y:hero.y,z:90,t:-.09*i,vx:0,vy:0,tr:[]}))}}
+ else if(T=='skulls'){graveArt();snd('shadow',.9);const N=Math.round(A.c+A.cr*(n-1));hero.skl={D,t:0,L:Array.from({length:N},(_,i)=>({i,w:hero.d,a:i*2.4,x:hero.x,y:hero.y,z:90,t:-.45/N*i-.05*(i/5|0),vx:0,vy:0,tr:[]}))}}
  else if(T=='scream'){graveArt();snd('shadow',1);snd('roar',.8);shake=Math.max(shake,10);waves.push({k:'scream',x:hero.x,y:hero.y,r:A.r,t:0,l:1.25});for(const f of near(hero,A.r)){const l=dist(f,hero)||1;hurt(f,D,(f.x-hero.x)/l,(f.y-hero.y)/l,{skill:1,shade:1});if(live(f)){stun(f,A.stun);f.cu=8;f.cuv=A.curse+A.curser*(n-1)}}}
  else if(T=='whirl'){hero.wh={t:0,n:0,D,r:A.r,turns:A.turns,d0:hero.d};hero.cd=A.turns*WHT+.1}
  else if(T=='cone'){const w=Math.atan2(dy,dx);hero.a='swing';hero.relT=.16;hero.rel=()=>{snd('swing',.9);snd('fireball',.5);shake=Math.max(shake,8);auraCone(w,A.r,D,A.kb)}}
