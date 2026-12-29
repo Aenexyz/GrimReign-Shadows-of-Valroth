@@ -92,6 +92,7 @@ const when=()=>kept.net?`Saved online ${Date.now()-kept.net<2500?'just now':Math
 NET.on=()=>on&&!!user;NET.guest=guest;NET.rpc=(f,a)=>timeout(rpc(f,a),12000);
 // the arena: the hero is saved and then stands still until the fight is over
 NET.hold=async()=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;return{p_key:P.key,p_sess:sess,p_mrev:mrev}};
+NET.sess=()=>sess;
 NET.free=r=>{if(r&&r.mrev!=null){mrev=r.mrev;rows[P.key]={...rows[P.key],mrev}}stop=false};
 NET.chan=(id,cb)=>{let up=false;const c=sb.channel('fight:'+id,{config:{private:true,broadcast:{self:false,ack:false}}});c.on('broadcast',{event:'m'},m=>cb(m.payload));Promise.resolve(sb.realtime.setAuth()).catch(()=>{}).then(()=>c.subscribe(s=>{up=s=='SUBSCRIBED'}));return{send:p=>{if(up)c.send({type:'broadcast',event:'m',payload:p})},leave:()=>{up=false;setTimeout(()=>sb.removeChannel(c),400)}}};
 NET.trade=async(f,a,take)=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;try{const{_gear,...q}=a,r=await NET.rpc(f,{p_key:P.key,p_sess:sess,p_mrev:mrev,...q});mrev=r.mrev;rows[P.key]={...rows[P.key],mrev};take(r);stop=false}

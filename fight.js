@@ -30,7 +30,10 @@ const atMarket=()=>{if(fl)return false;const y=Math.max(STALL.y-2.6,Math.min(STA
 // the market itself needs the server, so only the online version of the game opens it
 let arena=null;const atDuel=()=>!fl&&Math.hypot(DUEL.x-hero.x,DUEL.y-hero.y)<DUEL.r+.25,goArena=()=>{snd('metal',.5);if(arena)arena();else say('The arena opens in the online game',3000)};
 let market=null;const goMarket=()=>{snd('coins',.5);if(market)market();else say('The market opens in the online game',3000)};
-function press(){if(!running||over||trip||boxOpen())return;if(atMarket()){goMarket();release();return}if(atDuel()){goArena();release();return}if(atBoard()){snd('page',.8);panel('board');release();return}if(atAnvil()){snd('metal',.5);panel('forge');release();return}if(atBank()){snd('chest',.6);panel('bank');release();return}const c=chat();if(c){talk(c);release();return}if(!fl&&exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.2){panel('gate');release();return}if(!fl&&Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<2.4){panel('exped');release();return}swing()}
+// the floating buttons of the arena, the market and the dungeon appear once the hero has been to the real place
+const PLACES=[['duel','Arena',()=>Math.hypot(DUEL.x-hero.x,DUEL.y-hero.y)<2.2],['mkt','Market',()=>atMarket()||Math.hypot(STALL.sx-hero.x,STALL.sy-hero.y)<2.2],['dun','Dungeon',()=>exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.8]];
+function visits(){for(const[k,n,f]of PLACES)if(!P.seen[k]&&f()){P.seen[k]=1;say(n+' found',2200,'#ffd34a');snd('level',.35);hud();save()}}
+function press(){if(!running||over||trip||boxOpen())return;if(pv&&pvBagNear()){pvOpenBag();release();return}if(atMarket()){goMarket();release();return}if(atDuel()){goArena();release();return}if(atBoard()){snd('page',.8);panel('board');release();return}if(atAnvil()){snd('metal',.5);panel('forge');release();return}if(atBank()){snd('chest',.6);panel('bank');release();return}const c=chat();if(c){talk(c);release();return}if(!fl&&exit&&Math.hypot(exit.x-hero.x,exit.y-hero.y)<2.2){panel('gate');release();return}if(!fl&&Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<2.4){panel('exped');release();return}swing()}
 function swing(){if(hero.night||pv&&!pvFree())return;if(hero.home||hero.cd>0||hero.dash>0)return;hero.idle=0;const w=wep().rng,b=near(hero,w?9.5:(wep().reach||1.85)+.85)[0];if(b)hero.d=face(b.x-hero.x,b.y-hero.y);hero.aim=b;const as=S.as*(1+buff('as'));
  hero.a=w?w.a:'swing';hero.t=0;hero.rate=Math.max(1,as);hero.cd=(w?.6:.46)/as;hero.struck=false;snd(w?w.s:'swing',.45)}
 const fwd=()=>{const a=(hero.d-4)*Math.PI/4;let dx=Math.cos(a)/2+Math.sin(a),dy=Math.sin(a)-Math.cos(a)/2;const l=Math.hypot(dx,dy);return[dx/l,dy/l]};
@@ -493,6 +496,7 @@ function update(dt){
  for(const w of waves)w.t+=dt;waves=waves.filter(w=>w.t<w.l);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<.9);
  for(const s of sparks){s.t+=dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);if(s.z>0){s.x+=s.vx*dt;s.y+=s.vy*dt}}sparks=sparks.filter(s=>s.t<1.4);
+ if(!fl&&!over&&!pv)visits();
  if(!fl&&!over){const d=Math.hypot(exit.x-hero.x,exit.y-hero.y)<.62?'gate':Math.hypot(WILDS.x-hero.x,WILDS.y-hero.y)<.75?'exped':'';if(d&&d!=atDoor){atDoor=d;panel(d);return}if(!d)atDoor=''}
  fieldT-=dt;if(fl&&(fieldT<=0||!field)){field=flood(hero.x|0,hero.y|0);fieldT=.25;reveal()}
  if(over)hero.lan=null;hero.t+=dt;hero.cd-=dt;hero.inv-=dt;hero.pcd-=dt;hero.mcd-=dt;if(hero.shk>0)hero.shk-=dt;
