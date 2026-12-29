@@ -262,7 +262,7 @@ function weave(dt){if(barT>0)barT-=dt;if(hero.coT>0)hero.coT-=dt;if(hero.con&&(h
 // Static Charge: a heavy strike, and sparks that run over the floor to everyone near it
 function thunderclap(f){const x=f.x,y=f.y,D=dmgNow(),near1=near(f,2.5,0).filter(e=>e!==f),P0=[],to=(X,Y,d)=>{const n=Math.max(4,Math.round(d*4)),p=[[x,y]],a=Math.atan2(Y-y,X-x)+Math.PI/2;for(let i=1;i<=n;i++){const u=i/n,j=(i==n?0:R1(.5)-.25);p.push([x+(X-x)*u+Math.cos(a)*j,y+(Y-y)*u+Math.sin(a)*j])}P0.push(p)};
  for(const e of near1.slice(0,8))to(e.x,e.y,dist(e,f));const a0=R1(6.28),m=Math.max(3,7-near1.length);for(let i=0;i<m;i++){const a=a0+i*6.283/m+R1(.5),d=1.3+R1(1.2);to(x+Math.cos(a)*d,y+Math.sin(a)*d,d)}
- waves.push({k:'clap',x,y,p:P0,t:0,l:.75,s:R1(80)-40},{k:'ring',x,y,r:2.5,t:0,l:.4,c:'150,175,255'});burst('fx_thunderstrike',x,y,1.25,0,0,.34);bang(1);shake=Math.max(shake,11);
+ waves.push({k:'clap',x,y,p:P0,t:0,l:.75,s:R1(80)-40},{k:'ring',x,y,r:2.5,t:0,l:.4,c:'150,175,255'});burst('fx_thunderstrike',x,y,1.25,0,0,.34);bang(.8);shake=Math.max(shake,11);
  hurt(f,D*up(1,S.statc),0,0,{skill:1,fu:1});for(const e of near1){burst('fx_spark_blue',e.x,e.y,.8,20);hurt(e,D*.2,0,0,{skill:1,fu:1})}}
 // ---------- the ultimates ----------
 // Convergence: when the frost strikes, when the first lightning is aimed, how long a target is marked before it is struck, when the star appears, and when all is over
