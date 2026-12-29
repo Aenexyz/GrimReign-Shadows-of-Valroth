@@ -202,7 +202,7 @@ const up=(m,n)=>m*(1+.2*(n-1));
 const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 // numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
 // the Gravecaller's passives, most of them about the dead he calls
-const GR={leg:n=>.02+.01*n,tid:n=>.1+.05*n,tih:n=>.015+.005*n,offh:n=>.016+.004*n,hin:n=>.08+.03*n,hout:n=>.06+.02*n,bond:n=>.08+.04*n,soulm:n=>.01+.004*n,soul:n=>.15+.07*n,souls:8};
+const GR={leg:n=>.02+.01*n,hin:n=>.08+.03*n,hout:n=>.06+.02*n,price:n=>.15+.05*n,soulm:n=>.01+.004*n,soul:n=>.15+.07*n,souls:8};
 const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const pct2t=v=>String(Math.round(v*100)/100);
@@ -279,31 +279,28 @@ const CLASSES={
   circle:{n:'Perfect Circle',ic:29,b:2,t:3,pas0:{circle:.16},pas:{circle:.04},d:n=>`Every third skill costs no mana and is ready again ${16+4*n}% sooner.`},
   trine:{n:'Convergence',ic:'u4',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'trine'},d:n=>`Ice, storm and fire meet over your enemies within 5 meters. Frost strikes for ${pc(ug(2,n))} and freezes for 2 seconds, lightning falls 8 times for ${pc(ug(.6,n))}, and a star ends it for ${pc(ug(5,n))} damage.`}}},
  gravecaller:{n:'Gravecaller',main:'int',arm:'mage',wep:['wand','rod','staff','greatstaff'],hp:1.1,dmg:1.06,ic:27,blurb:'Never fights alone. The dead are patient, loyal and free.',start:{main:'wand'},trees:['Bone','Blood','Shade'],sk:{
-  raise:{n:'Raise skeleton',ic:12,b:0,t:0,mp:30,cd:20,act:{t:'summon',k:'skeleton',corpse:5,dur:15,durr:3,m:.9},d:n=>`Turn ${n>2?`up to ${1+(n>2)+(n>4)} nearby corpses`:'a nearby corpse'} into ${n>2?'skeletons that fight':'a skeleton that fights'} for ${15+3*(n-1)} seconds, ${pc(up(.9,n))} damage a hit. Each hit heals you for 10% of its damage.`},
-  might:{n:'Grave Legion',ic:31,b:0,t:1,pas:{minion:.1,legion:1},d:n=>`Your dead have +${10*n}% life and damage. Each of them deals another +${pct2(100*GR.leg(n))}% for every other one that stands, up to 5.`},
-  archer:{n:'Bone archer',ic:3,b:0,t:2,mp:20,cd:8,act:{t:'summon',k:'skeleton_archer',max:1,dur:45,m:.6,shot:'arrows'},d:n=>`Raise an archer that shoots for ${pc(up(.6,n))} damage. Up to ${1+(n>2)} at once.`},
-  army:{n:'Army of the dead',ic:27,b:0,t:3,mp:40,cd:28,act:{t:'summon',k:'zombie_ghost',max:4,all:1,dur:14,m:.8},d:n=>`Four shades fight for 14 seconds, ${pc(up(.8,n))} damage each.`},
-  drain:{n:'Blood drain',ic:5,b:1,t:0,mp:12,cd:4,act:{t:'strike',n:1,m:1.9,fx:'spark',heal:.35},d:n=>`Tear at up to ${n+1} enemies for ${pc(up(1.9,n))} damage and heal 35% of it.`},
-  pact:{n:'Crimson Tithe',ic:25,b:1,t:1,pas0:{ls:.004},pas:{ls:.002,tithe:1},d:n=>`Every hit of your dead heals them for ${pct2(100*GR.tid(n))}% of its damage and you for ${pct2(100*GR.tih(n))}%. Your own hits heal you for ${pct2(.4+.2*n)}%.`},
-  boil:{n:'Blood nova',ic:42,b:1,t:2,mp:20,cd:7,act:{t:'nova',r:3.4,m:2,fx:'spark',heal:.06},d:n=>`Burst for ${pc(up(2,n))} damage around you, healing 6% of it.`},
-  harvest:{n:'Final Offering',ic:45,b:1,t:3,pas:{offer:1},d:n=>`When one of your dead falls or its time runs out, it bursts for ${pc(up(.8,n))} damage within 2.5 meters and gives you back ${pct2(100*GR.offh(n))}% of your life.`},
-  hex:{n:'Hex bolts',ic:26,b:2,t:0,mp:12,cd:3.5,act:{t:'fan',n:2,m:1.1,fx:'plasmaball',sp:9,w:.2},d:n=>`Throw ${2+n} bolts, ${pc(up(1.1,n))} damage each.`},
-  lore:{n:'Haunting Touch',ic:17,b:2,t:1,pas:{haunt:1},d:n=>`Enemies struck by your dead, your Curse or your Dread are haunted for 4 seconds. They take ${pct2(100*GR.hin(n))}% more damage from you and your dead, and deal ${pct2(100*GR.hout(n))}% less.`},
-  curse:{n:'Curse',ic:21,b:2,t:2,mp:18,cd:12,act:{t:'nova',r:5,m:.5,fx:'spark',curse:.25,curser:.05},d:n=>`Nearby enemies take +${25+5*(n-1)}% damage for 8 seconds.`},
-  wraith:{n:'Wraith form',ic:20,b:2,t:3,mp:22,cd:18,act:{t:'buff',dur:7,def:.3,defr:.05,dmg:.2,dmgr:.05,spd:.25},d:n=>`For 7 seconds: +${20+5*(n-1)}% damage, ${30+5*(n-1)}% less damage taken, +25% speed.`},
+  // Bone: an army. Blood: life as a weapon, taken from others and paid with her own. Shade: ghosts and curses. The numbers that are more than a single stat are in GR
+  raise:{n:'Raise Skeleton',ic:12,b:0,t:0,mp:30,cd:20,act:{t:'summon',k:'skeleton',corpse:5,dur:15,durr:3,m:.9},d:n=>`Turn ${n>2?`up to ${1+(n>2)+(n>4)} nearby corpses`:'a nearby corpse'} into ${n>2?'skeletons that fight':'a skeleton that fights'} for ${15+3*(n-1)} seconds, ${pc(up(.9,n))} damage a hit. Each hit heals you for 10% of its damage.`},
+  marrow:{n:'Marrow Plate',ic:4,b:0,t:0,pas:{revive:.05},d:n=>`When one of your dead is struck down, it has a ${5*n}% chance to rise again with full life. Each can rise again only once.`},
+  shard:{n:'Bone Wall',ic:15,b:0,t:1,mp:18,cd:20,cdr:.75,act:{t:'wall',hp:100,dur:5,durr:1.5,hw:2.1},d:n=>`Raise a wall of bones with ${GOLDF(100*n)} life for ${pct2(5+1.5*(n-1))} seconds. It stops enemies and their shots until it is broken. Only your undead can walk through it.`},
+  might:{n:'Grave Legion',ic:31,b:0,t:2,pas:{minion:.1,legion:1},d:n=>`Your dead have +${10*n}% life and damage. Each of them deals another +${pct2(100*GR.leg(n))}% for every other one that stands, up to 5.`},
+  army:{n:'Army of the Dead',ic:27,b:0,t:3,mp:38,cd:35,act:{t:'summon',k:'zombie_ghost',max:4,all:1,dur:16,m:1,gate:1},d:n=>`Open the gate of the dead. Four shades step out and fight for 16 seconds, ${pc(up(1,n))} damage a hit.`},
+  archer:{n:'Bone Archer',ic:3,b:0,t:3,pas:{archer:1},d:n=>`Whenever you raise skeletons, ${n>3?'two bone archers rise':'a bone archer rises'} with them and ${n>3?'shoot':'shoots'} for ${pc(up(.5,n))} damage until they are gone.`},
+  drain:{n:'Blood Drain',ic:5,b:1,t:0,mp:12,cd:10,act:{t:'drain',m:2.4,dur:3,r:7,heal:.35},d:n=>`For 3 seconds streams of blood flow to you from up to ${2+(n>2)+(n>4)} enemies, ${pc(up(2.4,n))} damage each in all. You are healed for 35% of it. You can move and fight meanwhile.`},
+  hemo:{n:'Open Wounds',ic:14,b:1,t:0,pas:{hemo:1},d:n=>`Your Blood skills and your critical hits make enemies bleed for ${pc(up(.12,n))} damage each second for 5 seconds.`},
+  frenzy:{n:'Blood Frenzy',ic:11,b:1,t:1,mp:16,cd:25,act:{t:'buff',dur:8,as:.25,asr:.05,dmg:.15,dmgr:.05,cost:.1},d:n=>`Give 10% of the life you have left. For 8 seconds: +${25+5*(n-1)}% attack speed and +${15+5*(n-1)}% damage.`},
+  pact:{n:'Crimson Tithe',ic:25,b:1,t:2,pas0:{ls:.006},pas:{ls:.004,hp:.02},d:n=>`Your hits heal you for ${pct2(.6+.4*n)}% of their damage. +${2*n}% life.`},
+  boil:{n:'Blood Nova',ic:42,b:1,t:3,mp:34,cd:32,act:{t:'bnova',r:4,m:3.5,heal:.06},d:n=>`A circle of blood fills under you, then spikes of blood burst out within 4 meters for ${pc(up(3.5,n))} damage and heal you for 6% of it.`},
+  price:{n:'Blood Price',ic:45,b:1,t:3,pas:{price:1},d:n=>`When you do not have enough mana, a skill costs ${13-n}% of your life instead and deals ${pct2(100*GR.price(n))}% more damage.`},
+  hex:{n:'Haunting Skulls',ic:26,b:2,t:0,mp:12,cd:10,act:{t:'skulls',c:5,m:.8,r:9},d:n=>`Five ghost skulls hunt down your enemies, ${pc(up(.8,n))} damage each.`},
+  dusk:{n:'Soul Collector',ic:9,b:2,t:0,pas:{souls:1},d:n=>`Enemies that die within 8 meters leave you their souls. Each restores ${pct2(100*GR.soulm(n))}% mana. After 8 souls, your next attack skill deals ${pct2(100*GR.soul(n))}% more damage.`},
+  curse:{n:'Dread Curse',ic:21,b:2,t:1,mp:22,cd:20,act:{t:'scream',r:5,m:.8,stun:1.6,curse:.25,curser:.05},d:n=>`A horned skull screams. Enemies within 5 meters take ${pc(up(.8,n))} damage, freeze in fear for 1.6 seconds and are cursed: +${25+5*(n-1)}% damage taken for 8 seconds.`},
+  lore:{n:'Haunting Touch',ic:17,b:2,t:2,pas:{haunt:1},d:n=>`Enemies struck by your Shade skills are haunted for 4 seconds. They take ${pct2(100*GR.hin(n))}% more damage from you, and deal ${pct2(100*GR.hout(n))}% less.`},
+  wraith:{n:'Wraith Form',ic:20,b:2,t:3,mp:26,cd:30,act:{t:'buff',dur:8,def:.3,defr:.05,dmg:.2,dmgr:.05,spd:.25,touch:.35},d:n=>`Become a wraith for 8 seconds: +${20+5*(n-1)}% damage, ${30+5*(n-1)}% less damage taken, +25% speed. Whoever you touch takes ${pc(up(.35,n))} damage twice a second.`},
+  spread:{n:'Spreading Curse',ic:32,b:2,t:3,pas:{spread:1},d:n=>`When a cursed enemy dies, the curse leaps to the ${1+(n>1)+(n>3)} nearest within 5 meters and hits them for ${pc(up(.5,n))} damage.`},
   // ultimate: b 3 belongs to no branch, it opens once one branch is mastered. gu = shield of the hero, gur more a rank; cdr = seconds off a rank
   boneguard:{n:'Bone Guard',ic:'bg',b:3,t:4,ult:1,max:10,mp:40,cd:20,cdr:1,act:{t:'summon',ward:1,k:'bone_guard',m:2,gu:100,gur:100,dur:3,durr:4/9},d:n=>`For ${pct2(3+(n-1)*4/9)} seconds a giant Bone Guard floats around you, his ribs a shield that takes ${GOLDF(100*n)} damage for you. His scythe sweeps every enemy near you for ${pc(2)} damage. If the shield breaks first, he falls apart early.`,up:n=>`Lasts ${pct2(3+(n-1)*4/9)} seconds, shield ${GOLDF(100*n)}, ready again after ${21-n} seconds.`}}}};
 
-// second skill of a tier: this is what makes the branches split. Each class splits in different places.
-const FORK={
- gravecaller:{
-  // hp of the wall is for the whole wall, hw = half its width in tiles
-  shard:{n:'Bone wall',ic:'bx',b:0,t:0,mp:18,cd:20,cdr:.75,act:{t:'wall',hp:100,dur:5,durr:1.5,hw:2.1},d:n=>`Raise a wall of bones with ${100*n} life for ${pct2(5+1.5*(n-1))} seconds. It stops enemies and their shots until it is broken. Only your undead can walk through it.`,up:n=>`${100*n} life, stands for ${pct2(5+1.5*(n-1))} seconds, ready again after ${20-.75*(n-1)} seconds.`},
-  marrow:{n:'Marrow plate',ic:4,b:0,t:2,pas:{revive:.05},d:n=>`When one of your dead is struck down, it has a ${5*n}% chance to rise again with full life. Each can rise again only once.`},
-  thick:{n:'Shared Blood',ic:38,b:1,t:0,pas:{hp:.02,bond:1},d:n=>`+${2*n}% life. The nearest of your dead within 6 meters takes ${pct2(100*GR.bond(n))}% of the damage meant for you.`},
-  frenzy:{n:'Blood frenzy',ic:22,b:1,t:2,mp:18,cd:16,act:{t:'buff',dur:7,as:.25,asr:.05,dmg:.1,dmgr:.03},d:n=>`For 7 seconds: +${25+5*(n-1)}% attack speed, +${10+3*(n-1)}% damage.`},
-  dusk:{n:'Soul Collector',ic:43,b:2,t:0,pas:{souls:1},d:n=>`Enemies that die within 8 meters leave you their souls. Each restores ${pct2(100*GR.soulm(n))}% mana. After 8 souls, the next dead you call have +${pct2(100*GR.soul(n))}% life and damage.`},
-  dread:{n:'Dread',ic:6,b:2,t:2,mp:18,cd:10,act:{t:'nova',r:3.8,m:.8,fx:'spark',stun:1.6},d:n=>`Nearby enemies freeze in fear for 1.6 seconds and take ${pc(up(.8,n))} damage.`}}};
 Object.assign(CLASSES,{
  assassin:{n:'Assassin',main:'dex',arm:'assassin',wep:['twin','fangs','reds'],hp:1.12,dmg:1.02,ic:5,blurb:'Two short blades and no patience. Gone before the second drop lands.',start:{main:'twin'},trees:['Blades','Shadow','Venom'],sk:{
   // sh marks the shadow skills. The numbers that are more than a single stat are in AS
@@ -349,7 +346,6 @@ Object.assign(CLASSES,{
   titan:{n:'Titan’s Blood',ic:17,b:2,t:2,pas0:{hp:.2,titan:1},pas:{hp:.05},d:n=>`+${20+5*n}% life. When you fall below 30%, you gain another 10% until you have recovered.`},
   undying:{n:'Undying Fury',ic:12,b:2,t:3,pas:{undying:1},d:n=>`When you fall below 15% life you take ${pc(WA.undr(n))} less damage and regain 5% life each second for 5 seconds. Once every ${WA.und(n)} seconds.`},
   titanf:{n:'Barbarian’s Fury',ic:'u2',b:3,t:4,ult:1,max:10,mp:45,cd:60,cdr:2,act:{t:'ult',u:'fury'},d:n=>`For ${pct2(5+.334*(n-1))} seconds nothing can bring you below 1 life, and you attack 80% faster.`}}}});
-for(const c in FORK)Object.assign(CLASSES[c].sk,FORK[c]);
 const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#cfcadb',assassin:'#e0626e',warrior:'#e09a58'};
 const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Warbear in full armor: 40% less damage taken, and every 5 seconds it slams the ground for 150% damage within 3 meters.'];
 const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>(K.cd-(K.cdr||0)*(Math.max(1,n)-1))*(K.act&&K.act.trap&&S&&S.tcd?1-S.tcd:1),TOP=5,TIERREQ=[0,3,8,14];
