@@ -137,7 +137,7 @@ const anyPot=f=>{const r=Math.random();return[Math.random()<.65?'h':'m',r<Math.m
 const GRAVES=6,SLOT0=18,BANK0=42,ROWCOST=5,ROW1=1500,XBCOST=10,ROWMAX=12,slotsOf=(o=P)=>(o===P?SLOT0:BANK0)+6*((o===P?P.sl:P.bsl)||0),BOSSBS=.3,MINIBS=.15,stacks=(o=P)=>{const L=[];for(const w of'hm')for(let g=3;g;g--)if(o.pot[w][g])L.push(['p',w,g]);if(o.mats.rs)L.push(['m','rs']);if(o.mats.xb)L.push(['m','xb']);for(const k in GEMS)for(let g=3;g;g--)if((o.gems[k]||[])[g])L.push(['g',k,g]);THEMES.forEach((T,i)=>o.mats['t'+i]&&L.push(['m','t'+i]));MINITRO.forEach((T,i)=>o.mats['u'+i]&&L.push(['m','u'+i]));if(o.mats.f)L.push(['m','f']);if(o.mats.s)L.push(['m','s']);for(const k in RAW)if(o.mats[k])L.push(['m',k]);THEMES.forEach((T,i)=>o.mats[i]&&L.push(['m',String(i)]));return L},used=(o=P)=>o.bag.length+stacks(o).length;
 const GOLDF=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'k':String(Math.round(n));
 // ---------- saves: this browser at once, the account's private storage every little while ----------
-const KEY='hundred-below-',slots={};let netKeep=null,cloud=null,cloudT=0,cloudBusy=false,dirty=false;
+const KEY='hundred-below-',slots={};let netKeep=null,pv=null,cloud=null,cloudT=0,cloudBusy=false,dirty=false;
 function clean(s){if(!s||!CLASSES[s.cls])return null;
  // saves from before the three qualities had six: 1-2 become Chipped, 3-4 Flawed, 5-6 Polished
  const old=s.gv!==3,grade=g=>old?(g+1)>>1:Math.min(3,g);const C=CLASSES[s.cls],num=(v,d,a,b)=>Math.min(b,Math.max(a,Number.isFinite(+v)?+v:d));
@@ -175,7 +175,7 @@ function drop(k){try{localStorage.removeItem(KEY+k)}catch(e){}return inDb('readw
 async function dbSaves(){try{const got=await Promise.race([inDb('readonly',o=>o.getAllKeys()).then(async K=>Promise.all(K.map(async k=>[k,await inDb('readonly',o=>o.get(k))]))),new Promise(r=>setTimeout(()=>r([]),2500))]);let n=0;for(const[k,j]of got){if(!SAVEIDS.includes(k)||P&&P.key==k)continue;let s=null;try{s=clean(JSON.parse(j))}catch(e){}if(s&&(!slots[k]||s.ts>slots[k].ts)){s.key=k;slots[k]=s;try{localStorage.setItem(KEY+k,j)}catch(e){}n++}}if(n){seat();if(typeof fileCards=='function'&&!running)fileCards()}}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}}
 const keptText=()=>!kept.at?'This browser does not let the game save on this device.'+(cloud?' Your progress is saved online.':' Copy a save code below to keep your progress.'):`Saved on this device ${Date.now()-kept.at<2500?'just now':Math.round((Date.now()-kept.at)/1000)+' seconds ago'}${cloud?', and online':''}.`;
-function save(now){if(!P)return;P.ts=Date.now();slots[P.key]=P;dirty=true;keep(P.key,P);if(now)push()}
+function save(now){if(pv)return;if(!P)return;P.ts=Date.now();slots[P.key]=P;dirty=true;keep(P.key,P);if(now)push()}
 async function push(){if(!cloud||!dirty||cloudBusy||!P)return;cloudBusy=true;dirty=false;cloudT=0;try{await cloud.db.doc('data/users/'+cloud.id+'/'+P.key).set({save:JSON.stringify(P),ts:P.ts})}catch(e){dirty=true}cloudBusy=false}
 // a save has a key, where it is stored, and a place (pos) among the files on the opening screen. the oldest saves are stored under
 // the name of their class; every newer one under f0, f1 ...
@@ -206,7 +206,7 @@ const GUARDS=[{x:14.3,y:5.7,k:'town_guardl'},{x:19.1,y:5.7,k:'town_guardr'}],WIL
 const RISE={x:17.1,y:22.9,t:9};
 // the bank's chest
 // the players' market: the square at the south end. x, y: where its counter's front corner stands, s: where a customer stands
-const STALL={x:13.6,y:35.6,sx:14.6,sy:34.4};
+const STALL={x:13.6,y:35.6,sx:14.6,sy:34.4},DUEL={x:17.75,y:34.9,r:1.35}; // DUEL: the dueling circle in front of the stall
 const BANK={x:13.5,y:18.5},BOARD={x:16.5,y:16.5};
 // what blocks the way in town, as close to the pictures as possible: circles [x, y, r], measured from the middle of an object's square
 const SHAPE={r289:[[-.05,-.05,.48]],r281:[[-.05,.28,.22],[.03,-.30,.22]],r283:[[-.25,-.23,.45]],g98:[[-.08,-.19,.32]],g96:[[-.11,-.13,.36]],g103:[[-.05,-.01,.45]],g138:[[-.10,-.10,.15]],r285:[[-.11,-.11,.3]],r287:[[-.09,-.09,.25]],g128:[[-.10,-.05,.38]],g102:[[-.05,-.05,.48]],g252:[[-.09,-.06,.14]],g253:[[-.09,-.06,.14]],g254:[[-.09,-.06,.14]],g255:[[-.09,-.06,.14]]},
@@ -229,7 +229,7 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=42;const B=33;clearStage();col=gri
  // the cave down, in the north, and the gate out to the wilds, in the east
  for(let y=0;y<5;y++)for(let x=12;x<21;x++){obj[y][x]=0;if(y<4||x<15||x>18)col[y][x]=1;if(y<5&&!bg[y][x])bg[y][x]='g16'}col[4][12]=col[4][20]=0;
  for(let y=14;y<21;y++)for(let x=27;x<33;x++){if(y>14&&y<18){obj[y][x]=0;col[y][x]=x>31?1:0;bg[y][x]='g'+(32+(r()*10|0))}else if(y>17&&obj[y][x]){obj[y][x]=x>28?pickR(['g112','g113','g116']):0;col[y][x]=x>28?1:0}}
- exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3},{x:STALL.x+.2,y:STALL.y+.1,z:90,r:330,c:1},{x:STALL.x+.3,y:STALL.y-2.5,z:110,r:330,c:1},{x:16.8,y:35.6,z:190,r:380,c:1});
+ exit={x:16.5,y:4.7,town:1,on:1};lights.push({x:12.2,y:6.6,z:20,r:330,c:1},{x:9.6,y:20,z:20,r:430,c:1},{x:16.5,y:4.6,z:0,r:430,c:4},{x:29.7,y:15.4,z:190,r:260,c:1},{x:29.7,y:17.6,z:190,r:260,c:1});atDoor='';for(let y=18;y<30;y++)for(let x=12;x<23;x++)if(obj[y][x]&&Math.hypot(x+.5-RISE.x,y+.5-RISE.y)<4.4&&(!col[y][x]||'g240'<obj[y][x]&&obj[y][x]<'g256'))obj[y][x]=col[y][x]?pickR(['g112','g113','g116','g118']):0;lights.push({x:RISE.x,y:RISE.y,z:0,r:260,c:3},{x:STALL.x+.2,y:STALL.y+.1,z:90,r:330,c:1},{x:STALL.x+.3,y:STALL.y-2.5,z:110,r:330,c:1},{x:16.8,y:35.6,z:190,r:380,c:1},{x:DUEL.x,y:DUEL.y,z:0,r:300,c:1});
  obj[18][13]=obj[16][16]=0;for(const n of NPCS){n.wx=n.x+O+.5;n.wy=n.y+O+.5;posts.push([n.wx,n.wy,.26]);n.t=R1(4);n.face=n.d}
  // the squares of single objects open up, and a shape that fits the picture takes their place. Boxes are [x0, y0, x1, y1]
  for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const s=col[y][x]==2&&SHAPE[obj[y][x]];if(s){col[y][x]=0;for(const[a,b,r]of s)posts.push([x+.5+a,y+.5+b,r])}}

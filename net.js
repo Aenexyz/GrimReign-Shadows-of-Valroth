@@ -85,11 +85,15 @@ push=async function(){if(!on)return old.push();if(!dirty||cloudBusy||!P||stop)re
 const flush=async()=>{save();for(let i=0;i<20&&(dirty||cloudBusy);i++){await push();if(dirty||cloudBusy)await new Promise(r=>setTimeout(r,150))}};
 start=async function(c,first,nm,face){if(!on)return old.start(c,first,nm,face);stop=false;const have=filePos==null&&slots[c];sess=null;mrev=0;
  if(have&&rows[c]){let r;try{r=await timeout(rpc('open_hero',{p_key:c}),12000)}catch(e){sheet('off');return}if(!r.ok){delete slots[c];delete rows[c];forget(c);fileCards();return}
-  if(r.ts!=rows[c].ts||r.mrev!=rows[c].mrev){const s=clean(r.save);if(s){s.key=c;s.pos=slots[c].pos;slots[c]=s}}sess=r.sess;mrev=r.mrev}
+  if(r.ts!=rows[c].ts||r.mrev!=rows[c].mrev){const s=clean(r.save);if(s){s.key=c;s.pos=slots[c].pos;slots[c]=s}}NET.lost=r.lost;sess=r.sess;mrev=r.mrev}
  await old.start(c,first,nm,face);if(on&&P&&running){push();NET.enter()}};
 const when=()=>kept.net?`Saved online ${Date.now()-kept.net<2500?'just now':Math.round((Date.now()-kept.net)/1000)+' seconds ago'}.`:'Not saved online yet.';
 // one trade: save first, then let the server change the hero, then take over what it answers
 NET.on=()=>on&&!!user;NET.guest=guest;NET.rpc=(f,a)=>timeout(rpc(f,a),12000);
+// the arena: the hero is saved and then stands still until the fight is over
+NET.hold=async()=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;return{p_key:P.key,p_sess:sess,p_mrev:mrev}};
+NET.free=r=>{if(r&&r.mrev!=null){mrev=r.mrev;rows[P.key]={...rows[P.key],mrev}}stop=false};
+NET.chan=(id,cb)=>{let up=false;const c=sb.channel('fight:'+id,{config:{private:true,broadcast:{self:false,ack:false}}});c.on('broadcast',{event:'m'},m=>cb(m.payload));Promise.resolve(sb.realtime.setAuth()).catch(()=>{}).then(()=>c.subscribe(s=>{up=s=='SUBSCRIBED'}));return{send:p=>{if(up)c.send({type:'broadcast',event:'m',payload:p})},leave:()=>{up=false;setTimeout(()=>sb.removeChannel(c),400)}}};
 NET.trade=async(f,a,take)=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;try{const{_gear,...q}=a,r=await NET.rpc(f,{p_key:P.key,p_sess:sess,p_mrev:mrev,...q});mrev=r.mrev;rows[P.key]={...rows[P.key],mrev};take(r);stop=false}
  catch(e){stop=false;const m=e&&e.message;if(m=='taken'||m=='stale'){stop=true;running=false;sheet(m)}throw e}};
 // the page Save in the menu. Without save codes: a code could be used twice
