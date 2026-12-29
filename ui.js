@@ -64,8 +64,8 @@ function fade(c=''){const f=$('fade');f.style.background=c;f.style.transition='n
 
 // ===================== PANELS =====================
 let open='',arg=null,sel=null,dd=6,msg='';
-// the invite link of the Discord server. Empty: the button says it opens soon
-const DISCORD='',dcBtn=()=>`<button class="btn quiet dcb" data-a="dc"><i></i>Join our Discord</button>`;
+// the invite link of the Discord server
+const DISCORD='https://discord.gg/CCMe7wsXh',dcBtn=()=>`<button class="btn quiet dcb" data-a="dc"><i></i>Join our Discord</button>`;
 const TABS=[['gear','Inventory'],['skills','Skills'],['quests','Quests']],MENU=[['menu','Settings'],['ctrl','Controls'],['keep','Save'],['more','How to play'],['creds','Credits']],SHOPS={forge:'Bram’s forge',gems:'Snig’s wheel',store:'Tobias’s stall',brew:'Mira’s potions',gate:'Dungeon',exped:'Expedition',smelt:'Harl’s smelter',bank:'Bank',face:'Name and portrait',bstore:'Blood stone store',pass:'Season pass',spoils:'Your belongings',board:'Daily quests'};
 function panel(k,a){if(pv&&k!='pvend'&&k!='pvloot')return;if(k=='bag')k='gear';open=k;arg=a??null;msg='';stopStick();release();$('talk').hidden=true;$('pan').hidden=false;if(k=='gear')fresh=0;sel=null;render();$('body').scrollTop=0}
 function closePanel(){$('pan').hidden=true;open='';sel=null;if(P){calc();looks=dress();hud();save()}}
