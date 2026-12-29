@@ -155,6 +155,38 @@ const MAXSLOT=3,MAXCUT=2;
 const SOCK=[[.05,1,1],[.25,1,1],[.3,1,2],[.4,1,3],[.5,2,3]];
 // ---------- boss powers: every piece made with a boss's trophy has exactly one, from that boss ----------
 // [key, lowest, highest, text]. The rarity picks the part of the span: Common the lowest fifth, Legendary the highest. No span: always the same
+// ---------- powers of the second make: the one between the plain piece and the boss piece ----------
+// [key, lowest, highest, text, second number from Common to Legendary]. SECNOT: a piece that already has this stat never gets the power
+const SECU=[
+ ['s0',1,5,v=>`${v}% more critical chance`],
+ ['s1',1,3,(v,w)=>`Restores ${v}% of your life every ${w} seconds`,[20,10]],
+ ['s2',3,8,v=>`${v}% more life`],
+ ['s3',3,10,v=>`You take ${v}% less magic damage`],
+ ['s4',3,10,v=>`Keen Momentum: after every 4th attack the next one has ${v}% more critical chance`],
+ ['s5',1,1.5,(v,w)=>`Second Wind: after ${w} seconds without damage, restores ${v}% of your life every second`,[20,10]],
+ ['s6',20,40,(v,w)=>`Intimidating Presence: every 4 seconds, a ${v}% chance to scare off enemies within ${w} meters. Not bosses`,[1.5,3]],
+ ['s7',20,40,v=>`Deadly Precision: critical hits do ${v}% more damage`],
+ ['s8',2,8,v=>`Phantom Reflex: ${v}% more dodge`],
+ ['s9',10,30,v=>`Iron Constitution: critical hits do ${v}% less damage to you`],
+ ['s10',1,8,v=>`Bloodthirst: heals you for ${v}% of the damage you deal`],
+ ['s11',5,20,v=>`Executioner: ${v}% more damage to enemies below 30% life`],
+ ['s12',30,70,v=>`Counterattack: a ${v}% chance to strike back when you dodge`],
+ ['s13',20,40,v=>`Berserker’s Instinct: ${v}% more damage while your life is below 40%`],
+ ['s14',1,2,v=>`Unyielding: once per fight, a deadly hit leaves you with 1 life and unharmed for ${v} seconds`],
+ ['s15',5,10,v=>`Predator: ${v}% more critical chance against enemies above 80% life`],
+ ['s16',20,50,v=>`Crushing Force: every hit has a 15% chance to break through armor for ${v}% more damage`],
+ ['s17',3,8,v=>`Combat Rhythm: 3 attacks in a row give ${v}% attack speed for 4 seconds`],
+ ['s18',30,80,v=>`Arcane Surge: every 10th skill does ${v}% more damage`],
+ ['s19',10,20,v=>`Thorns: sends ${v}% of melee damage back to the attacker`],
+ ['s20',.5,2,v=>`Soul Harvest: killing an enemy restores ${v}% of your life`],
+ ['s21',15,40,v=>`Steadfast: stuns and slows on you end ${v}% sooner`],
+ ['s22',10,30,v=>`Critical Guard: a critical hit on you gives ${v}% more armor for 5 seconds`],
+ ['s23',1,3,v=>`Relentless: every hit in a row on the same enemy does ${v}% more damage, up to 5 times`]],
+ SECW=['axe','longbow','rod','staff','fangs','zwei'],SECNOT={s2:'hp',s8:'dodge',s17:'as'},FOECRIT=.05,
+ isSec=i=>i.v==1&&(hasV(i.s)||isMag(i))||i.s=='main'&&SECW.includes(i.b),
+ secOk=(i,k)=>!(k=='s14'&&i.q<3)&&!(k=='s0'&&i.b=='axe')&&!(SECNOT[k]&&(i.st||[]).some(a=>a[0]==SECNOT[k])),secFit=(i,k)=>isSec(i)&&SECU.some(u=>u[0]==k)&&secOk(i,k),
+ secHas=i=>SECU.map(u=>u[0]).filter(k=>secOk(i,k)),newS=i=>{const L=secHas(i);return[L[Math.random()*L.length|0],Math.floor(Math.random()*100)/100]},
+ oldS=i=>{let h=7;for(const c of i.s+i.b+JSON.stringify(i.st))h=(h*31+c.charCodeAt(0))>>>0;const L=secHas(i);return[L[h%L.length],(h>>>9)%100/100]};
 const UNIQ=[
  [['g0',1,5,v=>`Killing an enemy restores ${v}% of your life`],['g1',15,25,v=>`Killing an elite or a boss restores ${v}% of your life`],['g2',1,5,v=>`After 10 seconds without a fight, heals ${v} life a second`],['g3',10,15,v=>`${v} more armor while your life is full`],['g4',5,10,v=>`You take ${v}% less damage`],['g5',3,8,v=>`Every kill has a ${v}% chance to drop a potion`]],
  [['l0',.5,3,v=>`A deadly hit leaves you with 1 life and unharmed for ${v} seconds. Once every 10 minutes`],['l1',0,0,()=>'Below 20% life you take half damage for 5 seconds. Once a minute'],['l2',0,0,()=>'10% chance to rise again when you fall, with a skeleton at your side for 10 seconds. Once every 10 minutes'],['l3',5,12,v=>`Every kill has a ${v}% chance to raise a skeleton that fights for you for 10 seconds`]],
@@ -166,9 +198,9 @@ const UNIQ=[
  [['a0',6,14,v=>`${v}% chance that a skill is ready again at once`],['a1',3,8,v=>`Killing an enemy restores ${v}% of your mana`],['a2',8,16,v=>`Skills do ${v}% more damage while your mana is above 70%`],['a3',15,30,v=>`Every skill cast has a ${v}% chance to throw a magic bolt: 150% damage`]],
  [['b0',40,80,v=>`After running for 2 seconds your next hit does ${v}% more damage`],['b1',4,9,v=>`Every hit has a ${v}% chance to stun the enemy for 1 second`],['b2',10,20,v=>`${v}% more damage while your life is below 40%`],['b3',8,15,v=>`You run ${v}% faster`]],
  [['d0',4,15,v=>`Every skill cast has a ${v}% chance to summon a death knight. He fights for you for 10 seconds`],['d1',3,8,v=>`Every 10 seconds you absorb life from all enemies within 3 meters: 150% damage, and ${v}% of your life comes back`],['d2',10,25,v=>`Below 50% life, dark magic heals you for ${v}% of your life over 10 seconds. Once every 2 minutes`],['d3',5,12,v=>`Every hit has a ${v}% chance to add a sword wave: 250% damage to everything in front of you`]]],
- UQ=Object.fromEntries(UNIQ.flat().map(u=>[u[0],u])),BOSSW=['hammer','greatbow','greatstaff','reds','claymore'],
- uFits=(i,k)=>(i.v==2||i.s=='main'&&BOSSW.includes(i.b))&&UNIQ[i.t|0].some(u=>u[0]==k),
- uVal=it=>{const u=UQ[it.x[0]];return u[2]?Math.round((u[1]+(u[2]-u[1])*(it.q+it.x[1])/5)*10)/10:1},uText=it=>UQ[it.x[0]][3](uVal(it)),
+ UQ=Object.fromEntries([...UNIQ.flat(),...SECU].map(u=>[u[0],u])),BOSSW=['hammer','greatbow','greatstaff','reds','claymore'],
+ uFits=(i,k)=>secFit(i,k)||(i.v==2||i.s=='main'&&BOSSW.includes(i.b))&&UNIQ[i.t|0].some(u=>u[0]==k),
+ uVal=it=>{const u=UQ[it.x[0]];const v=u[1]+(u[2]-u[1])*(it.q+it.x[1])/5;return u[2]?u[1]>=10?Math.round(v):Math.round(v*10)/10:1},uVal2=it=>{const w=UQ[it.x[0]][4];return w?Math.round((w[0]+(w[1]-w[0])*(it.q+it.x[1])/5)*10)/10:0},uText=it=>UQ[it.x[0]][3](uVal(it),uVal2(it)),
  newU=t=>[UNIQ[t][Math.random()*UNIQ[t].length|0][0],Math.floor(Math.random()*100)/100],
  // boss gear from before there were powers gets one too, always the same for the same piece
  oldU=(t,st)=>{let h=7;for(const c of JSON.stringify(st))h=(h*31+c.charCodeAt(0))>>>0;return[UNIQ[t][h%UNIQ[t].length][0],(h>>>9)%100/100]};

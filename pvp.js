@@ -29,6 +29,7 @@ function pvOver(){const f=pv.op;if(pv.gone||!live(f)||f.hid)return;const x=sX(f.
 // ---------- what I do to him ----------
 function pvQ(e){pv.hq.push([++pv.hi,...e]);if(pv.hq.length>90)pv.hq.shift()}
 function pvHit(f,n,crit,o){pvQ(['d',n,crit?1:0,o.dot?1:0,f.pid||0,o.ally?1:0])}
+const pvMage=()=>pv.P&&CLASSES[pv.P.cls]&&CLASSES[pv.P.cls].arm=='mage'?1:0;
 function pvWall(n){pvQ(['w',Math.max(1,Math.round(n))])}
 const PVST=['st','fz','chl','slw','root','cf'];
 function pvMob(f,dt){f.t+=dt;if(!live(f))return;for(const k of['cu','hn','mk','wk','trp'])if(f[k]>0)f[k]-=dt;
@@ -39,10 +40,10 @@ function pvMob(f,dt){f.t+=dt;if(!live(f))return;for(const k of['cu','hn','mk','w
  for(const k in pv.dir){const o=h[k];if(o&&typeof o.t=='number')o.t=Math.max(0,o.t+pv.dir[k]*dt)}for(const b of h.buffs)b.t-=dt;for(const w of pv.waves)w.t+=dt;pv.waves=pv.waves.filter(w=>w.t<w.l)}
 // ---------- what he does to me ----------
 function pvTake(e){const[i,t,...a]=e;if(i<=pv.got)return;pv.got=i;if(over||!pv.go)return;
- if(t=='d'){const n=Math.max(0,Math.min(1e7,+a[0]||0))*pvRage(),al=a[3]&&allies.find(q=>q.pid===a[3]);if(a[3]){if(al&&live(al))wound(n,0,al);return}pv.dot=a[2];const h0=hero.hp;wound(Math.min(n,S.maxhp*.3)*(pv.dw>S.maxhp*.09?.4:1),a[2]||a[4]?0:pv.op,hero,pv.op);pv.dot=0;pv.dw=(pv.dw||0)+Math.max(0,h0-hero.hp)} // dw: life lost in about the last second. Whoever is being burst down takes less, so nobody dies in a few seconds
+ if(t=='d'){const n=Math.max(0,Math.min(1e7,+a[0]||0))*pvRage(),al=a[3]&&allies.find(q=>q.pid===a[3]);if(a[3]){if(al&&live(al))wound(n,0,al);return}pv.dot=a[2];pv.crit=a[1]&&!a[2]?1:0;magicIn=pvMage();const h0=hero.hp;wound(Math.min(n,S.maxhp*.3)*(pv.dw>S.maxhp*.09?.4:1),a[2]||a[4]?0:pv.op,hero,pv.op);pv.dot=pv.crit=magicIn=0;pv.dw=(pv.dw||0)+Math.max(0,h0-hero.hp)} // dw: life lost in about the last second. Whoever is being burst down takes less, so nobody dies in a few seconds
  else if(t=='w'){if(wall&&!wall.ow)crack(+a[0]||1)}
  else if(t=='k'){if(hero.inv>0&&hero.dash>0)return;pv.push=[+a[0]||0,+a[1]||0,Math.min(2.2,+a[2]||0)]}
- else if(t=='s')for(const k of PVST){const v=+a[0][k];if(!(v>0))continue;const m=Math.min(pvCap[k],v);if(k=='chl'||k=='slw'){pv.chl=Math.max(pv.chl||0,m);continue}if(k=='cf'){pv.cf=Math.max(pv.cf||0,m);continue}const im=k=='root'?'imr':'im';if(now<(pv[im]||0)&&!(k=='fz'&&now-pv.stAt<.05))continue; // no endless stuns: afterwards he is safe for a while
+ else if(t=='s')for(const k of PVST){const v=+a[0][k];if(!(v>0))continue;const m=Math.min(pvCap[k],v)*(k=='cf'?1:uShort());if(k=='chl'||k=='slw'){pv.chl=Math.max(pv.chl||0,m);continue}if(k=='cf'){pv.cf=Math.max(pv.cf||0,m);continue}const im=k=='root'?'imr':'im';if(now<(pv[im]||0)&&!(k=='fz'&&now-pv.stAt<.05))continue; // no endless stuns: afterwards he is safe for a while
   if(k=='root'){pv.root=m;pv.imr=now+m+3}else{pv.st=Math.max(pv.st||0,m);if(k=='st'){pv.stAt=now;pv.im=now+m+2.8;if(a[0].fz>0)pv.fz=m}else pv.fz=m;if(hero.lan)lanceStop();hero.chg=null;hero.rel=null}}}
 // after a minute and a half the circle gets angry: everybody takes more and more damage, so every fight ends
 const PVSUD=90,pvRage=()=>pv.t>PVSUD?1+(pv.t-PVSUD)/15:1;
