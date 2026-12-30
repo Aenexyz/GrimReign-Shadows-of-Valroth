@@ -36,7 +36,7 @@ function goal(){if(!P)return;if(pv){$('goal').textContent='';$('quest').textCont
 // everything a skill gives the hero for a while: [skill, seconds left, stacks]. Shown under the experience bar
 const BUFFSK={bfury:'titanf',rapid:'hunt',smoke:'snare2'};
 function buffsOn(){const T=sksOf(),L=hero.buffs.map(b=>[BUFFSK[b.k]||b.k,b.t,b.n]),add=(k,t,n)=>{if(t>0)L.push([k,t,n])},h=hero;
- if(h.veil)add(h.veil.mir?'deadfall':'veil2',h.veil.t);if(h.wind)add('wind2',h.wind.t);if(h.con)add('cond',h.con.t,h.con.n);if(h.orb)add('blades',h.orb.t);if(h.ds)add('divine',h.ds.t);if(h.ice)add('barr',h.ice.t);if(h.holy)add('holy',h.holy.t);if(h.dawn)add('dawn',h.dawn.T+6.1-h.dawn.t);if(h.yard)add('yard',h.yard.T-h.yard.t);add('renewal',h.ren);add('undying',h.und);add('unyield',h.uny);
+ if(h.blr)add('bloom',h.blr.t);if(h.veil&&!h.veil.blur)add(h.veil.mir?'deadfall':'veil2',h.veil.t);if(h.wind)add('wind2',h.wind.t);if(h.con)add('cond',h.con.t,h.con.n);if(h.orb)add('blades',h.orb.t);if(h.ds)add('divine',h.ds.t);if(h.ice)add('barr',h.ice.t);if(h.holy)add('holy',h.holy.t);if(h.dawn)add('dawn',h.dawn.T+6.1-h.dawn.t);if(h.yard)add('yard',h.yard.T-h.yard.t);add('renewal',h.ren);add('undying',h.und);add('unyield',h.uny);
  return L.filter(([k,t])=>T[k]&&t>0)}
 const BUFFEL=new Map;let buffWho=null;
 function buffBar(){const box=$('bfs');if(buffWho!==P){buffWho=P;BUFFEL.clear();box.textContent=''}const on=new Set;
