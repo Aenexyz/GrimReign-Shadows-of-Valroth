@@ -3,6 +3,7 @@
 // Runs in a hidden frame with its own copy of the game: a real hero with real gear and skills, moved by brain() instead of a thumb.
 // It draws nothing, plays no sound and saves nothing. pvp.js in the page above calls step() every frame and passes the messages.
 tick=()=>{};draw=()=>{};mini=()=>{};hud=()=>{};meters=()=>{};track=()=>{};audio=()=>{};snd=(o=>function(n,v){if(pv&&pv.go&&!/^(step|cloth|page|hurt)/.test(n))pv.sn.add(n)})();
+OPT.aim=1;
 const brainS={t:0,sk:1.2,turn:1,x:0,y:0,flee:0};
 function brain(dt){const b=brainS,o=pv.op;if(!pvFree()||!live(o)){joy.x=joy.y=0;hitting=false;return}
  b.t-=dt;b.sk-=dt;b.flee-=dt;const d=dist(o,hero),far=!!wep().rng,want=far?3.3:1.15,seen=!o.hid;

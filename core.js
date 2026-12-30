@@ -18,7 +18,7 @@ const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Pr
 const pic=n=>(load(n),img[n].i);
 // ---------- sound ----------
 // what the player chose in the menu. It belongs to the device, not to a hero
-const OPT={mus:10,fx:10,shake:1,nums:1,left:0,size:1,warn:1},OPTKEY='grimreign-options';
+const OPT={mus:10,fx:10,shake:1,nums:1,left:0,size:1,warn:1,aim:1},OPTKEY='grimreign-options';
 try{const o=JSON.parse(localStorage.getItem(OPTKEY)||'{}');for(const k in OPT)if(Number.isFinite(o[k]))OPT[k]=Math.max(0,Math.min(k=='mus'||k=='fx'?10:k=='size'?2:1,Math.round(o[k])))}catch(e){}
 let ac,mg=null,bufs={},tune='';const mus=new Audio();mus.loop=true;
 const SND='swing hurt herodie skhit skdie zhit zdie zgroan goblinhit goblindie antlionhit antliondie minotaurhit minotaurdie wyvernhit wyverndie gravehit gravedie metal cloth potion level loot step1 step2 shoot fireball ice shock heal roar coins page chest gate'.split(' ');
