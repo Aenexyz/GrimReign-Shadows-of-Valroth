@@ -142,7 +142,7 @@ const anyPot=f=>{const r=Math.random();return[Math.random()<.65?'h':'m',r<Math.m
 const GRAVES=6,SLOT0=18,BANK0=42,ROWCOST=5,ROW1=1500,XBCOST=10,ROWMAX=12,slotsOf=(o=P)=>(o===P?SLOT0:BANK0)+6*((o===P?P.sl:P.bsl)||0),BOSSBS=.3,MINIBS=.15,stacks=(o=P)=>{const L=[];for(const w of'hm')for(let g=3;g;g--)if(o.pot[w][g])L.push(['p',w,g]);if(o.mats.rs)L.push(['m','rs']);if(o.mats.xb)L.push(['m','xb']);for(const k in GEMS)for(let g=3;g;g--)if((o.gems[k]||[])[g])L.push(['g',k,g]);THEMES.forEach((T,i)=>['4','3','2','1',''].forEach(q=>o.mats['t'+i+q]&&L.push(['m','t'+i+q])));MINITRO.forEach((T,i)=>o.mats['u'+i]&&L.push(['m','u'+i]));if(o.mats.f)L.push(['m','f']);if(o.mats.s)L.push(['m','s']);for(const k in RAW)if(o.mats[k])L.push(['m',k]);THEMES.forEach((T,i)=>o.mats[i]&&L.push(['m',String(i)]));return L},used=(o=P)=>o.bag.length+stacks(o).length;
 const GOLDF=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'k':String(Math.round(n));
 // ---------- saves: this browser at once, the account's private storage every little while ----------
-const KEY='hundred-below-',slots={};let netKeep=null,netCode=null,pv=null,cloud=null,cloudT=0,cloudBusy=false,dirty=false;
+const KEY='hundred-below-',slots={};let netPals=null,netKeep=null,netCode=null,pv=null,cloud=null,cloudT=0,cloudBusy=false,dirty=false;
 function clean(s){if(!s||!CLASSES[s.cls])return null;
  // boss trophies from before they had a rarity were all as good as Rare
  if(!s.trq){const up=o=>{if(!o||!o.mats)return o;const m={};for(const k in o.mats)m[/^t\d$/.test(k)?k+'2':k]=o.mats[k];return{...o,mats:m}};s=up(s);s.bank=up(s.bank);s.run=up(s.run);if(Array.isArray(s.graves))s.graves=s.graves.map(up)}
