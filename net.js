@@ -128,8 +128,8 @@ const mAsk=async()=>{try{const r=await timeout(fetch(URL_+'/rest/v1/rpc/game_sta
 function mBoard(s){mShown=true;let b=$('maint');if(!b){b=document.createElement('div');b.id='maint';b.setAttribute('role','alert');$('app').append(b)}
  const t=s.back&&s.back*1000>Date.now()?new Date(s.back*1000):null,far=t&&t-Date.now()>72e6;b.innerHTML=`<div class="mi"><div class="mt"><h2>Under maintenance</h2><p>${esc(s.note||'We are working on the game. Your heroes are safe.')}</p>${t?`<p class="mb">Back around ${t.toLocaleString([],{...(far?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})}</p>`:''}<p>The game opens by itself when it is ready.</p></div></div>`}
 async function mLook(){clearTimeout(mNext);let wait=25000;const s=document.hidden&&!running?null:await mAsk();
- if(s){if(s.left==null){mSaid=0;if(mShown){location.reload();return}}
-  else if(s.left>0){if(running){const k=s.left>90?1:2;if(mSaid<k){mSaid=k;const m=Math.round(s.left/60);say(k==1?`The game closes for maintenance in ${m} minutes`:'The game closes for maintenance in a moment',6500,'#ffcf6a');snd('level',.5)}}wait=Math.min(wait,s.left*1000+800)}
+ if(s){NET.site=s.left==null?null:{...s,down:Date.now()+s.left*1000};if(s.left==null){mSaid=0;if(mShown){location.reload();return}}
+  else if(s.left>0){if(running){const k=s.left>1800?0:s.left>90?1:2;if(mSaid<k){mSaid=k;const m=Math.round(s.left/60);say(k==1?`The game closes for maintenance in ${m} minutes`:'The game closes for maintenance in a moment',6500,'#ffcf6a');snd('level',.5)}}wait=Math.min(wait,s.left*1000+800)}
   else if(running&&P&&typeof pv!='undefined'&&pv)wait=5000; // a fight is played to its end first
   else if(running&&P){try{mBoard(s);await timeout(flush(),9000)}catch(e){}stop=true;running=false;location.reload();return}
   else mBoard(s)}
@@ -235,6 +235,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  show()});
 // the way in: the stall in town and the button beside the store
 market=()=>{M.to=null;if(!NET.on()){say('The market opens in the online game',3000);return}M.ask=0;M.dd=M.sel=0;M.f='';M.er=M.ok='';M.gf=null;panel('market');if(M.t=='own')mine();else if(M.t=='buy')load()};
-NET.gifts=go=>{if(go&&!fl&&!trip){M.t='own';market()}else mine()};NET.giveTo=f=>{M.t='sell';market();M.to=f;M.ok='Tap what you want to give to '+esc_(f.name)+', then Gift.';show()};
+NET.deals=()=>({sold:(M.mine||[]).filter(l=>l.st=='sold').map(l=>({id:l.id,n:l.n,pay:l.pay,name:label(l.kind,l.kind=='gear'?fit(l.item)||l.item:l.item)})),back:(M.mine||[]).filter(l=>l.st=='back').length,gifts:M.gifts});NET.gifts=go=>{if(go&&!fl&&!trip){M.t='own';market()}else mine()};NET.giveTo=f=>{M.t='sell';market();M.to=f;M.ok='Tap what you want to give to '+esc_(f.name)+', then Gift.';show()};
 setInterval(()=>{if(NET.on()&&running&&!fl&&!trip&&!document.hidden&&!wait)mine()},90000);NET.enter=mine;
 })();
