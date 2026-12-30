@@ -14,7 +14,7 @@ const ORDER=[OA,OA,OA,OB,OB,OB,['feet','legs','hands','main','chest','head','off
 
 // ---------- loading ----------
 const img={};let atlas,tiles;
-const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Promise((r,j)=>{i.onload=()=>{p.i=i;r(i)};i.onerror=()=>j(new Error(n))}).catch(()=>{setTimeout(()=>{if(img[n]===p)delete img[n]},3000)});i.src='art/'+n+'.webp';return p};
+const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Promise((r,j)=>{i.onload=()=>{const go=()=>{p.i=i;r(i)};i.decode?i.decode().then(go,go):go()};i.onerror=()=>j(new Error(n))}).catch(()=>{setTimeout(()=>{if(img[n]===p)delete img[n]},3000)});i.src='art/'+n+'.webp';return p};
 const pic=n=>(load(n),img[n].i);
 // ---------- sound ----------
 // what the player chose in the menu. It belongs to the device, not to a hero
