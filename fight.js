@@ -187,10 +187,12 @@ function hurt(f,base,kx,ky,o={}){if(!live(f))return 0;const mine=!o.dot&&!o.ally
  if(mine&&!o.fu&&S.comb&&f.burn&&!(hero.coT>0)&&R1()<S.comb){hero.coT=1;snd('fireball',.6);burst('fx_blast',f.x,f.y,.6,-20);waves.push({k:'ring',x:f.x,y:f.y,r:2,t:0,l:.35,c:'255,120,40'});const D=dmgNow()*up(.6,S.combn);for(const e of near(f,2,0))if(e!==f)hurt(e,D,0,0,{skill:1,fu:1});if(f.hp>0){hurt(f,D,0,0,{skill:1,fu:1});if(!live(f))return n}}
  if(f.hp<=0)kill(f);else if(!o.dot){snd(f.snd+'hit',.45);if(!f.b&&!f.champ&&!f.pv&&f.a!=f.atk&&R1()<.6){f.a='hit';f.t=0}}return n}
 const rate=()=>auto?BAL.AUTO:1;
+// weaker monsters teach less: all of it up to 5 levels below the hero, then a tenth less for each level, nothing from 15 on
+const xpCut=d=>Math.max(0,Math.min(1,(15-d)/10));
 function kill(f){if(f.pv)return;f.a='die';f.t=0;if(hero.yard&&!over)claim(f);if(!over&&S.spread&&f.cu>0){f.cu=0;const L=near(f,5,0).sort((a,b)=>(a.cu>0)-(b.cu>0)||dist(a,f)-dist(b,f)).slice(0,1+(S.spread>1)+(S.spread>3));if(L.length)snd('shadow',.5);for(const e of L){e.cu=8;e.cuv=f.cuv;waves.push({k:'chop',x0:f.x,y0:f.y,e,t:0,l:.4,D:skillDmg()*up(.5,S.spread)})}}if(!over&&S.wildf&&f.burn){const L=near(f,4,0).filter(e=>!e.burn||e.burn.t<2).slice(0,2);for(const e of L){ignite(e,skillDmg()*up(.2,S.wildf),4);waves.push({k:'ember',x0:f.x,y0:f.y,x:e.x,y:e.y,t:0,l:.35})}}
  if(!over&&S.shatter&&(f.chl>0||f.fz>0)){const D=dmgNow()*up(.6,S.shatter);snd('ice',.6);burst('fx_freeze',f.x,f.y,1,-24);waves.push({k:'ring',x:f.x,y:f.y,r:2.5,t:0,l:.4,c:'150,220,255'});for(const e of near(f,2.5,0)){const l=dist(e,f)||1;hurt(e,D,(e.x-f.x)/l,(e.y-f.y)/l,{skill:1,fu:1,ally:1,clone:1})}}
  f.fz=f.st=0;snd(f.snd+'die');slain++;P.kills++;if(P.run)P.run.kills++;const ti=f.mt??themeOf(f.th),q=rate(),lucky=(p)=>R1()<p*q;
- if(P.level-f.th<20)gainXp(Math.max(trip?0:1,Math.round(BAL.xp(f.th)*(f.b?f.b.mini?6:14:f.champ?3.2:FOES[f.k].hp)*q+R1()*(trip?.9:0))));
+ const xk=xpCut(P.level-f.th);if(xk)gainXp(Math.max(trip?0:1,Math.round(BAL.xp(f.th)*(f.b?f.b.mini?6:14:f.champ?3.2:FOES[f.k].hp)*q*xk+R1()*(trip?.9*xk:0))));
  if(!over){const u=hero.buffs.find(b=>b.k=='unchain');if(u&&(u.more=(u.more||0)+1)<=5){u.t+=1;float(hero,'+1 second','#ff7a3a')}}
  if(S.feast&&!over){heal(S.maxhp*WA.feast(S.feast),1);const q=hero.buffs.find(b=>b.k=='feast'),c=Math.min(5,(q?q.n:0)+1);hero.buffs=hero.buffs.filter(b=>b!==q).concat({k:'feast',n:c,t:4,as:c*WA.feastas(S.feast)})}
  if(S.harvH&&!over&&poisoned(f)){heal(S.maxhp*S.harvH,1);hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.harvM)}
