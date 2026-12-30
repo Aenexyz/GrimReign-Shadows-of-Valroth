@@ -386,11 +386,12 @@ function doll(){const c=$('dc');if(!c||!c.width)return;const x=c.getContext('2d'
 
 // ===================== TALKING =====================
 let who=null;
-// Vesper takes blood stones to clear every skill. The first tap asks, so nobody pays by accident
-const RESPEC=10;
-function respec(n){const have=P.bs||0;if(!Object.values(P.sk).some(Boolean)){talk(n,'You have nothing to forget yet. Learn something first.');return}
- if(have<RESPEC){talk(n,`Forgetting takes blood stones, ${RESPEC} of them. You have ${have}.`);return}
- talk(n,`It takes ${RESPEC} blood stones, and you have ${have}. Every skill goes, and you get all your points back. Are you sure?`);const b=document.createElement('button');b.className='btn';b.textContent=`Pay ${RESPEC} blood stones`;b.onclick=()=>{if((P.bs||0)<RESPEC)return;P.bs-=RESPEC;P.sk={};P.bar=[];calc();snd('level',.7);save(1);panel('skills')};$('to').prepend(b)}
+// Vesper clears every skill: the first time for gold, after that for blood stones. The first tap asks, so nobody pays by accident
+const RESPEC=10,RESPEC1=1000;
+function respec(n){if(!Object.values(P.sk).some(Boolean)){talk(n,'You have nothing to forget yet. Learn something first.');return}
+ const one=!P.rsp,c=one?RESPEC1:RESPEC,w=one?'gold':'blood stones',have=()=>one?P.gold:P.bs||0;
+ if(have()<c){talk(n,`${one?'The first time':'Forgetting'} takes ${GOLDF(c)} ${w}. You have ${GOLDF(have())}.`);return}
+ talk(n,`${one?`The first time takes ${GOLDF(c)} gold. After that it is ${RESPEC} blood stones each time`:`It takes ${c} blood stones, and you have ${have()}`}. Every skill goes, and you get all your points back. Are you sure?`);const b=document.createElement('button');b.className='btn';b.textContent=`Pay ${GOLDF(c)} ${w}`;b.onclick=()=>{if(have()<c||!P.rsp!=one)return;if(one)P.gold-=c;else P.bs-=c;P.rsp=(P.rsp||0)+1;P.sk={};P.bar=[];calc();hud();snd('coins');snd('level',.7);save(1);panel('skills')};$('to').prepend(b)}
 function talk(n,line,got){who=n;stopStick();release();for(const k in keys)keys[k]=0;n.face=face(hero.x-n.wx,hero.y-n.wy);snd('page',.5);const q=quests().find(q=>q.npc==n),B=[];let t=line;
  $('tn').textContent=n.name;$('tr').textContent=n.role;
  let topped;if(!t&&q.tut&&q.on&&!q.done){topped=tutGive(1);if(topped.length){got=topped;save();hud()}t=(topped.length?'You lost it? It happens. Here, have some more. ':'')+tutSay(q.q.go)}
