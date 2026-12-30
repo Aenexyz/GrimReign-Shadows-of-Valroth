@@ -117,7 +117,7 @@ function pvBotWarm(){if(pvWarm)return;const w=pvWarm={fr:document.createElement(
 function pvBotOff(){if(pvWarm){pvWarm.fr.remove();pvWarm=null}}
 // learns skills the way a player does: mostly one branch, from the top down
 function pvLearn(Q){const o=[P,S,hero];P=Q;hero=null;try{P.sk={};const T=sksOf(),K=Object.keys(T),br=R1(3)|0;let n=P.level,g=0;while(n>0&&g++<600){const L=K.filter(k=>(P.sk[k]||0)<topOf(k)&&skOpen(k));if(!L.length)break;const M=L.filter(k=>T[k].b==br),A=(M.length&&R1()<.82?M:L),B=A.filter(k=>T[k].act),k=any(B.length&&R1()<.6?B:A);P.sk[k]=(P.sk[k]||0)+1;n--}
-  P.bar=K.filter(k=>P.sk[k]&&T[k].act&&!T[k].act.corpse).sort((a,b)=>(T[b].ult?9:0)+P.sk[b]+T[b].t*.4-(T[a].ult?9:0)-P.sk[a]-T[a].t*.4).slice(0,3)}finally{[P,S,hero]=o}return Q}
+  P.bar=K.filter(k=>P.sk[k]&&T[k].act&&!T[k].ult&&!T[k].act.corpse).sort((a,b)=>P.sk[b]+T[b].t*.4-P.sk[a]-T[a].t*.4).slice(0,3)}finally{[P,S,hero]=o}return Q}
 function pvBotChan(F,Q,cb,mine){pvBotWarm();const c={B:null,q:[],leave(){c.B=null},send(m){if(c.B)c.B.got(JSON.stringify(m))},step(dt){if(!c.B)return;try{c.B.step(dt)}catch(e){pv.berr=(pv.berr||0)+1;pv.bwhy=e}}};
  pvWarm.ok.then(B=>{if(pv!==mine)return;const me=JSON.parse(mine.back);B.start(JSON.stringify(Q),JSON.stringify({id:F.id,mode:'casual',side:1,foe:{...me,pid:pvPid}}),s=>{if(pv===mine)cb(JSON.parse(s))});c.B=B}).catch(()=>{});return c}
 // ---------- who is who ----------
