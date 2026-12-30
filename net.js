@@ -8,7 +8,7 @@ const URL_='https://uufeysxcqklwqwhhayar.supabase.co',KEY_='sb_publishable_UuJd4
 let sb=null,user=null,on=false,google=false,sess=null,mrev=0,stop=false,rows={};
 const old={keep,drop,push,wipe,cloudSaves,start},before={...slots},spot=k=>'grimreign-'+user.id+'-'+k;
 for(const k in slots)delete slots[k]; // saves from before accounts stay on the device, but do not enter the shared world
-const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error){if(error.message=='banned'&&mode!='del'&&mode!='ban'){stop=true;running=false;sheet('ban')}throw error}return data};
+const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error){if(error.message=='banned'&&mode!='del'&&mode!='ban'){stop=true;running=false;sheet('ban')}else if(error.message=='maintenance')setTimeout(mLook,50);throw error}return data};
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 
 // ---------- the sheet: sign in, account, and messages. It lies on its side like the rest of the game, so on a phone the game's own keyboard types into it ----------
@@ -120,6 +120,21 @@ netCode=()=>{const tell=(cm,ck)=>{if(open=='menu'){arg={...(arg||{}),cm,ck};rend
 netKeep=()=>on?`<p>${when()} The game saves by itself.</p><h3>Account</h3><p>${guest()?'You are playing as a guest. If this browser is cleared, your heroes are gone. Add an email to keep them.':'Signed in as '+esc(user.email||'your Google account')+'.'}</p><div class="bt"><button class="btn quiet sm" data-net="acct">${guest()?'Save my account':'Account'}</button><button class="btn quiet sm" data-net="del">Delete account</button></div><p class="dim"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>`:'';
 // the premium pass is for sale only once payments work
 $('pan').addEventListener('click',e=>{const b=on&&e.target.closest('[data-a]');if(b&&(b.dataset.a=='pp'||b.dataset.a=='load')){e.stopImmediatePropagation();e.preventDefault();say('The premium pass is not for sale yet',2600)}},true);
+
+// ---------- maintenance: the Command Center closes the game. Everybody gets a warning, the hero is saved, and the title screen shows a board until it opens again ----------
+let mShown=false,mSaid=0,mNext=0;
+css.textContent+=`#maint{position:absolute;inset:0;z-index:70;overflow:hidden;background:#050304}#maint .mi{--w:max(100cqw,284cqh);position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:1322/744;transform:translate(-50%,-50.8%);background:url(art/maint.webp) center/100% 100%}#maint .mt{position:absolute;left:33.2%;right:32.8%;top:33.5%;bottom:32.5%;display:grid;align-content:center;justify-items:center;gap:calc(var(--w)*.0085);text-align:center;color:#3a2413}#maint h2{margin:0;font:700 calc(var(--w)*.031)/1.05 var(--goth);color:#4a1710}#maint p{margin:0;text-wrap:balance;font-size:max(14px,calc(var(--w)*.0152));line-height:1.28;font-weight:500;overflow-wrap:anywhere}#maint .mb{font-weight:800;color:#5d1c12}`;
+const mAsk=async()=>{try{const r=await timeout(fetch(URL_+'/rest/v1/rpc/game_state',{method:'POST',headers:{apikey:KEY_,'content-type':'application/json'},body:'{}'}),8000);return r.ok?await r.json():null}catch(e){return null}};
+function mBoard(s){mShown=true;let b=$('maint');if(!b){b=document.createElement('div');b.id='maint';b.setAttribute('role','alert');$('app').append(b)}
+ const t=s.back&&s.back*1000>Date.now()?new Date(s.back*1000):null,far=t&&t-Date.now()>72e6;b.innerHTML=`<div class="mi"><div class="mt"><h2>Under maintenance</h2><p>${esc(s.note||'We are working on the game. Your heroes are safe.')}</p>${t?`<p class="mb">Back around ${t.toLocaleString([],{...(far?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})}</p>`:''}<p>The game opens by itself when it is ready.</p></div></div>`}
+async function mLook(){clearTimeout(mNext);let wait=25000;const s=document.hidden&&!running?null:await mAsk();
+ if(s){if(s.left==null){mSaid=0;if(mShown){location.reload();return}}
+  else if(s.left>0){if(running){const k=s.left>90?1:2;if(mSaid<k){mSaid=k;const m=Math.round(s.left/60);say(k==1?`The game closes for maintenance in ${m} minutes`:'The game closes for maintenance in a moment',6500,'#ffcf6a');snd('level',.5)}}wait=Math.min(wait,s.left*1000+800)}
+  else if(running&&P&&typeof pv!='undefined'&&pv)wait=5000; // a fight is played to its end first
+  else if(running&&P){try{mBoard(s);await timeout(flush(),9000)}catch(e){}stop=true;running=false;location.reload();return}
+  else mBoard(s)}
+ clearTimeout(mNext);mNext=setTimeout(mLook,wait)}
+mLook();document.addEventListener('visibilitychange',()=>{if(!document.hidden)mLook()});
 
 const local=()=>{on=false;Object.assign(slots,before);return old.cloudSaves()};
 cloudSaves=async function(){let S=null;try{S=await timeout(fetch(URL_+'/auth/v1/settings',{headers:{apikey:KEY_}}).then(r=>r.ok?r.json():null),8000)}catch(e){}
