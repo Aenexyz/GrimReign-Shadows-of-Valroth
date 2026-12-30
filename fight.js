@@ -190,7 +190,7 @@ const rate=()=>auto?BAL.AUTO:1;
 function kill(f){if(f.pv)return;f.a='die';f.t=0;if(hero.yard&&!over)claim(f);if(!over&&S.spread&&f.cu>0){f.cu=0;const L=near(f,5,0).sort((a,b)=>(a.cu>0)-(b.cu>0)||dist(a,f)-dist(b,f)).slice(0,1+(S.spread>1)+(S.spread>3));if(L.length)snd('shadow',.5);for(const e of L){e.cu=8;e.cuv=f.cuv;waves.push({k:'chop',x0:f.x,y0:f.y,e,t:0,l:.4,D:skillDmg()*up(.5,S.spread)})}}if(!over&&S.wildf&&f.burn){const L=near(f,4,0).filter(e=>!e.burn||e.burn.t<2).slice(0,2);for(const e of L){ignite(e,skillDmg()*up(.2,S.wildf),4);waves.push({k:'ember',x0:f.x,y0:f.y,x:e.x,y:e.y,t:0,l:.35})}}
  if(!over&&S.shatter&&(f.chl>0||f.fz>0)){const D=dmgNow()*up(.6,S.shatter);snd('ice',.6);burst('fx_freeze',f.x,f.y,1,-24);waves.push({k:'ring',x:f.x,y:f.y,r:2.5,t:0,l:.4,c:'150,220,255'});for(const e of near(f,2.5,0)){const l=dist(e,f)||1;hurt(e,D,(e.x-f.x)/l,(e.y-f.y)/l,{skill:1,fu:1,ally:1,clone:1})}}
  f.fz=f.st=0;snd(f.snd+'die');slain++;P.kills++;if(P.run)P.run.kills++;const ti=f.mt??themeOf(f.th),q=rate(),lucky=(p)=>R1()<p*q;
- gainXp(Math.max(trip?0:1,Math.round(BAL.xp(f.th)*(f.b?f.b.mini?6:14:f.champ?3.2:FOES[f.k].hp)*q+R1()*(trip?.9:0))));
+ if(P.level-f.th<20)gainXp(Math.max(trip?0:1,Math.round(BAL.xp(f.th)*(f.b?f.b.mini?6:14:f.champ?3.2:FOES[f.k].hp)*q+R1()*(trip?.9:0))));
  if(!over){const u=hero.buffs.find(b=>b.k=='unchain');if(u&&(u.more=(u.more||0)+1)<=5){u.t+=1;float(hero,'+1 second','#ff7a3a')}}
  if(S.feast&&!over){heal(S.maxhp*WA.feast(S.feast),1);const q=hero.buffs.find(b=>b.k=='feast'),c=Math.min(5,(q?q.n:0)+1);hero.buffs=hero.buffs.filter(b=>b!==q).concat({k:'feast',n:c,t:4,as:c*WA.feastas(S.feast)})}
  if(S.harvH&&!over&&poisoned(f)){heal(S.maxhp*S.harvH,1);hero.mp=Math.min(S.maxmp,hero.mp+S.maxmp*S.harvM)}
@@ -216,14 +216,16 @@ function kill(f){if(f.pv)return;f.a='die';f.t=0;if(hero.yard&&!over)claim(f);if(
 function arrive(b,x,y,th){const m=foe(b.k,x,y,th,b);m.awake=true;foes.push(m);bossRef=m;if(b.pf)paint(b.pf,x,y,2.6,1);else burst('fx_blast',x,y,1.5,-20);snd('roar',.8);shake=Math.max(shake,10);say(b.name,3400,b.mini?'#ffb070':'#ff6a55');hud();return m}
 function popMini(){mb.out=1;const F=flood(hero.x|0,hero.y|0);let P0=[];for(let k=0;k<N*N;k++)if(F[k]>3&&F[k]<8&&free(k%N+.5,(k/N|0)+.5,.4))P0.push(k);const k=P0.length?any(P0):(exit.y|0)*N+(exit.x|0);arrive(mb.b,k%N+.5,(k/N|0)+.5,fl)}
 // one random piece the hero's class can use: weapon, armour or accessory
-function randomGear(t,l,Q){let r=R1(),q=0;while(q<4&&(r-=Q[q])>=0)q++;const z=R1(),W=cls().wep,s=z<.28?'main':z<.5?any(['ring','amulet']):any(['head','chest','hands','legs','feet'].concat(['knight','mage'].includes(cls().arm)?['off']:[])),mg=s=='off'&&cls().arm=='mage';return mk(s=='main'?any(W):mg?any(['book','orb']):s,s,t,l,q,(mg||hasV(s))&&R1()<.25?1:0)}
+const OTHERDROP=.2; // how much of the gear that monsters drop is weapon or armor for another class
+function dropped(t,l,Q){if(R1()>=OTHERDROP)return randomGear(t,l,Q);const me=P.cls;P.cls=any(Object.keys(CLASSES).filter(c=>c!=me));try{let it;do it=randomGear(t,l,Q);while(it.s=='ring'||it.s=='amulet');return it}finally{P.cls=me}}
+function randomGear(t,l,Q){let r=R1(),q=0;while(q<4&&(r-=Q[q])>=0)q++;const z=R1(),W=forgeW(P.cls),s=z<.28?'main':z<.5?any(['ring','amulet']):any(['head','chest','hands','legs','feet'].concat(['knight','mage'].includes(cls().arm)?['off']:[])),mg=s=='off'&&cls().arm=='mage';return mk(s=='main'?any(W):mg?any(['book','orb']):s,s,t,l,q,(mg||hasV(s))&&R1()<.25?1:0)}
 // gear from ordinary monsters: Common, or Uncommon one time in four. Up to which level, then the chance; expeditions a quarter of it.
 const NORMGEAR=[[10,.04],[20,.05],[35,.06],[1e9,.07]],gearChance=l=>NORMGEAR.find(t=>l<=t[0])[1]*S.drop*(trip?.25:1);
-function foeGear(f){if(R1()>=gearChance(f.th))return;const t=Math.min(themeOf(P.deep),themeOf(f.th));toss(f,'gear',1,randomGear(t,Math.max(t*10+1,Math.min(t*10+10,f.th)),[.75,.25,0,0,0]))}
+function foeGear(f){if(R1()>=gearChance(f.th))return;const t=Math.min(themeOf(P.deep),themeOf(f.th));toss(f,'gear',1,dropped(t,Math.max(t*10+1,Math.min(t*10+10,f.th)),[.75,.25,0,0,0]))}
 function luckRing(f){const R=LUCKQ.find(r=>f<=r[0]);if(!R)return null;let r=R1(),q=0;while(q<3&&(r-=R[1][q])>=0)q++;return{b:'luck',s:'ring',t:themeOf(f),l:Math.max(1,f),q,st:luckSt(q),u:0,so:[]}}
 function dropLuck(f){if(trip||f.th>20||R1()>=LUCKDROP[f.b?f.b.mini?1:2:0]*S.drop)return;toss(f,'gear',1,luckRing(f.th))}
 function dropDoran(f){if(trip||R1()>=DORAN.drop*S.drop)return;const R=DORAN.q.find(r=>f.th<=r[0]);if(!R)return;let r=R1(),q=R[1].findIndex(x=>x>0);while(q<4&&(r-=R[1][q])>=0)q++;toss(f,'gear',1,{b:'doran',s:'amulet',t:themeOf(f.th),l:Math.max(1,f.th),q,st:doranSt(q),u:0,so:[]})}
-function dropGear(f,first){const D=GEARDROP[(trip?'trip':'')+(trip?f.b.mini?'Mini':'Boss':f.b.mini?'mini':'boss')],n=trip?+(R1()<D.n*S.drop):D.n+(first?1:0)+(f.b.mini&&R1()<.25*S.drop?1:0),t=Math.min(themeOf(P.deep),themeOf(f.th)),l=Math.max(t*10+1,Math.min(t*10+10,f.th));for(let i=0;i<n;i++)toss(f,'gear',1,randomGear(t,l,D.q))}
+function dropGear(f,first){const D=GEARDROP[(trip?'trip':'')+(trip?f.b.mini?'Mini':'Boss':f.b.mini?'mini':'boss')],n=trip?+(R1()<D.n*S.drop):D.n+(first?1:0)+(f.b.mini&&R1()<.25*S.drop?1:0),t=Math.min(themeOf(P.deep),themeOf(f.th)),l=Math.max(t*10+1,Math.min(t*10+10,f.th));for(let i=0;i<n;i++)toss(f,'gear',1,dropped(t,l,D.q))}
 // gems from ordinary monsters: up to which floor, then the chance of a Chipped, Flawed and Polished one. Your luck raises them.
 const GEMT=[[20,.05,0,0],[30,.07,.03,0],[50,.08,.05,0],[70,.10,.07,.03],[1e9,.15,.10,.05]],TRIPGEM=.25; // an expedition uses the row of its area's level, at a quarter of the chance
 const gemRow=f=>{const l=trip?AREAS[trip.a].lv:f;return GEMT.find(t=>l<=t[0])};
