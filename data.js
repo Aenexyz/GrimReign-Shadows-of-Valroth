@@ -47,7 +47,7 @@ const ARMORCOST={head:[6,3],chest:[12,6],hands:[5,3],legs:[8,4],feet:[6,3]},ARMO
  ARMOREXTRA=['cu2 hi4 si2 cu3 hi2','fe2 bh4 hi2 fe3 si2','am2 ch4 si2 sc3 ch2','ru2 ci4 hi2 ci3 bh2','di2 di4 si2 si3 wo2','ru2 ob4 am2 ob3 ch2','co2 sc4 si2 sc3 bh2','ru2 my4 ru2 ob3 co2','di2 sc4 bh2 di3 bh2','co2 my4 ru2 di3 ob2'].map(r=>r.split(' ').map(q=>[q.slice(0,2),+q.slice(2)]));
 // ---------- recipes ----------
 // every class has three weapons and three versions of each armor piece in every area. armor costs the same for all classes.
-// version 1 is the plain one, 2 the class's own better make, 3 takes something from the area's boss
+// version 1 is the plain one, 2 the class's own better make and takes a trophy of any mini boss, 3 takes something from the area's boss
 const ARMORX2=['si2 cu3 cu2 hi2 wo2','hi2 fe3 si2 si2 bh2','ch2 sc3 am2 si2 am2','ci2 ru2 bh2 bh2 ci2','si2 wo3 wo2 di2 si2','am2 ch3 ob2 am2 ob2','bh2 co2 sc2 bh2 si2','my2 ru3 ob2 co2 ru2','sc2 di3 si2 sc2 si2','ru2 di3 ob2 co2 di2'].map(r=>r.split(' ').map(q=>[q.slice(0,2),+q.slice(2)])),
  // the other materials of the three weapons, area by area; some come from earlier floors
  WEPX=Object.fromEntries(Object.entries({
@@ -63,7 +63,7 @@ const ARMORX2=['si2 cu3 cu2 hi2 wo2','hi2 fe3 si2 si2 bh2','ch2 sc3 am2 si2 am2'
  ACCX={ring:['cu2 si2','fe2 si2','am2 ch2','ci2 ru2','di2 si2','ob2 am2','co2 sc2','my2 ru2','di2 cu2','ob2 ru2'],amulet:['si2 wo2','hi2 bh2','sc2 am2','ru2 ci2','wo2 di2','am2 ru2','sc2 co2','ru2 co2','bh2 sc2','co2 my2']},ACCN={ring:['ring','lucky ring','signet'],amulet:['amulet','hero’s amulet','pendant']},
  hasV=s=>!!(ARMORCOST[s]||ACCX[s]),
  // the materials besides the area's own and scrap
- extras=(c,s,b,t,v)=>{const i=ARMORX.indexOf(s);if(s=='main'){const w=Math.max(0,forgeW(c).indexOf(b)),X=WEPX[WEPKIND[c]||'steel'][t][w];return w==2?[...X,['t'+t,1]]:X}const as=isMag({b})?{book:'amulet',orb:'ring'}[b]:s,Q=ACCX[as]&&ACCX[as][t].split(' ').map(q=>[q.slice(0,2),+q.slice(2)]);if(i<0&&!Q)return[];const[k,n]=Q?Q[0]:ARMOREXTRA[t][i];return!v?[[k,n]]:v==1?[[k,Math.ceil(n*1.5)],Q?Q[1]:ARMORX2[t][i]]:[[k,n*2],['t'+t,1]]};
+ extras=(c,s,b,t,v)=>{const i=ARMORX.indexOf(s);if(s=='main'){const w=Math.max(0,forgeW(c).indexOf(b)),X=WEPX[WEPKIND[c]||'steel'][t][w];return w==2?[...X,['t'+t,1]]:X}const as=isMag({b})?{book:'amulet',orb:'ring'}[b]:s,Q=ACCX[as]&&ACCX[as][t].split(' ').map(q=>[q.slice(0,2),+q.slice(2)]);if(i<0&&!Q)return[];const[k,n]=Q?Q[0]:ARMOREXTRA[t][i];return!v?[[k,n]]:v==1?[[k,Math.ceil(n*1.5)],Q?Q[1]:ARMORX2[t][i],...(isMag({b})?[]:[['u'+t,1]])]:[[k,n*2],['t'+t,1]]};
 // recipes open one by one: the floor of each area on which Bram learns the piece, or later if a material turns up later. version 3 opens when the boss is beaten
 // the third weapon and every version 3 are made with the boss's own material
 const needsBoss=(c,s,b,v)=>v==2||s=='main'&&forgeW(c).indexOf(b)==2;

@@ -108,9 +108,8 @@ NET.hold=async()=>{await flush();if(dirty||cloudBusy||stop)throw new Error('netw
 NET.sess=()=>sess;
 NET.free=r=>{if(r&&r.mrev!=null){mrev=r.mrev;rows[P.key]={...rows[P.key],mrev}}stop=false};
 NET.chan=(id,cb)=>{let up=false;const c=sb.channel('fight:'+id,{config:{private:true,broadcast:{self:false,ack:false}}});c.on('broadcast',{event:'m'},m=>cb(m.payload));Promise.resolve(sb.realtime.setAuth()).catch(()=>{}).then(()=>c.subscribe(s=>{up=s=='SUBSCRIBED'}));return{send:p=>{if(up)c.send({type:'broadcast',event:'m',payload:p})},leave:()=>{up=false;setTimeout(()=>sb.removeChannel(c),400)}}};
-// the line of a player: news from the server and words from friends. What is said on it is not kept anywhere
+// the line of a player: the server says on it that there is something new
 NET.line=(pid,on)=>{const c=sb.channel('pm:'+pid,{config:{private:true,broadcast:{self:false,ack:false}}});for(const k in on)c.on('broadcast',{event:k},m=>{try{on[k](m.payload)}catch(e){}});let gone=false;Promise.resolve(sb.realtime.setAuth()).catch(()=>{}).then(()=>{if(!gone)c.subscribe()});return()=>{gone=true;sb.removeChannel(c)}};
-NET.tell=async(pid,event,payload)=>{const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw new Error('network');const r=await timeout(fetch(URL_+'/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:KEY_,Authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({messages:[{topic:'pm:'+pid,event,payload,private:true}]})}),8000);if(!r.ok)throw new Error('network')};
 NET.trade=async(f,a,take)=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;try{const{_gear,...q}=a,r=await NET.rpc(f,{p_key:P.key,p_sess:sess,p_mrev:mrev,...q});mrev=r.mrev;rows[P.key]={...rows[P.key],mrev};take(r);stop=false}
  catch(e){stop=false;const m=e&&e.message;if(m=='taken'||m=='stale'){stop=true;running=false;sheet(m)}throw e}};
 // codes: the server knows them and pays each one once for an account
