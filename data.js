@@ -85,8 +85,11 @@ const MINIS=[
  {name:'Venomspine',k:'venom_antlion',sp:2.5,sc:1.9,snd:'antlion',vol:'spit'},{name:'Sir Morrow the Hollow',k:'abyss_knight',sp:2.2,sc:1.5,snd:'sk',rush:1}].map(b=>({...b,mini:1,h:.42,m:.86}));
 // what each boss (t0 to t9, named in THEMES) and each mini boss (u0 to u9) leaves behind, and how often. pictures: art/troph.webp
 const MINITRO=['Splitjaw’s tusk','Mother Husk’s spore sac','Pale Widow’s silk','Rusk’s insignia','Cindertooth’s horn','Frostmaw’s ice fang','Grinning Idol’s stone eye','Ashen Choir’s ember cinder','Venomspine’s barb','Sir Morrow’s abyss shard'],TRODROP={boss:.5,mini:.25,trip:1},
- isTro=k=>/^[tu]\d$/.test(k),troName=k=>k[0]=='u'?MINITRO[k[1]]:THEMES[k[1]].tro,troAt=k=>+k[1]+(k[0]=='u'?10:0),troFrom=k=>(k[0]=='u'?MINIS:BOSSES)[k[1]].name,
- troOf=b=>b.mini?'u'+MINIS.findIndex(q=>q.name==b.name):'t'+BOSSES.findIndex(q=>q.name==b.name);
+ isTro=k=>/^(u\d|t\d[1-4]?)$/.test(k),
+ // what a boss leaves has a rarity: t3 is Common, t31 Uncommon up to t34 Legendary. What Bram makes with it takes over that rarity, one time in five a better one
+ TROODDS=[.7,.15,.07,.05,.03],TROUP=.2,troQ=k=>k[0]=='t'?+k[2]||0:0,troLuck=()=>{let r=Math.random(),q=0;while(q<4&&(r-=TROODDS[q])>=0)q++;return q},troMake=q=>Math.min(4,q+(Math.random()<TROUP?1:0)),
+ troName=k=>k[0]=='u'?MINITRO[k[1]]:RAR[troQ(k)][0]+' '+THEMES[k[1]].tro,troAt=k=>+k[1]+(k[0]=='u'?10:0),troFrom=k=>(k[0]=='u'?MINIS:BOSSES)[k[1]].name,
+ troOf=b=>b.mini?'u'+MINIS.findIndex(q=>q.name==b.name):'t'+BOSSES.findIndex(q=>q.name==b.name)+(troLuck()||'');
 // gear from bosses. odds: Common, Uncommon, Rare, Epic, Legendary. n: how many pieces, or the chance of one on an expedition
 // treasure chests: from which floor, the chance that a floor has one, and the rarity of the piece inside
 const CHESTS=[[50,.30,[.30,.25,.25,.10,.10]],[1,.10,[.50,.30,.10,.08,.02]]],chestRow=f=>CHESTS.find(c=>f>=c[0]);
@@ -250,7 +253,7 @@ const GEMS={
 const GEMCOL=k=>['ruby','topaz','sapphire','emerald','amethyst','diamond'].indexOf(k.replace(/\d/,''));
 // a random gem: every kind equally likely, then one of its effects
 const anyGem=n=>{const K=Object.keys(GEMS);n=n||K.filter(k=>!/\d/.test(k))[Math.random()*6|0];const L=K.filter(k=>GEMS[k].n==GEMS[n].n);return L[Math.random()*L.length|0]};
-const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?4:o.k=='gem'?o.g:0,lootC=o=>o.k=='bs'?'#ff5a5a':RAR[lootQ(o)][1];
+const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?troQ(o.i):o.k=='gem'?o.g:0,lootC=o=>o.k=='bs'?'#ff5a5a':RAR[lootQ(o)][1];
 const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 
 // ===================== CLASSES =====================
