@@ -277,12 +277,12 @@ const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3
 // growth of an ultimate, ten ranks
 const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
-const KN={fort:30,ward:.02,wards:5,wardT:10,echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
+const KN={ret:[0,100,300,500,500,500],retk:n=>1+.125*(n-1),rett:n=>30-2.5*(n-1),fort:30,ward:.02,wards:5,wardT:10,echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
  knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Crusade'],sk:{
   // pas0 is given once with the first rank, pas with every rank. A passive that is only a count (echo, unyield, divine) is worked out in fight.js
   cleave:{n:'Whirlwind',ic:26,b:0,t:0,mp:14,cd:10,act:{t:'whirl',turns:3,r:2.6,m:1},d:n=>`Spin three times with your weapon, hitting everything near you for ${pc(up(1,n))} damage each turn. You can move while you spin.`},
-  mastery:{n:'Weapon Mastery',ic:1,b:0,t:1,pas0:{dmg:.05},pas:{dmg:.05},d:n=>`+${5+5*n}% damage.`},
+  mastery:{n:'Retribution',ic:1,b:0,t:1,pas:{retri:1},d:n=>`Stores the damage you take. Once it reaches ${KN.ret[n]}, a shockwave hits everything within 1 meter around you for ${pct2(KN.retk(n)*100)}% of the stored damage. Ready again after ${pct2(KN.rett(n))} seconds. Damage you take in the meantime is stored too.`},
   echo:{n:'Aura Echo',ic:32,b:0,t:1,pas:{echo:1},d:n=>`Every fourth swing sends out a small wave of aura for ${pc(KN.echo(n))} damage.`},
   aslash:{n:'Aura Slash',ic:46,b:0,t:2,mp:28,cd:25,act:{t:'cone',r:4.6,m:2.5,kb:3},d:n=>`Slash a wave of aura forward in a cone. It deals ${pc(up(2.5,n))} damage and throws enemies back 3 meters. Bosses hold their ground.`},
   blades:{n:'Circle of Blades',ic:40,b:0,t:3,mp:32,cd:24,act:{t:'orbit',r:2.4,m:.3,dur:8},d:n=>`${['','Three','Three','Four','Four','Five'][n]} swords of aura circle you for 8 seconds and cut whatever they touch for ${pc(up(.3,n))} damage.`},
