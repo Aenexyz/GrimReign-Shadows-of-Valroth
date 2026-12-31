@@ -31,7 +31,7 @@ const BOSSES=[
  {name:'Valroth, the Digging King',pf:'abyss',k:'boss_vharoth',sp:2.2,sc:1.4,v:1,snd:'minotaur',rush:1,vol:'plasmaball',ring:1,call:'void_imp',slam:6,king:1}];
 // the painted effects each boss's own skill needs
 // the Crypt Warden's red circles: an ice sword drops out of the dark and bursts where it lands. ISWT: seconds it falls
-const ISWT=.56,iceSword=z=>z.pf=='steel'&&!z.mine&&z.by&&z.by.b&&z.by.b.own=='guard';
+const ISWT=.56,ISWS=.24,iceSword=z=>z.pf=='steel'&&!z.mine&&z.by&&z.by.b&&z.by.b.own=='guard';
 const OWNART={rubble:['quake'],graves:['grave'],dig:['tox'],breath:['ice'],guard:['steel'],rows:['fire'],blink:['arc'],split:['quake'],brood:['tox'],wail:['grave'],whirl:['steel'],leap:['fire'],icering:['ice'],stoneskin:['quake'],embers:['fire'],sting:['tox'],step:['abyss']};
 // ---------- raw materials: name and place in art/mats.webp; then where they turn up, and how often ----------
 const RAW={wo:['Wood',3],hi:['Raw hide',4],cu:['Copper ore',5],fe:['Iron ore',6],si:['Animal sinew',7],am:['Raw amber',8],sc:['Monster scales',9],bh:['Beast hide',10],my:['Mythril ore',11],di:['Dark iron',12],co:['Monster core',13],ch:['Chitin carapace',14],ob:['Obsidian shard',15],ci:['Cold iron',16],ru:['Runestone',17]};
