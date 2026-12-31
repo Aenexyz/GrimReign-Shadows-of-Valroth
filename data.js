@@ -128,9 +128,9 @@ const WEAPONS={
  staff:{n:'Staff',cls:'mage',note:'Balanced venom bolts',m:1.03,as:1,rng:{a:'swing',fx:'spit',k:.7,sp:10,s:'shock'},look:rep(['staff',10])},
  greatstaff:{n:'Greatstaff',cls:'mage',note:'Slow, wide bursts',m:1.22,as:.74,rng:{a:'swing',fx:'plasmaball',k:.7,sp:9,s:'shock',aoe:2},look:rep(['greatstaff',10])},
  // blades: one hand each, right or left. with one in each hand every swing lands twice. bl: row in art/blades.webp, len: metres. two-handed swords: long reach, wide arc
- twin:{n:'Shortsword',cls:'assassin',note:'1.5 attacks a second',m:1.25,as:.69,bl:0,len:.58,look:rep(['shortsword',10])},
- fangs:{n:'Venom dagger',cls:'assassin',note:'1.8 attacks a second, poisons',m:1.25,as:.828,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
- reds:{n:'Bloodletter',cls:'assassin',note:'2 attacks a second, +4% critical chance',m:1.25,as:.92,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
+ twin:{n:'Shortsword',cls:'assassin',note:'1.5 attacks a second',m:.98,as:.69,bl:0,len:.58,look:rep(['shortsword',10])},
+ fangs:{n:'Venom dagger',cls:'assassin',note:'1.8 attacks a second, poisons',m:.89,as:.828,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
+ reds:{n:'Bloodletter',cls:'assassin',note:'2 attacks a second, +4% critical chance',m:1.02,as:.92,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, hits the hardest',m:1.8,as:.6,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
