@@ -128,9 +128,9 @@ const WEAPONS={
  staff:{n:'Staff',cls:'mage',note:'Balanced venom bolts',m:1.03,as:1,rng:{a:'swing',fx:'spit',k:.7,sp:10,s:'shock'},look:rep(['staff',10])},
  greatstaff:{n:'Greatstaff',cls:'mage',note:'Slow, wide bursts',m:1.22,as:.74,rng:{a:'swing',fx:'plasmaball',k:.7,sp:9,s:'shock',aoe:2},look:rep(['greatstaff',10])},
  // blades: one hand each, right or left. with one in each hand every swing lands twice. bl: row in art/blades.webp, len: metres. two-handed swords: long reach, wide arc
- twin:{n:'Shortsword',cls:'assassin',note:'Fast',m:.86,as:1.42,bl:0,len:.58,look:rep(['shortsword',10])},
- fangs:{n:'Venom dagger',cls:'assassin',note:'Fast, poisons',m:.78,as:1.42,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
- reds:{n:'Bloodletter',cls:'assassin',note:'+4% critical chance',m:.92,as:1.2,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
+ twin:{n:'Shortsword',cls:'assassin',note:'Fast',m:.98,as:1.12,bl:0,len:.58,look:rep(['shortsword',10])},
+ fangs:{n:'Venom dagger',cls:'assassin',note:'Fast, poisons',m:.89,as:1.12,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
+ reds:{n:'Bloodletter',cls:'assassin',note:'+4% critical chance',m:1.02,as:1,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, hits the hardest',m:1.8,as:.6,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
@@ -270,7 +270,7 @@ const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
 // numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
 // the Gravecaller's passives, most of them about the dead he calls
 const GR={leg:n=>.02+.01*n,hin:n=>.08+.03*n,hout:n=>.06+.02*n,price:n=>.15+.05*n,soulm:n=>.01+.004*n,soul:n=>.15+.07*n,souls:8};
-const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
+const AS={gdN:n=>3+n,gdC:n=>32-2*n,gdM:.5,omC:n=>22-2*n,mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const pct2t=v=>String(Math.round(v*100)/100);
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),vigor:n=>.1+.05*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
@@ -377,6 +377,7 @@ Object.assign(CLASSES,{
   blades6:{n:'Blade Tempest',ic:23,b:0,t:0,mp:14,cd:15,act:{t:'tempest',r:4.4,m:.8},d:n=>`Six spinning blades fly out around you. Each cuts every enemy in its path for ${pc(up(.8,n))} damage.`},
   precise:{n:'Lethal Precision',ic:16,b:0,t:0,pas0:{crit:.06},pas:{crit:.02},d:n=>`+${6+2*n}% critical chance.`},
   mark:{n:'Death Mark',ic:6,b:0,t:1,mp:12,cd:20,act:{t:'mark'},d:n=>`Mark one enemy for 6 seconds. It takes ${pc(AS.mark(n))} more damage from you, and your critical hits on it deal ${pc(AS.markc(n))} more.`},
+  omen:{n:'Raven’s Omen',ix:20,b:0,t:1,pas:{omen:1},d:n=>`Every ${AS.omC(n)} seconds a random enemy near you is marked. Your next hit on it is a sure critical hit.`},
   instinct:{n:'Deadly Instinct',ic:5,b:0,t:2,pas0:{cd:.2},pas:{cd:.1},d:n=>`+${20+10*n}% critical damage.`},
   execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Leap out of the shadows at one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
   merc:{n:'Merciless Executioner',ic:12,b:0,t:3,pas0:{merc:.19},pas:{merc:.06},d:n=>`Your skills and critical hits deal ${19+6*n}% more damage to enemies below 30% life.`},
@@ -384,6 +385,7 @@ Object.assign(CLASSES,{
   affin:{n:'Shadow Affinity',ic:13,b:1,t:0,pas0:{spd:.085,shadow:.09},pas:{spd:.015,shadow:.06},d:n=>`+${pct2(8.5+1.5*n)}% run speed, +${9+6*n}% damage with shadow skills.`},
   veil2:{n:'Shadow Veil',ic:29,b:1,t:1,mp:16,cd:20,act:{t:'veil',dur:4,durr:.5,sh:1},d:n=>`Enemies cannot see you for ${pct2(4+.5*(n-1))} seconds. Your next attack is a sure critical hit for ${pc(AS.veil(n))} damage or more, and ends the veil.`},
   silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{fresh:.19,invis:.15},pas:{fresh:.06,invis:.05},d:n=>`+${19+6*n}% damage to enemies above 70% life, +${15+5*n}% damage while invisible.`},
+  gdag:{n:'Spectral Daggers',ix:19,b:1,t:2,pas:{gdag:1},d:n=>`${AS.gdN(n)} ghostly daggers circle you. When you attack, they fly at your target one after another, each for ${pc(AS.gdM)} damage. New ones appear ${AS.gdC(n)} seconds after the last one has struck.`},
   phantom:{n:'Phantom Strike',ic:20,b:1,t:3,mp:26,cd:25,act:{t:'clones',r:9,m:1,dur:4,sh:1},d:n=>`Two shadow clones attack your target together for 4 seconds, once each second, for ${pc(up(1,n))} damage each. They go for a marked enemy first.`},
   linger:{n:'Lingering Shadow',ic:27,b:1,t:3,pas:{linger:1},d:n=>`A shadow skill leaves a shadow that cuts nearby enemies for ${pc(up(.5,n))} damage each second for 3 seconds. Once every 8 seconds.`},
   venblade:{n:'Venomous Blades',ic:38,b:2,t:0,mp:14,cd:18,act:{t:'buff',dur:8,durr:.5,coat:.2,coatr:.03},d:n=>`For ${pct2(8+.5*(n-1))} seconds your attacks and skills poison enemies for ${20+3*(n-1)}% damage each second for 5 seconds. Stacks up to 5 times.`},
