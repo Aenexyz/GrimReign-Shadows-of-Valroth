@@ -23,10 +23,10 @@ const BOSSES=[
  {name:'The Gravelord',own:'graves',pf:'grave',k:'boss_gravelord',sp:1.7,sc:1.7,v:.94,m:.85,snd:'z',call:'grave_fiend',slam:3},
  {name:'The Burrow Queen',own:'dig',pf:'tox',k:'boss_queen',sp:1.9,sc:1.4,v:1.07,m:.78,snd:'antlion',vol:'spit',call:'antlion_small',fx:'tox'},
  {name:'Rimewing',own:'breath',pf:'ice',k:'wyvern_water',sp:2.1,sc:1.75,v:1.72,snd:'wyvern',vol:'icicle',a:'cast',slam:3,fx:'ice'},
- {name:'The Crypt Warden',own:'guard',pf:'steel',k:'skeleton_knight_boss',sp:1.9,sc:1.5,v:1.05,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
+ {name:'The Crypt Warden',own:'guard',pf:'steel',k:'skeleton_knight_boss',sp:1.9,sc:1.5,v:1.08,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
  {name:'Cinderwing',own:'rows',pf:'fire',k:'wyvern_fire',sp:2.2,sc:1.75,v:1.77,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
  {name:'Rotmaw',pf:'tox',k:'boss_rotmaw',sp:2.2,sc:1.75,v:1.77,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4,cloud:1},
- {name:'The Hollow Magus',own:'blink',pf:'arc',k:'skeleton_mage_high_boss',sp:1.7,sc:1.45,v:1.05,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
+ {name:'The Hollow Magus',own:'blink',pf:'arc',k:'skeleton_mage_high_boss',sp:1.7,sc:1.45,v:1.13,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
  {name:'Asterion, the Minotaur',pf:'quake',k:'minotaur',sp:2.1,sc:1.65,v:1,snd:'minotaur',rush:1,slam:4,fx:'bull',quake:1},
  {name:'Valroth, the Digging King',pf:'abyss',k:'boss_vharoth',sp:2.2,sc:1.4,v:1.24,snd:'minotaur',rush:1,vol:'plasmaball',ring:1,call:'void_imp',slam:6,king:1}];
 // the painted effects each boss's own skill needs
