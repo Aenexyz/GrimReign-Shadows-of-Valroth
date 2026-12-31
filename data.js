@@ -287,7 +287,7 @@ const CLASSES={
   aslash:{n:'Aura Slash',ic:46,b:0,t:2,mp:28,cd:25,act:{t:'cone',r:4.6,m:2.5,kb:3},d:n=>`Slash a wave of aura forward in a cone. It deals ${pc(up(2.5,n))} damage and throws enemies back 3 meters. Bosses hold their ground.`},
   blades:{n:'Circle of Blades',ic:40,b:0,t:3,mp:32,cd:24,act:{t:'orbit',r:2.4,m:.3,dur:8},d:n=>`${['','Three','Three','Four','Four','Five'][n]} swords of aura circle you for 8 seconds and cut whatever they touch for ${pc(up(.3,n))} damage.`},
   relent:{n:'Relentless',ic:10,b:0,t:3,pas:{relent:.2},d:n=>`Each kill makes all your skills ready ${n==5?'1 second':pct2(.2*n)+' seconds'} sooner.`},
-  smash:{n:'Shield Smash',ic:39,b:1,t:0,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,fx:'smash',stun:1.2},d:n=>`Slam your shield into the ground for ${pc(up(1.3,n))} damage and stun nearby enemies for 1.2 seconds.`},
+  smash:{n:'Shield Smash',ic:39,b:1,t:0,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,fx:'smash',stun:1.2},d:n=>`Jump up and slam your shield into the ground for ${pc(up(1.3,n))} damage and stun nearby enemies for 1.2 seconds.`},
   iron:{n:'Iron Fortress',ic:4,b:1,t:1,pas0:{arm:.07},pas:{arm:.08},d:n=>`+${7+8*n}% armor.`},
   parry:{n:'Perfect Guard',ic:17,b:1,t:1,pas:{parry:.04},d:n=>`${4*n}% chance to block a blow or shot completely. Whoever struck you up close takes ${pc(KN.parry)} damage back.`},
   ashield:{n:'Aura Shield',ic:15,b:1,t:2,mp:18,cd:15,act:{t:'buff',dur:5,durr:.5,armf:50,armfr:35,block:1},d:n=>`For ${pct2(5+.5*(n-1))} seconds a shield floats around you. It blocks every projectile and gives ${50+35*(n-1)} armor.`},

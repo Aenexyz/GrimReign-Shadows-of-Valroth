@@ -74,7 +74,10 @@ function release1(){const f=hero.rel;hero.rel=null;if(f&&!over)f()}
 // corpses the Gravecaller can still use, nearest first
 const bodies=r=>foes.filter(f=>f.a=='die'&&!f.used&&f.t>.5&&dist(f,hero)<r).sort((a,b)=>dist(a,hero)-dist(b,hero));
 const corpseT=()=>P.cls=='gravecaller'?16:8;
-function cast(k){if(pv&&!pvFree()||hero&&hero.stn>0)return false;if(pv&&pv.sil>0&&!(hero.chg&&hero.chg.k==k)){if(!auto&&sksOf()[k])float(hero,'Silenced','#d9d4e6');return false}if(recall(k))return true;if(hero&&hero.lan&&hero.lan.k==k&&running&&!over){if(hero.lan.t>.3)lanceStop();return true}if(hero&&hero.chg&&running&&!over&&!(boxOpen()&&!(auto&&fl))){if(hero.chg.k!=k)return false;if(hero.chg.t>.25)loose();return true}if(!running||over||hero.home||!k||!P.sk[k]||boxOpen()&&!(auto&&fl)||cool[k]>0||hero.dash>0||hero.wh||hero.jump||hero.hop||hero.night||!fl)return false;const K=sksOf()[k],n=P.sk[k],A=K.act,M=A.m?up(A.m,n):0;let D=skillDmg()*M*(A.sh?1+S.shadow:1);
+// Shield Smash: he crouches, jumps and drives the shield into the ground. SMT: seconds until it lands. A stun in the air ends it
+const SMT=.46;
+function smashing(dt){const j=hero.sma;j.t+=dt;hero.a='swing';hero.struck=true;hero.t=j.t<.12?.05:j.t<SMT*.68?.15:j.t<SMT?.25:.35;hero.rate=1;if(!hero.rel&&j.t<SMT-.06||j.t>SMT+.2){hero.sma=null;hero.a='stance';hero.t=0}}
+function cast(k){if(pv&&!pvFree()||hero&&hero.stn>0)return false;if(pv&&pv.sil>0&&!(hero.chg&&hero.chg.k==k)){if(!auto&&sksOf()[k])float(hero,'Silenced','#d9d4e6');return false}if(recall(k))return true;if(hero&&hero.lan&&hero.lan.k==k&&running&&!over){if(hero.lan.t>.3)lanceStop();return true}if(hero&&hero.chg&&running&&!over&&!(boxOpen()&&!(auto&&fl))){if(hero.chg.k!=k)return false;if(hero.chg.t>.25)loose();return true}if(!running||over||hero.home||!k||!P.sk[k]||boxOpen()&&!(auto&&fl)||cool[k]>0||hero.dash>0||hero.wh||hero.jump||hero.hop||hero.sma||hero.night||!fl)return false;const K=sksOf()[k],n=P.sk[k],A=K.act,M=A.m?up(A.m,n):0;let D=skillDmg()*M*(A.sh?1+S.shadow:1);
  const c3=S.circle&&hero.cir>=2;let paid=0;if(hero.mp<K.mp&&!c3&&S.price&&hero.hp>S.maxhp*(.13-.01*S.price)+1)paid=Math.round(S.maxhp*(.13-.01*S.price));if(hero.mp<K.mp&&!c3&&!paid){if(!auto)float(hero,'No mana','#8fb4ff');return false}if((A.t=='heal'||A.t=='wind')&&hero.hp>=S.maxhp){if(!auto)float(hero,'Full life','#8fce7c');return false}
  const solo=pv&&(A.one||SOLO.has(A.t)),tg=(solo?prey(9):near(hero,9))[0];if((A.t=='strike'||A.t=='blast'||A.t=='rain'||A.t=='bounce'||A.t=='mark'||A.t=='clones'||A.t=='bomb'||['serp','meteor','wheart','tomb','chain','seye','drain','skulls'].includes(A.t)||A.t=='ult'&&A.u!='fury'&&A.u!='rapid')&&!tg||(A.t=='execute'||A.one&&A.t!='fan')&&!(solo?prey(A.r):near(hero,A.r)).length){if(!auto)float(hero,solo&&!OPT.aim&&near(hero,A.r||9)[0]?'No enemy in front':'No enemies near','#8fb4ff');return false}
  if(A.corpse&&!bodies(A.corpse).length){if(!auto)float(hero,'No corpse nearby','#cfcadb');return false}
@@ -86,11 +89,11 @@ function cast(k){if(pv&&!pvFree()||hero&&hero.stn>0)return false;if(pv&&pv.sil>0
  const hitAll=(L,o={})=>{let sum=0;for(const f of L){const d=dist(f,hero)||1;sum+=hurt(f,D,(f.x-hero.x)/d,(f.y-hero.y)/d,{skill:1});if(A.stun)stun(f,A.stun);if(A.fz)stun(f,A.fz+(A.fzr||.25)*(n-1),1);if(S.haunt&&(k=='curse'||k=='dread'))f.hn=4;if(A.curse){f.cu=8;f.cuv=A.curse+A.curser*(n-1)}}if(A.heal)heal(sum*A.heal,1)};
  const T=A.t;
  if(T=='nova'){if(A.fx=='cleave'){hero.a='swing';hero.spin=.4;hero.d0=hero.d;snd('swing',.7);for(const d of[0,2,4,6])burst('fx_cleave',hero.x,hero.y,1.25*A.r/2.6,-34,d)}
-  else if(A.fx=='smash'){hero.a='swing';snd('metal',.8);snd('gravehit',.8);shake=12;waves.push({k:'ring',x:hero.x,y:hero.y,r:A.r,t:0,l:.5,crack:R1(6)});dust(A.r)}
+  else if(A.fx=='smash'){load('aurashield');hero.a='swing';hero.sma={t:0};hero.cd=SMT+.22;hero.relT=SMT;snd('cloth',.7);snd('swing',.4);hero.rel=()=>{snd('metal',.9);snd('gravehit',1);shake=Math.max(shake,14);waves.push({k:'ring',x:hero.x,y:hero.y,r:A.r,t:0,l:.5,crack:R1(6)});dust(A.r);dust(1.2);hitAll(near(hero,A.r))}}
   else if(A.fx=='freeze'){snd('ice',.8);for(let i=0;i<14;i++){const w=i*Math.PI/7;burst('fx_freeze',hero.x+Math.cos(w)*A.r*.7,hero.y+Math.sin(w)*A.r*.7,.7,-24)}}
   else if(A.fx=='quake'){snd('roar',.5);snd('fireball',.7);shake=12;for(let i=0;i<10;i++){const w=i*Math.PI/5;burst('fx_blast',hero.x+Math.cos(w)*A.r*.6,hero.y+Math.sin(w)*A.r*.6,.4,-16)}}
   else{snd('shock',.8);for(let i=0;i<12;i++){const w=i*Math.PI/6;burst('fx_spark_blue',hero.x+Math.cos(w)*A.r*.7,hero.y+Math.sin(w)*A.r*.7,1.1,0)}}
-  shake=Math.max(shake,5);hitAll(near(hero,A.r))}
+  if(A.fx!='smash'){shake=Math.max(shake,5);hitAll(near(hero,A.r))}}
  else if(T=='drain'){graveArt();hero.drn={k,n,A,D,t:0,nx:.1,c:2+(n>2)+(n>4),L:near(hero,A.r+1).slice(0,2+(n>2)+(n>4)),lost:0};snd('potion',.9);snd('zgroan',.4)}
  else if(T=='bnova'){graveArt();hero.bnv={t:0,T:.55,D,A};snd('potion',.8);snd('roar',.35)}
  else if(T=='skulls'){graveArt();snd('shadow',.9);const N=Math.round(A.c+A.cr*(n-1));hero.skl={D,t:0,L:Array.from({length:N},(_,i)=>({i,w:hero.d,a:i*2.4,x:hero.x,y:hero.y,z:90,t:-.45/N*i-.05*(i/5|0),vx:0,vy:0,tr:[]}))}}
@@ -591,9 +594,9 @@ function update(dt){
   if(hero.spin>0){hero.spin-=dt;hero.d=(hero.d0+((.4-hero.spin)/.05|0))&7}
   if(hero.sv){sx=sy=0;spinOn(dt)}
   if(hero.dash>0&&!hero.sv){hero.dash-=dt;hero.a='run';sx=sy=0;const v=17*dt;move(hero,hero.vx*v,hero.vy*v);for(const f of foes)if(live(f)&&!hero.cut.has(f)&&dist(f,hero)<1.2){hero.cut.add(f);hurt(f,hero.cutD,hero.vx,hero.vy,hero.cutO||{skill:1});if(hero.cutS)stun(f,hero.cutS)}for(let i=0;i<2;i++)sparks.push({x:hero.x,y:hero.y,z:30+R1(60),vx:0,vy:0,vz:20,t:1,c:hero.cutO||hero.shd?'#a06bff':'#f3efe2'})}
-  else if((hitting!==false||keys[' '])&&hero.cd<=0&&!chat()&&fl&&!trip&&!hero.home&&!hero.chg&&!hero.lan&&!hero.hop&&!(hero.stn>0)&&!(pv&&!pvFree()))swing();
+  else if((hitting!==false||keys[' '])&&hero.cd<=0&&!chat()&&fl&&!trip&&!hero.home&&!hero.chg&&!hero.lan&&!hero.hop&&!hero.sma&&!(hero.stn>0)&&!(pv&&!pvFree()))swing();
   if(hero.rel&&(hero.relT-=dt)<=0)release1();if(hero.cut2&&(hero.second-=dt)<=0){const c=hero.cut2;hero.cut2=null;snd('swing',.35);c()}
-  if(hero.dash>0||hero.chg||hero.lan);else if(hero.wh)whirl(dt,sx,sy);else if(hero.jump)leapt(dt);else if(hero.hop)hopBack(dt);else if(hero.night){hero.a='stance'}else if(hero.a=='swing'||hero.a=='shoot'||hero.a=='cast'){const q=hero.t*(hero.rate||1);if(!hero.struck&&q>.2){hero.struck=true;strike()}if(q>.4){hero.a='stance';hero.t=0}}
+  if(hero.dash>0||hero.chg||hero.lan);else if(hero.wh)whirl(dt,sx,sy);else if(hero.jump)leapt(dt);else if(hero.hop)hopBack(dt);else if(hero.sma)smashing(dt);else if(hero.night){hero.a='stance'}else if(hero.a=='swing'||hero.a=='shoot'||hero.a=='cast'){const q=hero.t*(hero.rate||1);if(!hero.struck&&q>.2){hero.struck=true;strike()}if(q>.4){hero.a='stance';hero.t=0}}
   else if(hero.a=='hit'&&hero.t<.1);
   else if(l>.1){if(hero.a!='run'){hero.a='run';hero.t=0}hero.d=(Math.round(Math.atan2(sy,sx)/(Math.PI/4))+4)&7;
    const sp=(1+S.spd+buff('spd'))*(pv?pvSlow():hero.slo>0?ILL.slow:1),vx=sx*330*sp*dt,vy=sy*215*sp*dt;move(hero,(vx/96+vy/48)/2,(vy/48-vx/96)/2);hero.step-=dt;if(hero.step<=0){hero.step=.27;snd(R1()<.5?'step1':'step2',.18)}}
