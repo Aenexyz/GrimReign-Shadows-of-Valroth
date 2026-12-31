@@ -32,7 +32,7 @@ function pvHit(f,n,crit,o){pvQ(['d',n,crit?1:0,o.dot?1:0,f.pid||0,o.ally?1:0])}
 const pvMage=()=>pv.P&&CLASSES[pv.P.cls]&&CLASSES[pv.P.cls].arm=='mage'?1:0;
 function pvWall(n){pvQ(['w',Math.max(1,Math.round(n))])}
 const PVST=['st','fz','chl','slw','root','cf'];
-function pvMob(f,dt){f.t+=dt;if(!live(f))return;for(const k of['cu','hn','mk','wk','trp'])if(f[k]>0)f[k]-=dt;
+function pvMob(f,dt){f.t+=dt;if(!live(f)){if(f===pv.op){pv.h.t+=dt;for(const b of pv.h.buffs)b.t-=dt;for(const w of pv.waves)w.t+=dt;pv.waves=pv.waves.filter(w=>w.t<w.l)}return}for(const k of['cu','hn','mk','wk','trp'])if(f[k]>0)f[k]-=dt;
  for(const[k,c]of[['burn','#ff9a4a'],['pois','#8fd35a'],['ven','#8fd35a'],['plg','#c3dc4a'],['bleed','#ff5040']]){const q=f[k];if(!q)continue;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hurt(f,q.d*.75*(q.n||1),0,0,{dot:1,c})}if(q.t<=0)f[k]=0}
  if(f.pv>1){for(const k of PVST)if(f[k]>0)f[k]-=dt;f.x+=(f.tx-f.x)*Math.min(1,dt*12);f.y+=(f.ty-f.y)*Math.min(1,dt*12);return}
  const s={};let any=0;for(const k of PVST){if((f[k]||0)>(f.sv[k]||0)+.03){s[k]=pvNum(f[k]);any=1}f[k]=f.sv[k]=Math.max(0,(f[k]||0)-dt)}if(any)pvQ(['s',s]);if(f.kb){pvQ(['k',pvNum(f.kb.x),pvNum(f.kb.y),pvNum(Math.min(2.2,f.kb.v*f.kb.t))]);f.kb=0}
