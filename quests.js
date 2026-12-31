@@ -100,6 +100,8 @@ function tutQuest(n){const st=P.tu,q=TUT[st.c],max=tutMax(),cur=Math.min(max,st.
 function tutStash(){const T=P&&P.tu;if(!T||!T.s||TUT[T.c].o.t!='stash'||T.n>=SMELTN)return;if(((P.bank.mats||{}).cu||0)>=SMELTN){T.n=SMELTN;say('Quest ready: '+TUT[T.c].t);snd('level',.4)}}
 // where to go next: Corin, the one he sent you to, or the bank
 function tutAt(){if(!P||!P.tu||fl||trip)return null;const q=tutQuest(),id=q.on&&!q.done&&(q.o.t!='craft'||q.cur<q.max)?q.q.at:'corin';if(q.on&&!q.done&&id=='corin')return null;if(id=='bank')return{x:BANK.x,y:BANK.y};const n=NPCS.find(n=>n.id==id);return{x:n.wx,y:n.wy,n}}
+// once Corin is done, the way to the dungeon is shown until the first monster has fallen
+const toCave=()=>!!P&&!P.tu&&!fl&&!trip&&P.deep<2&&!P.kills&&!!exit;
 const tutGoal=()=>{const q=tutQuest();return!q.on?'Talk to Corin':q.done?'Return to Corin':q.q.goal()};
 // ===================== THE DAILY QUEST BOARD =====================
 // Three quests a day for each hero, new ones at midnight on the player's own clock: one hunt, one harder fight, one errand.

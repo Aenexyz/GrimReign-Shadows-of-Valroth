@@ -33,7 +33,7 @@ const RUNES=['M6 22V2l8 5-8 6','M4 22V2l10 6v14','M8 22V2M8 7l7-4M8 13l7-4','M8 
 const runeRow=(t,n)=>Array.from({length:4},(_,i)=>`<svg viewBox="-1 0 18 24" style="animation-delay:-${((i*1.7+n*.9)%4).toFixed(1)}s"><path d="${RUNES[(t*5+i*3+n*7)%RUNES.length]}"/></svg>`).join('');
 function nextBtn(){const b=$('desc'),on=!!(fl&&!trip&&!over&&exit&&exit.on&&exit.found);if(b.hidden==!on&&b.dataset.f==fl)return;b.hidden=!on;b.dataset.f=fl;if(!on)return;const t=themeOf(fl);b.style.setProperty('--n',NEXTC[t]);b.innerHTML=`<i class="nr">${runeRow(t,0)}</i><span><b>${fl>99?'Go home':'Descend'}</b><small>${fl>99?'Hearthstead':'to floor '+(fl+1)}</small></span><i class="nr">${runeRow(t,1)}</i>`}
 function goal(){if(!P)return;if(pv){$('goal').textContent='';$('quest').textContent='';return}if(trip){$('goal').textContent=trip.A.name;$('quest').textContent='Monster level '+fl;return}$('quest').textContent='';
- $('goal').textContent=fl?bossRef&&!bossRef.b.mini?`Floor ${fl}, ${theme.name}`:exit&&exit.on?`Floor ${fl}: you can descend`:bossRef&&live(bossRef)?`Floor ${fl}: defeat ${bossRef.b.name}`:`Floor ${fl}: ${Math.min(slain,Math.ceil(total*BAL.clear(fl)))} of ${Math.ceil(total*BAL.clear(fl))} slain`:P.tu?tutGoal():''}
+ $('goal').textContent=fl?bossRef&&!bossRef.b.mini?`Floor ${fl}, ${theme.name}`:exit&&exit.on?`Floor ${fl}: you can descend`:bossRef&&live(bossRef)?`Floor ${fl}: defeat ${bossRef.b.name}`:`Floor ${fl}: ${Math.min(slain,Math.ceil(total*BAL.clear(fl)))} of ${Math.ceil(total*BAL.clear(fl))} slain`:P.tu?tutGoal():toCave()?'Enter the dungeon in the north':''}
 // everything a skill gives the hero for a while: [skill, seconds left, stacks]. Shown under the experience bar
 const BUFFSK={bfury:'titanf',rapid:'hunt',smoke:'snare2'};
 function buffsOn(){const T=sksOf(),L=hero.buffs.map(b=>[BUFFSK[b.k]||b.k,b.t,b.n]),add=(k,t,n)=>{if(t>0)L.push([k,t,n])},h=hero;
@@ -535,7 +535,8 @@ const TOUCH=matchMedia('(pointer:coarse)').matches,TIPS=[ // [when it shows, whe
  [()=>fl&&hero.hp<S.maxhp*.5&&npot('h')>0,()=>hero.hp>S.maxhp*.7,()=>'You are hurt. Tap the red bottle to drink a potion.'],
  [()=>P.level>1&&points()>0&&(!fl||!foes.some(f=>live(f)&&dist(f,hero)<9)),()=>!points(),()=>'You have a skill point. Open your bag, choose Skills and learn something new.'],
  [()=>fl&&!trip&&exit&&exit.on&&!exit.found,()=>exit.found||!exit.on,()=>'The way down is open. Look for the blue dot on the small map and walk there.'],
- [()=>fl&&used()>=slotsOf()*.8,()=>!fl||used()<slotsOf()*.7,()=>'Your bag is nearly full. Tap the house at the top to go back to town and sell.']];
+ [()=>fl&&used()>=slotsOf()*.8,()=>!fl||used()<slotsOf()*.7,()=>'Your bag is nearly full. Tap the house at the top to go back to town and sell.'],
+ [()=>toCave(),()=>!toCave(),()=>'You are ready. Follow the yellow arrow to the dungeon and go in.']];
 let tipNow=null;
 function tipEnd(done){if(!tipNow)return;if(done&&P&&tipNow.P===P){P.seen.tp=(P.seen.tp||0)|1<<tipNow.i}tipNow=null;$('tipc').hidden=true}
 setInterval(()=>{if(tipNow&&(!P||tipNow.P!==P||!running))return tipEnd(0);if(!running||!P||!hero||pv||over||P.level>15&&!tipNow)return;const busy=open||!$('talk').hidden||!$('pan').hidden;$('tipc').hidden=!tipNow||busy;if(busy)return;

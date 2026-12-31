@@ -257,6 +257,7 @@ function draw(){
  riseBeam();homeBeam();
  confusedMarks();for(const f of floats){if(!OPT.nums&&/^[-+]?\d[\d,.]*[kKM]?!?$/.test(f.s))continue;g.globalAlpha=Math.min(1,(.9-f.t)*3);g.font='700 '+((f.big?22:18)/Z)+'px "Alegreya Sans",sans-serif';g.lineWidth=(f.big?4:3)/Z;g.strokeStyle='#000c';const x=sX(f.x,f.y),y=sY(f.x,f.y)-f.z-f.t*46;g.strokeText(f.s,x,y);g.fillStyle=f.c;g.fillText(f.s,x,y)}g.globalAlpha=1;
  {const T=tutAt();if(T&&dist(T,hero)>3)wayArrow(T,'#ffd34a',hx,hy)}
+ if(toCave()){if(dist(exit,hero)>2.6)wayArrow(exit,'#ffd34a',hx,hy);const c=caveAt(),y=c.y-62-9*Math.abs(Math.sin(now*3.2));g.save();g.translate(c.x,y);g.fillStyle='#ffd34a';g.strokeStyle='#000b';g.lineWidth=4;g.lineJoin='round';g.beginPath();g.moveTo(0,26);g.lineTo(-20,0);g.lineTo(-8,0);g.lineTo(-8,-24);g.lineTo(8,-24);g.lineTo(8,0);g.lineTo(20,0);g.closePath();g.stroke();g.fill();g.restore()}
  // arrow to the way down once it is open
  if(fl&&exit.on&&dist(exit,hero)>6)wayArrow(exit,'#9ac4ff',hx,hy)
 }
