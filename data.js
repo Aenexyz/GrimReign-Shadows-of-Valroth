@@ -81,7 +81,7 @@ const NOPIC={}, // pictures still to be drawn: class + area -> cells
  // whose gear it is: armor and the magic weapons carry the class they were made for in it.c. Armor also fits the partner class, weapons do not
 PAIR={knight:'warrior',warrior:'knight',ranger:'assassin',assassin:'ranger',sorcerer:'gravecaller',gravecaller:'sorcerer'},tagOf=(it,c)=>ARMORX.includes(it.s)||it.s=='main'&&['wand','rod','staff','greatstaff'].includes(it.b)&&CLASSES[c].arm=='mage'?c:0,
  sandals=(it,c)=>(it.c||c)=='gravecaller'&&it.s=='feet'&&!it.t&&!it.v&&!it.q&&it.l==1,
- gearPic=(it,c)=>{c=it.c||c;if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(isLuck(it))return['gear_luck',0];if(isDoran(it))return['gear_doran',0];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
+ gearPic=(it,c)=>{if(isEgo(it))return['gear_ego',0];c=it.c||c;if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(isLuck(it))return['gear_luck',0];if(isDoran(it))return['gear_doran',0];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
 const MINIS=[
  {name:'Gorrak Splitjaw',own:'split',k:'horned_brute',sp:2.2,sc:2.07,v:1.15,snd:'goblin',rush:1},{name:'Mother Husk',own:'brood',k:'plague_zombie',sp:1.7,sc:1.79,v:1.15,snd:'z',vol:'spit'},
@@ -131,13 +131,14 @@ const WEAPONS={
  twin:{n:'Shortsword',cls:'assassin',note:'1.5 attacks a second',m:.98,as:.69,bl:0,len:.58,look:rep(['shortsword',10])},
  fangs:{n:'Venom dagger',cls:'assassin',note:'1.8 attacks a second, poisons',m:.89,as:.828,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
  reds:{n:'Bloodletter',cls:'assassin',note:'2 attacks a second, +4% critical chance',m:1.02,as:.92,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
+ belz:{n:'Ego dagger',cls:'assassin',note:'',m:1.285,as:.92,bl:3,len:.56,ego:1,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, hits the hardest',m:1.8,as:.6,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
 // the Gravecaller's wand is a bone wand: shadow instead of ice
 const BONEWAND={...WEAPONS.wand,n:'Bone wand',note:'Fast shadow bolts',rng:{a:'swing',fx:'shadow',k:1,sp:8.5,s:'shadow'}};
 // one hand: the second weapon slot stays free for a shield, and later for a book or an orb
-const ONEHAND=['sword','axe','hammer','wand','rod','twin','fangs','reds'],isBlade=it=>!!it&&it.s=='main'&&!!WEAPONS[it.b]&&WEAPONS[it.b].bl!=null,both=it=>!!it&&!ONEHAND.includes(it.b);
+const ONEHAND=['sword','axe','hammer','wand','rod','twin','fangs','reds','belz'],isBlade=it=>!!it&&it.s=='main'&&!!WEAPONS[it.b]&&WEAPONS[it.b].bl!=null,both=it=>!!it&&!ONEHAND.includes(it.b);
 // books and orbs: the second hand of the Gravecaller and the Sorcerer, next to a wand or a rod. No armor and no gem slots, only one or two of four stats, stronger with rarity and version
 const isMag=it=>it.b=='book'||it.b=='orb',MAGST=['mdmg','cdr','mp','reg'],MAGQ=[1,1.35,1.5,2,2.6],MAGV=[1,1.15,1.3],MAGK={mp:1.4,reg:1.4},MAGSURE={book:'cdr',orb:'mdmg'},magLines=q=>q<2?1:2,
  MAGN={book:['spellbook','grimoire','tome'],orb:['orb','seer’s orb','soul orb']};
@@ -157,6 +158,11 @@ const LOOKI={dagger:96,shortsword:97,longsword:98,greatsword:99,zweihander:100,s
 for(const p in SAMEAS)for(const n of SAMEAS[p])LOOKI[p+n]=LOOKI[n];LOOKI.as_venom=LOOKI.as_blood=LOOKI.shortsword;LOOKI.wa_black=LOOKI.greatsword;
 const WINGS={angel_wings:['Angel wings',.12],raven_wings:['Raven wings',.18],demon_wings:['Demon wings',.25]};
 // rarity: name, colour, strength of the piece itself. A piece has one stat more for every step up.
+// Belzebub: Glutton's Shiv, the ego dagger. it.ek: the monsters killed with it worn, which make its level (need(n): all the kills up to level n). it sleeps until the first 100. m in WEAPONS: a boss dagger, middle of the five rarities. its own name keeps it off the market, out of gifts and out of ranked loot
+const EGO={n:'Belzebub: Glutton’s Shiv',say:'It speaks one word, and the word is more.',need:n=>Math.round(2*n**1.5)*50,
+ lv(it){let n=0;while(n<100&&(it.ek||0)>=EGO.need(n+1))n++;return n},at:(n,a,b)=>n?a+(b-a)*(n-1)/99:0,
+ as:n=>EGO.at(n,.01,.5),ls:n=>EGO.at(n,.05,.3),crit:n=>EGO.at(n,.005,.15),hits:n=>Math.round(EGO.at(n,30,20)),bite:n=>EGO.at(n,1,5),eat:.3},
+ isEgo=it=>!!it&&it.s=='main'&&it.b=='belz',egoMk=(ek=0,so)=>({b:'belz',s:'main',t:0,l:1,q:4,u:0,st:[],so:so||[null,null],name:EGO.n,ek});
 const RAR=[['Common','#f4f0e6',1],['Uncommon','#6fd35f',1.1],['Rare','#5c9dff',1.22],['Epic','#bf7bff',1.38],['Legendary','#ff9a3c',1.6]];
 // chance to come with sockets, and how many: [chance, fewest, most]
 // the most gem slots a found piece can have, and how many Bram will bring a piece up to, one at a time
