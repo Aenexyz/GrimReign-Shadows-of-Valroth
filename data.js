@@ -19,16 +19,18 @@ const FOES={
  death_knight:{n:'Death knight',hp:1.3,dmg:1.15,sp:2.4,snd:'sk'},dark_mage:{n:'Dark mage',hp:.55,dmg:.9,sp:1.7,snd:'sk',a:'cast'},abyss_knight:{n:'Abyss knight',hp:1.5,dmg:1.2,sp:2.2,snd:'sk'},void_imp:{n:'Void imp',hp:.9,dmg:1.1,sp:2.9,snd:'goblin',sc:1.25},abyss_caller:{n:'Abyss caller',hp:1,dmg:1,sp:1.8,snd:'sk',shot:'plasmaball',a:'cast'}};
 // ---------- bosses: vol = fan of shots, ring = shots all round, call = summons, rush = charges, slam = ground strikes ----------
 const BOSSES=[
- {name:'Grubnak, King of Crumbs',k:'boss_grubnak',sp:2,sc:1.7,snd:'goblin',vol:'stone',call:'goblin'},
- {name:'The Gravelord',pf:'grave',k:'boss_gravelord',sp:1.7,sc:1.4,m:.85,snd:'z',call:'grave_fiend',slam:3},
- {name:'The Burrow Queen',pf:'tox',k:'boss_queen',sp:1.9,sc:1,m:.78,snd:'antlion',vol:'spit',call:'antlion_small',fx:'tox'},
- {name:'Rimewing',pf:'ice',k:'wyvern_water',sp:2.1,sc:1.3,snd:'wyvern',vol:'icicle',a:'cast',slam:3,fx:'ice'},
- {name:'The Crypt Warden',pf:'steel',k:'skeleton_knight_boss',sp:1.9,sc:1.15,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
- {name:'Cinderwing',pf:'fire',k:'wyvern_fire',sp:2.2,sc:1.3,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
+ {name:'Grubnak, King of Crumbs',own:'rubble',k:'boss_grubnak',sp:2,sc:1.7,snd:'goblin',vol:'stone',call:'goblin'},
+ {name:'The Gravelord',own:'graves',pf:'grave',k:'boss_gravelord',sp:1.7,sc:1.4,m:.85,snd:'z',call:'grave_fiend',slam:3},
+ {name:'The Burrow Queen',own:'dig',pf:'tox',k:'boss_queen',sp:1.9,sc:1,m:.78,snd:'antlion',vol:'spit',call:'antlion_small',fx:'tox'},
+ {name:'Rimewing',own:'breath',pf:'ice',k:'wyvern_water',sp:2.1,sc:1.3,snd:'wyvern',vol:'icicle',a:'cast',slam:3,fx:'ice'},
+ {name:'The Crypt Warden',own:'guard',pf:'steel',k:'skeleton_knight_boss',sp:1.9,sc:1.15,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
+ {name:'Cinderwing',own:'rows',pf:'fire',k:'wyvern_fire',sp:2.2,sc:1.3,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
  {name:'Rotmaw',pf:'tox',k:'boss_rotmaw',sp:2.2,sc:1.3,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4,cloud:1},
- {name:'The Hollow Magus',pf:'arc',k:'skeleton_mage_high_boss',sp:1.7,sc:1.1,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
+ {name:'The Hollow Magus',own:'blink',pf:'arc',k:'skeleton_mage_high_boss',sp:1.7,sc:1.1,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
  {name:'Asterion, the Minotaur',pf:'quake',k:'minotaur',sp:2.1,sc:1.25,snd:'minotaur',rush:1,slam:4,fx:'bull',quake:1},
  {name:'Valroth, the Digging King',pf:'abyss',k:'boss_vharoth',sp:2.2,sc:1.2,snd:'minotaur',rush:1,vol:'plasmaball',ring:1,call:'void_imp',slam:6,king:1}];
+// the painted effects each boss's own skill needs
+const OWNART={rubble:['quake'],graves:['grave'],dig:['tox'],breath:['ice'],guard:['steel'],rows:['fire'],blink:['arc'],split:['quake'],brood:['tox'],wail:['grave'],whirl:['steel'],leap:['fire'],icering:['ice'],stoneskin:['quake'],embers:['fire'],sting:['tox'],step:['abyss']};
 // ---------- raw materials: name and place in art/mats.webp; then where they turn up, and how often ----------
 const RAW={wo:['Wood',3],hi:['Raw hide',4],cu:['Copper ore',5],fe:['Iron ore',6],si:['Animal sinew',7],am:['Raw amber',8],sc:['Monster scales',9],bh:['Beast hide',10],my:['Mythril ore',11],di:['Dark iron',12],co:['Monster core',13],ch:['Chitin carapace',14],ob:['Obsidian shard',15],ci:['Cold iron',16],ru:['Runestone',17]};
 // which floors carry them: [floors 1 to 9 of the area, added from the 4th floor on]. boss floors have none. any monster there can drop them
@@ -80,11 +82,11 @@ PAIR={knight:'warrior',warrior:'knight',ranger:'assassin',assassin:'ranger',sorc
  gearPic=(it,c)=>{c=it.c||c;if(sandals(it,c))return null;if(isMag(it))return['gear_mag_'+it.t,(it.b=='orb'?3:0)+(it.v||0)];if(isLuck(it))return['gear_luck',0];if(isDoran(it))return['gear_doran',0];if(ACCX[it.s])return GEARART.all.includes(it.t)?['gear_all_'+it.t,(it.s=='amulet'?3:0)+(it.v||0)]:null;if(c=='gravecaller'&&it.b=='rod')c='sorcerer';else if(c=='sorcerer'&&it.b=='staff')c='gravecaller';if(!(GEARART[c]||[]).includes(it.t)||it.s=='back')return null;const i=ARMORX.indexOf(it.s),n=it.s=='main'?forgeW(c).indexOf(it.b):it.s=='off'?3:i<0?-1:4+i*3+(it.v||0);return n<0||(NOPIC[c+it.t]||[]).includes(n)?null:['gear_'+c+'_'+it.t,n]};
 // ---------- mini bosses: one of these, at random, on floors 5, 15, 25 ... and every so often on an expedition ----------
 const MINIS=[
- {name:'Gorrak Splitjaw',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
- {name:'The Pale Widow',k:'zombie_ghost',sp:2.1,sc:1.6,snd:'z',vol:'plasmaball'},{name:'Captain Rusk',k:'bone_knight',sp:2.1,sc:1.5,snd:'sk',rush:1},
- {name:'Cindertooth',k:'cinder_imp',sp:2.4,sc:2,snd:'goblin',vol:'fireball'},{name:'Frostmaw',k:'frost_fiend',sp:2.3,sc:1.75,snd:'goblin',vol:'icicle'},
- {name:'The Grinning Idol',k:'gargoyle',sp:2.1,sc:1.8,snd:'goblin',rush:1},{name:'The Ashen Choir',k:'skeleton_mage_fire',sp:1.8,sc:1.5,snd:'sk',vol:'fireball',a:'cast'},
- {name:'Venomspine',k:'venom_antlion',sp:2.5,sc:1.9,snd:'antlion',vol:'spit'},{name:'Sir Morrow the Hollow',k:'abyss_knight',sp:2.2,sc:1.5,snd:'sk',rush:1}].map(b=>({...b,mini:1,h:.42,m:.86}));
+ {name:'Gorrak Splitjaw',own:'split',k:'horned_brute',sp:2.2,sc:1.85,snd:'goblin',rush:1},{name:'Mother Husk',own:'brood',k:'plague_zombie',sp:1.7,sc:1.6,snd:'z',vol:'spit'},
+ {name:'The Pale Widow',own:'wail',k:'zombie_ghost',sp:2.1,sc:1.6,snd:'z',vol:'plasmaball'},{name:'Captain Rusk',own:'whirl',k:'bone_knight',sp:2.1,sc:1.5,snd:'sk',rush:1},
+ {name:'Cindertooth',own:'leap',k:'cinder_imp',sp:2.4,sc:2,snd:'goblin',vol:'fireball'},{name:'Frostmaw',own:'icering',k:'frost_fiend',sp:2.3,sc:1.75,snd:'goblin',vol:'icicle'},
+ {name:'The Grinning Idol',own:'stoneskin',k:'gargoyle',sp:2.1,sc:1.8,snd:'goblin',rush:1},{name:'The Ashen Choir',own:'embers',k:'skeleton_mage_fire',sp:1.8,sc:1.5,snd:'sk',vol:'fireball',a:'cast'},
+ {name:'Venomspine',own:'sting',k:'venom_antlion',sp:2.5,sc:1.9,snd:'antlion',vol:'spit'},{name:'Sir Morrow the Hollow',own:'step',k:'abyss_knight',sp:2.2,sc:1.5,snd:'sk',rush:1}].map(b=>({...b,mini:1,h:.42,m:.86}));
 // what each boss (t0 to t9, named in THEMES) and each mini boss (u0 to u9) leaves behind, and how often. pictures: art/troph.webp
 const MINITRO=['Splitjaw’s tusk','Mother Husk’s spore sac','Pale Widow’s silk','Rusk’s insignia','Cindertooth’s horn','Frostmaw’s ice fang','Grinning Idol’s stone eye','Ashen Choir’s ember cinder','Venomspine’s barb','Sir Morrow’s abyss shard'],TRODROP={boss:.5,mini:.25,trip:1},
  isTro=k=>/^(u\d|t\d[1-4]?)$/.test(k),

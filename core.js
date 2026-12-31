@@ -2,12 +2,13 @@
 const $=id=>document.getElementById(id);
 // ===================== BALANCE: tune the whole game here =====================
 const BAL={
- mobHp:f=>18+8.5*f+1.7*f*f, mobDmg:f=>5.5+1.75*f+.078*f*f, bossHp:21, bossDmg:1.45, champHp:2.6, champDmg:1.3,
+ mobHp:f=>(18+8.5*f+1.7*f*f)*(1+Math.min(.9,Math.max(0,f-20)*.02)), mobDmg:f=>(5.5+1.75*f+.078*f*f)*(1+Math.min(.3,Math.max(0,f-20)*.008)), // from floor 20 on they grow faster, as heroes do
+ bossHp:21, bossDmg:1.45, champHp:2.6, champDmg:1.3,
  weapon:l=>5+1.1*l+.035*l*l, armor:l=>2+.9*l, armorK:f=>18+6.2*f, life:L=>70+13*L+.36*L*L, mana:L=>45+2.2*L,
  xp:f=>6+2.2*f, need:L=>60+72*L+2.1*L*L, gold:f=>2+f*.55, cap:100,
  AUTO:.15, // share of XP, gold and materials you get on an expedition, where the hero fights alone
  drop:{gold:[.6,.45],mat:[.35,.2],scrap:[.2,.2],pot:[.08,.014],fern:[.05,.05]}, // chance per monster: [dungeon, expedition]
- clear:.7};
+ clear:f=>f<20?.7:.85};
 const BARE={head:'head_short',chest:'default_chest',hands:'default_hands',legs:'default_legs',feet:'default_feet'};
 const OA=['main','feet','legs','hands','chest','off','head'],OB=['feet','legs','hands','chest','off','head','main'];
 const ORDER=[OA,OA,OA,OB,OB,OB,['feet','legs','hands','main','chest','head','off'],['main','feet','legs','hands','chest','head','off']];
@@ -164,7 +165,7 @@ function clean(s){if(!s||!CLASSES[s.cls])return null;
  for(const k in s.sk||{})if(C.sk[k])o.sk[k]=num(s.sk[k],0,0,C.sk[k].max||TOP)|0;o.bar=(s.bar||[]).filter(k=>o.sk[k]&&C.sk[k].act&&!C.sk[k].ult).slice(0,3);o.won=(s.won||[]).filter(n=>n>=0&&n<10);
  for(const n of NPCS)if((s.q||{})[n.id]){const q=s.q[n.id];o.q[n.id]={c:num(q.c,0,0,99)|0,s:q.s?1:0,n:num(q.n,0,0,1e6),...(q.b?{b:{th:num(q.b.th,0,0,9)|0,n:num(q.b.n,20,1,200)|0}}:{})}}
  if(s.dq&&Array.isArray(s.dq.q)&&s.dq.q.length==3&&s.dq.q.every(q=>q&&Object.hasOwn(DAILY,q.k)&&Array.isArray(q.e)))o.dq={d:num(s.dq.d,0,0,1e6)|0,r:num(s.dq.r,0,0,99)|0,s:s.dq.s?1:0,q:s.dq.q.map(q=>{const n=num(q.n,1,1,1e9)|0,e=q.e[0]=='g'&&GEMS[q.e[1]]?['g',q.e[1],num(q.e[2],1,1,3)|0]:['m',/^(s|f|rs|\d)$/.test(q.e[1])?q.e[1]:'s',num(q.e[2],1,1,99)|0];return{k:q.k,n,c:num(q.c,0,0,n)|0,o:q.o?1:0,th:num(q.th,0,0,9)|0,g:num(q.g,0,0,1e6)|0,x:num(q.x,0,0,1e6)|0,e}})};
- if(s.seen&&s.seen.tip)o.seen.tip=1;if(s.seen&&s.seen.gift)o.seen.gift=1;for(const k of['duel','mkt','dun'])if(s.seen&&s.seen[k])o.seen[k]=1;if(o.deep>1)o.seen.dun=1;if(s.stock&&s.stock.w>0&&Array.isArray(s.stock.g)&&Array.isArray(s.stock.n))o.stock={w:num(s.stock.w,0,0,1e9)|0,g:[0,1,2].map(i=>item(s.stock.g[i])),n:SUPPLY.map((m,i)=>num(s.stock.n[i],0,0,m)|0)};o.uc={};for(const k of['l0','l2'])if(s.uc&&s.uc[k]>Date.now())o.uc[k]=Math.min(+s.uc[k],Date.now()+6e5);o.name=tidy(s.name);o.faces=[...new Set(s.faces||[])].filter(i=>i>7&&i<FACES.length&&i%1==0);o.face=s.face>=0&&s.face%1==0&&(s.face<8||o.faces.includes(s.face))?s.face:FACE0[s.cls];o.cos=[...new Set(Array.isArray(s.cos)?s.cos:[])].filter(k=>Object.hasOwn(COSTUMES,k));o.cw={};for(const k of o.cos)if(s.cw&&s.cw[COSTUMES[k].s]===k)o.cw[COSTUMES[k].s]=k;if(s.xb>0)o.xb=num(s.xb,0,0,360000);o.frs=[...new Set(Array.isArray(s.frs)?s.frs:[])].filter(i=>i>0&&i<FRAMES.length&&i%1==0);if(s.sp&&s.sp.s==1&&Array.isArray(s.sp.c)&&s.sp.c.includes(10)&&!o.frs.includes(1))o.frs.push(1);o.fr=o.frs.includes(s.fr)?s.fr:0;if(s.tu&&s.tu.c>=0&&s.tu.c<TUT.length&&s.tu.c%1==0)o.tu={c:s.tu.c,s:s.tu.s?1:0,n:num(s.tu.n,0,0,99)|0};if(s.sp&&Array.isArray(s.sp.c))o.sp={s:num(s.sp.s,1,1,1e4)|0,x:num(s.sp.x,0,0,1e6),p:s.sp.p?1:0,c:[...new Set(s.sp.c)].filter(l=>PASSALL.some(r=>r[0]===l))};if(!s.pot&&s.pots)o.pot.h[2]=num(s.pots,0,0,99)|0;return o}
+ if(s.seen&&s.seen.tip)o.seen.tip=1;if(s.seen&&s.seen.gift)o.seen.gift=1;for(const k of['duel','mkt','dun'])if(s.seen&&s.seen[k])o.seen[k]=1;if(s.seen&&s.seen.tp>0)o.seen.tp=num(s.seen.tp,0,0,65535)|0;if(o.deep>1)o.seen.dun=1;if(s.stock&&s.stock.w>0&&Array.isArray(s.stock.g)&&Array.isArray(s.stock.n))o.stock={w:num(s.stock.w,0,0,1e9)|0,g:[0,1,2].map(i=>item(s.stock.g[i])),n:SUPPLY.map((m,i)=>num(s.stock.n[i],0,0,m)|0)};o.uc={};for(const k of['l0','l2'])if(s.uc&&s.uc[k]>Date.now())o.uc[k]=Math.min(+s.uc[k],Date.now()+6e5);o.name=tidy(s.name);o.faces=[...new Set(s.faces||[])].filter(i=>i>7&&i<FACES.length&&i%1==0);o.face=s.face>=0&&s.face%1==0&&(s.face<8||o.faces.includes(s.face))?s.face:FACE0[s.cls];o.cos=[...new Set(Array.isArray(s.cos)?s.cos:[])].filter(k=>Object.hasOwn(COSTUMES,k));o.cw={};for(const k of o.cos)if(s.cw&&s.cw[COSTUMES[k].s]===k)o.cw[COSTUMES[k].s]=k;if(s.xb>0)o.xb=num(s.xb,0,0,360000);o.frs=[...new Set(Array.isArray(s.frs)?s.frs:[])].filter(i=>i>0&&i<FRAMES.length&&i%1==0);if(s.sp&&s.sp.s==1&&Array.isArray(s.sp.c)&&s.sp.c.includes(10)&&!o.frs.includes(1))o.frs.push(1);o.fr=o.frs.includes(s.fr)?s.fr:0;if(s.tu&&s.tu.c>=0&&s.tu.c<TUT.length&&s.tu.c%1==0)o.tu={c:s.tu.c,s:s.tu.s?1:0,n:num(s.tu.n,0,0,99)|0};if(s.sp&&Array.isArray(s.sp.c))o.sp={s:num(s.sp.s,1,1,1e4)|0,x:num(s.sp.x,0,0,1e6),p:s.sp.p?1:0,c:[...new Set(s.sp.c)].filter(l=>PASSALL.some(r=>r[0]===l))};if(!s.pot&&s.pots)o.pot.h[2]=num(s.pots,0,0,99)|0;return o}
 // what the player calls the hero; one name is remembered for heroes that have none yet
 const tidy=t=>String(t??'').replace(/[^\p{L}\p{N} '._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 const lastName=()=>{try{return tidy(localStorage.getItem(KEY+'name'))}catch(e){return''}};
@@ -214,7 +215,7 @@ const RISE={x:17.1,y:22.9,t:9};
 // the bank's chest
 // the players' market: the square at the south end. x, y: where its counter's front corner stands, s: where a customer stands
 const STALL={x:13.6,y:35.6,sx:14.6,sy:34.4},DUEL={x:17.75,y:34.9,r:1.35}; // DUEL: the dueling circle in front of the stall
-const BANK={x:13.5,y:18.5},BOARD={x:16.5,y:16.5};
+const ANGEL={x:20.2,y:17.6,r:1.95},BANK={x:13.5,y:18.5},BOARD={x:16.5,y:16.5};
 // what blocks the way in town, as close to the pictures as possible: circles [x, y, r], measured from the middle of an object's square
 const SHAPE={r289:[[-.05,-.05,.48]],r281:[[-.05,.28,.22],[.03,-.30,.22]],r283:[[-.25,-.23,.45]],g98:[[-.08,-.19,.32]],g96:[[-.11,-.13,.36]],g103:[[-.05,-.01,.45]],g138:[[-.10,-.10,.15]],r285:[[-.11,-.11,.3]],r287:[[-.09,-.09,.25]],g128:[[-.10,-.05,.38]],g102:[[-.05,-.05,.48]],g252:[[-.09,-.06,.14]],g253:[[-.09,-.06,.14]],g254:[[-.09,-.06,.14]],g255:[[-.09,-.06,.14]]},
  GATEPOSTS=[[29.52,17.75,0.34],[29.41,18.28,0.16],[29.51,15.04,0.34],[29.59,14.52,0.16],[29.61,13.93,0.16]];let posts=[];
@@ -241,7 +242,7 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=42;const B=33;clearStage();col=gri
  // the squares of single objects open up, and a shape that fits the picture takes their place. Boxes are [x0, y0, x1, y1]
  for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const s=col[y][x]==2&&SHAPE[obj[y][x]];if(s){col[y][x]=0;for(const[a,b,r]of s)posts.push([x+.5+a,y+.5+b,r])}}
  for(let y=19;y<22;y++)for(let x=6;x<10;x++)col[y][x]=0;for(let y=5;y<9;y++)for(let x=9;x<13;x++)col[y][x]=0;col[3][12]=col[4][13]=col[4][19]=col[3][20]=0;
- posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],[STALL.x-1.5,STALL.y-2.45,STALL.x+.05,STALL.y+.05],[STALL.x-1.75,STALL.y,STALL.x-.45,STALL.y+.75],[12.6,3.4,15.35,5.25],[17.35,3.4,20.6,5.5],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
+ posts.push([6.5,18.6,10.1,22],[8.8,5.3,12.7,7.4],[9.2,7.4,11.8,8.8],[BANK.x-.03,BANK.y-.08,.42],[ANGEL.x,ANGEL.y,.62],[STALL.x-1.5,STALL.y-2.45,STALL.x+.05,STALL.y+.05],[STALL.x-1.75,STALL.y,STALL.x-.45,STALL.y+.75],[12.6,3.4,15.35,5.25],[17.35,3.4,20.6,5.5],...GATEPOSTS,...GUARDS.map(G=>[G.x,G.y,.3]),...[-.3,0,.3].map(a=>[BOARD.x+a,BOARD.y-a,.2]));
  lights.forEach(l=>l.p=R1(9));place(RISE.x,RISE.y,6);seenMap=null;goal();track('town')}
 function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,unyU:hero&&fl?hero.unyU:0,dmT:hero&&fl?hero.dmT:undefined,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};
@@ -274,7 +275,7 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
  // monsters
  const kinds=T.foes.slice(0,f%10&&f%10<4?2:9);
  if(boss){const b=BOSSES[ti];bossRef=foe(b.k,exit.x,exit.y,f,b);foes.push(bossRef);total=1;T.foes.slice(0,2).concat(b.call||[]).forEach(load);load(b.k)}
- else for(const m of rooms){if(m==start)continue;const n=ri(3,4)+(m.w*m.h>90?1:0);for(let i=0;i<n;i++){const[x,y]=spotIn(m);foes.push(foe(pickR(kinds),x,y,f,null,r()<.05+f*.0004))}}
+ else for(const m of rooms){if(m==start)continue;const n=ri(3,4)+(m.w*m.h>90?1:0)+(f>20?1:0);for(let i=0;i<n;i++){const[x,y]=spotIn(m);foes.push(foe(pickR(kinds),x,y,f,null,r()<.05+f*.0004))}}
  mb=null;if(f%10==5){mb={b:any(MINIS),at:0};load(mb.b.k)}
  total=foes.length;if(mb)mb.at=Math.max(3,Math.ceil(total*.4));kinds.forEach(load);lights.forEach(l=>l.p=R1(9));lights.push({x:exit.x,y:exit.y,z:6,r:330,c:3,p:0,ex:1});
  place(start.cx+.5,start.cy+.5,5);if(keep){hero.hp=Math.max(keep.hp,S.maxhp*.3);hero.mp=keep.mp}
@@ -283,8 +284,8 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
 function learned(f,won){const t=themeOf(f),c=P.cls,W=[];
  if(won)W.push(BOSSOF[t]+' armor and accessories');else{const add=(s,b,v)=>{if(recipeAt(c,s,b,t,v)==f)W.push(nameOf({s,b,t,v}))};forgeW(c).forEach(b=>add('main',b,0));if(cls().arm=='knight')add('off','off',0);if(cls().arm=='mage')for(const b of['book','orb'])for(const v of[0,1])add('off',b,v);for(const v of[0,1])for(const s of[...ARMORX,'ring','amulet'])add(s,s,v)}
  if(W.length)setTimeout(()=>{if((won||fl==f)&&!over)say('New recipe'+(W.length>1||won?'s':'')+': '+W.map((w,i)=>i?w.replace(THEMES[t].adj+' ',''):w).join(', '),3800,'#ffcf6a')},won?7200:2900)}
-function foe(k,x,y,f,b,champ){if(b&&b.pf){load('bfx_'+b.pf);if(b.cloud){load('bfx_gas');load('bfx_floor')}if(b.quake)load('bfx_floor');if(b.king)for(const n of['portal','floor','slash'])load('bfx_'+n)}const F=FOES[k]||{},m=b?1:(champ?BAL.champHp:1)*F.hp,dm=b?BAL.bossDmg*(b.m||1):(champ?BAL.champDmg:1)*F.dmg,hp=Math.round(BAL.mobHp(f)*(b?BAL.bossHp*(b.h||1):m));
- return{k,x,y,b,champ:!!champ,n:b?b.name:F.n,snd:(b||F).snd,shot:F.shot,atk:b?b.a||'swing':F.a||'swing',hp,mhp:hp,dmg:BAL.mobDmg(f)*dm,sp:b?b.sp:F.sp*(champ?1.08:1),sc:(b?b.sc:F.sc||1)*(champ?1.28:1),d:R1(8)|0,a:'stance',t:R1(),cd:R1(),sk:3.5,slam:5,th:f}}
+function foe(k,x,y,f,b,champ){if(b&&b.own)for(const n of OWNART[b.own]||[])load('bfx_'+n);if(b&&b.pf){load('bfx_'+b.pf);if(b.cloud){load('bfx_gas');load('bfx_floor')}if(b.quake)load('bfx_floor');if(b.king)for(const n of['portal','floor','slash'])load('bfx_'+n)}const F=FOES[k]||{},m=b?1:(champ?BAL.champHp:1)*F.hp,dm=b?BAL.bossDmg*(b.m||1):(champ?BAL.champDmg:1)*F.dmg,hp=Math.round(BAL.mobHp(f)*(b?BAL.bossHp*(b.h||1):m));
+ return{k,x,y,b,champ:!!champ,n:b?b.name:F.n,snd:(b||F).snd,shot:F.shot,atk:b?b.a||'swing':F.a||'swing',hp,mhp:hp,dmg:BAL.mobDmg(f)*dm,sp:b?b.sp:F.sp*(champ?1.08:1),sc:(b?b.sc:F.sc||1)*(champ?1.28:1),d:R1(8)|0,a:'stance',t:R1(),cd:R1(),sk:3.5,slam:5,own:4.5,th:f}}
 const monsterArt=new Set([...Object.keys(FOES),...BOSSES.map(b=>b.k)]);
 function prune(keep){for(const k in cls().sk){const a=cls().sk[k].act;if(a&&a.k)keep.add(a.k)}for(const k in img)if(monsterArt.has(k)&&!keep.has(k))delete img[k]}
 // ---------- walking ----------

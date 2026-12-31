@@ -102,6 +102,8 @@ start=async function(c,first,nm,face){if(!on)return old.start(c,first,nm,face);s
  await old.start(c,first,nm,face);if(on&&P&&running){push();NET.enter()}};
 const when=()=>kept.net?`Saved online ${Date.now()-kept.net<2500?'just now':Math.round((Date.now()-kept.net)/1000)+' seconds ago'}.`:'Not saved online yet.';
 // one trade: save first, then let the server change the hero, then take over what it answers
+// a guest who has come far is asked to add an email, once every three days, and only while resting in town
+setInterval(()=>{try{if(!on||!user||!guest()||!running||!P||P.level<5||P.tu||fl||trip||pv||open||!box.hidden||!$('talk').hidden||!$('pan').hidden||document.hidden)return;const k='gr_mailask',t=+localStorage.getItem(k)||0;if(Date.now()-t<2592e5)return;localStorage.setItem(k,Date.now());sheet('link',`Your hero is level ${P.level}. If this browser is cleared, a guest hero is lost. An email keeps it safe.`)}catch(e){}},5000);
 NET.on=()=>on&&!!user;NET.guest=guest;NET.rpc=(f,a)=>timeout(rpc(f,a),12000);
 // the arena: the hero is saved and then stands still until the fight is over
 NET.hold=async()=>{await flush();if(dirty||cloudBusy||stop)throw new Error('network');stop=true;return{p_key:P.key,p_sess:sess,p_mrev:mrev}};
