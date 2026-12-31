@@ -24,7 +24,7 @@ const BOSSES=[
  {name:'The Burrow Queen',own:'dig',pf:'tox',k:'boss_queen',sp:1.9,sc:1.4,v:1.2,m:.78,snd:'antlion',vol:'spit',call:'antlion_small',fx:'tox'},
  {name:'Rimewing',own:'breath',pf:'ice',k:'wyvern_water',sp:2.1,sc:1.75,v:1.72,snd:'wyvern',vol:'icicle',a:'cast',slam:3,fx:'ice'},
  {name:'The Crypt Warden',own:'guard',pf:'steel',k:'skeleton_knight_boss',sp:1.9,sc:1.5,v:1.08,m:.74,snd:'sk',call:'skeleton',rush:1,slam:3},
- {name:'Cinderwing',own:'rows',pf:'fire',k:'wyvern_fire',sp:2.2,sc:1.75,v:1.77,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
+ {name:'Cinderwing',own:'rows',pf:'fire',k:'wyvern_fire',sp:2.2,sc:1.75,v:1.06,snd:'wyvern',vol:'fireball',a:'cast',slam:4},
  {name:'Rotmaw',pf:'tox',k:'boss_rotmaw',sp:2.2,sc:1.75,v:1.77,snd:'wyvern',vol:'spit',a:'cast',call:'plague_zombie',slam:4,cloud:1},
  {name:'The Hollow Magus',own:'blink',pf:'arc',k:'skeleton_mage_high_boss',sp:1.7,sc:1.45,v:1.13,m:.78,snd:'sk',vol:'plasmaball',a:'cast',ring:1,slam:5},
  {name:'Asterion, the Minotaur',pf:'quake',k:'minotaur',sp:2.1,sc:1.65,v:1,snd:'minotaur',rush:1,slam:4,fx:'bull',quake:1},
@@ -275,7 +275,7 @@ const AS={mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
 const pct2t=v=>String(Math.round(v*100)/100);
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),vigor:n=>.1+.05*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
 // numbers of the Ranger: what an arrow keeps after each enemy, wait of Patient Hunter, mana of a mirage kill, arrows of Starfall, reach of the bear's taunt
-const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,star:n=>16+4*n,taunt:n=>3+.5*(n-1)};
+const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3-.25*(n-1),rapT:n=>5+.334*(n-1),rapS:n=>.75+.05*(n-1),keep:n=>.7625+.0375*n,wait:n=>8-n,mana:n=>2.5+.5*n,star:n=>16+4*n,wrS:n=>.003+.00125*(n-1),wrT:10,flN:5,flT:3,flD:.3,flS:n=>.5+.075*(n-1),flC:n=>45-4*(n-1),taunt:n=>3+.5*(n-1)};
 // growth of an ultimate, ten ranks
 const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
@@ -315,12 +315,14 @@ const CLASSES={
   trapper:{n:'Trapper’s Instinct',ic:41,b:1,t:0,pas0:{trapper:.08},pas:{trapper:.02},d:n=>`+${8+2*n}% damage to confused enemies, and for 3 seconds after they recover.`},
   decoy:{n:'Hollow Decoy',ic:29,b:1,t:1,mp:25,cd:22,act:{t:'decoy',r:3,pull:5,m:1.5,dur:5},d:n=>`An illusion of you draws all enemies within 5 meters, bosses too. It has half your life. After 5 seconds, or when it falls, it explodes for ${pc(up(1.5,n))} damage.`},
   qhands:{n:'Quick Hands',ic:17,b:1,t:2,pas0:{tcd:.04,tarm:.12},pas:{tcd:.01,tarm:.03,tmana:1},d:n=>`Smoke Bomb and Mirage are ready again ${4+n}% sooner. Your mirages shoot ${12+3*n}% faster. An enemy they kill gives back ${pct2(RA.mana(n))} mana.`},
+  flick:{n:'Mirage Dance',ix:19,b:1,t:2,pas:{flick:1},d:n=>`After ${RA.flN} basic attacks you split into three flickering mirages for ${RA.flT} seconds. You gain +${pct2(100*RA.flS(n))}% attack speed and +${pct2(100*RA.flD)}% dodge. Ready again after ${RA.flC(n)} seconds.`},
   // the keys are the old names, so that learned ranks stay: deadfall is Mirage, hawk is Starfall
   deadfall:{n:'Mirage',ic:39,b:1,t:3,mp:35,cd:32,act:{t:'mirage',trap:1,m:.5,back:2,hide:2,dodge:.5,dodget:3,dur:4,reach:8},d:n=>`Jump back 2 meters and turn invisible for 2 seconds, or until you attack. After that you have +50% dodge for 3 seconds. Three blue mirages stay behind for 4 seconds and shoot nearby enemies, each for ${pc(up(.5,n))} damage a second.`},
   prep:{n:'Explosive Preparation',ic:45,b:1,t:3,pas0:{prepd:.08,prept:.3},pas:{prepd:.02,prept:.2,prep:1},d:n=>`Mirages and Hollow Decoy deal ${8+2*n}% more damage. Mirages stay ${pct2(.3+.2*n)} seconds longer. Smoke Bomb spreads 1 meter wider.`},
   bear:{n:'Call Bear',ic:950,b:2,t:0,mp:30,cd:40,act:{t:'summon',pet:1,k:'bear',max:1,dur:12,durr:2,m:.45},d:n=>`A bear with ${250+50*(n-1)}% of your life fights for you for ${12+2*(n-1)} seconds, ${pc(up(.45,n))} damage every 1.5 seconds. It goes for the strongest enemy and draws all others within ${pct2(RA.taunt(n))} meters when it arrives. ${BEARGEAR[n]}`},
   hide2:{n:'Thick Hide',ic:4,b:2,t:0,pas0:{hp:.064,bearhp:.04},pas:{hp:.016,bearhp:.01},d:n=>`+${pct2(6.4+1.6*n)}% life. Your bear gains another ${4+n}% of your life.`},
   hawk:{n:'Starfall',ic:13,b:2,t:1,mp:20,cd:18,act:{t:'star',m:1,r:8},d:n=>`${RA.star(n)} arrows of light fall on enemies within 8 meters, spread at random, for ${pc(1)} damage each. Every arrow can strike critically.`},
+  windrun:{n:'Windrun',ix:20,b:2,t:1,pas:{windrun:1},d:n=>`Each basic attack makes you run ${pct2t(100*RA.wrS(n))}% faster. Each stack lasts ${RA.wrT} seconds, and there is no limit to how many you can have.`},
   forager:{n:'Forager’s Recovery',ic:11,b:2,t:2,pas:{forage:1},d:n=>`Every eighth hit restores ${pct2(1.6+.4*n)}% life and ${pct2(2.4+.6*n)}% mana. Once every 8 seconds.`},
   apex:{n:'Apex Arrow',ic:34,b:2,t:3,mp:35,cd:35,act:{t:'arrow',fx:'arrows',sp:16,m:3.2,big:1,seek:1,boom:2},d:n=>`A massive arrow that explodes for ${pc(up(3.2,n))} damage within 2 meters. Enemies above 70% life take 25% more.`},
   renewal:{n:'Wild Renewal',ic:25,b:2,t:3,pas:{renew:1},d:n=>`When you fall below 40% life you regain ${pct2(2.4+.6*n)}% each second for 4 seconds, and every hit in that time is critical. Once every 35 seconds.`},
