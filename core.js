@@ -105,12 +105,12 @@ function calc(){if(P&&P.sk.bear)load(bearArt());if(P&&(P.sk.snare2||P.sk.bloom))
  t.ls+=((t.u.m1||0)+(t.u.s10||0))/100;t.hp+=(t.u.s2||0)/100;t.crit+=(t.u.s0||0)/100;t.dodge+=(t.u.s8||0)/100;t.thorns+=(t.u.w3||0)/100;t.spd+=(t.u.b3||0)/100;for(const k in GEMS)t[GEMS[k].k]=Math.min(GEMS[k].cap,t[GEMS[k].k]);t.hp+=t.emer;t.ls+=t.gls;t.as+=t.gas;t.sk+=t.gsk;t.dmg+=t.gdmg;
  t.spd+=.12; // base run speed
  const AR=arms(),was=AR.length?AR.reduce((a,i)=>a+wepOf(i.b,P.cls).as,0)/AR.length:1;for(const i of AR){const w=wepOf(i.b,P.cls);t.crit+=w.crit||0;t.ls+=w.ls||0;t.poison+=w.poison||0}
- for(const k of['str','dex','int'])t[k]=Math.round(t[k])+(P.ab&&P.ab[k]||0);t.luck=Math.round(t.luck+t.luckF);const Q=ATTR;t.dmg+=t[C.main]*Q.dmg;t.as+=t.dex*Q.as;t.dodge=Math.min(.4,t.dodge+t.dex*Q.dodge);t.crit+=t.luck*Q.crit;t.cd+=t.dex*Q.cd;t.sk+=t.int*Q.sk;t.hreg=t.str*Q.hreg;t.drop=1+Math.min(1,t.luck*Q.drop);
+ for(const k of['str','dex','int'])t[k]=Math.round(t[k])+(P.ab&&P.ab[k]||0)*ABX;t.luck=Math.round(t.luck+t.luckF);const Q=ATTR;t.dmg+=t[C.main]*Q.dmg;t.as+=t.dex*Q.as;t.dodge=Math.min(.4,t.dodge+t.dex*Q.dodge);t.crit+=t.luck*Q.crit;t.cd+=t.dex*Q.cd;t.sk+=t.int*Q.sk;t.hreg=t.str*Q.hreg;t.drop=1+Math.min(1,t.luck*Q.drop);
  S=t;S.arm=(ar+t.armF+t.str*Q.arm)*(1+t.arm);S.maxhp=Math.round((BAL.life(P.level)*C.hp+t.hpF+t.str*Q.hp)*(1+t.hp));S.max0=S.maxhp;if(hero&&hero.tit&&t.titan)S.maxhp=Math.round(S.max0*1.1);S.maxmp=Math.round((BAL.mana(P.level)+t.mpF+t.int*Q.mp)*(1+t.mp));S.base=wpow()*(1+.02*P.level)*(1+t.dmg)*C.dmg;S.as=was*(1+t.as);S.reg=(.5+(P.level-1)*.015+t.regF+t.int*Q.reg)*(1+t.reg);
  if(hero){hero.hp=Math.min(hero.hp,S.maxhp);hero.mp=Math.min(hero.mp,S.maxmp)}}
 const buff=k=>{let v=0;for(const b of hero.buffs)v+=b[k]||0;return v};
 const dmgNow=()=>S.base*(1+buff('dmg')+(S.wrath?S.wrath*(1-Math.min(1,hero.hp/S.maxhp)):0)+(S.bers?S.bers*Math.max(0,Math.min(9,Math.floor((1-hero.hp/S.maxhp)*10+1e-6))):0)+S.bwill*(hero.bw||0)),skillDmg=()=>dmgNow()*(1+S.sk);
-const need=()=>Math.round(BAL.need(P.level)),abSum=(p=P)=>p.ab?p.ab.str+p.ab.dex+p.ab.int:0,points=()=>P.level+P.bonus-abSum()-Object.values(P.sk).reduce((a,b)=>a+b,0); // P.ab: skill points put into Strength, Dexterity and Intelligence
+const need=()=>Math.round(BAL.need(P.level)),ABX=3,abSum=(p=P)=>p.ab?p.ab.str+p.ab.dex+p.ab.int:0,points=()=>P.level+P.bonus-abSum()-Object.values(P.sk).reduce((a,b)=>a+b,0); // P.ab: skill points put into Strength, Dexterity and Intelligence, each worth ABX
 
 const inTree=b=>Object.entries(P.sk).reduce((a,[k,n])=>a+(sksOf()[k].b==b?n:0),0);
 // a skill opens when the branch has enough points and something right above it is learned
