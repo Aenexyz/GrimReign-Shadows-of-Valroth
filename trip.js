@@ -13,7 +13,7 @@ const TRIP={boss:300, // seconds between a mini boss, a boss, a mini boss ...
 let trip=null,air=[];
 const tripMats=a=>{const m=themeOf(P.deep),L=AREAS[a].th.filter(t=>t<=m);return L.length?L:[m]};
 const tripStart=()=>Math.max(1,Math.round(P.deep*TRIP.share));
-async function expedition(a){const A=AREAS[a];if(!unlocked(a)){say(A.name+' opens at level '+A.lv);return}$('wait').hidden=false;await Promise.all(['tiles_x',...A.foes].map(load));$('wait').hidden=true;
+async function expedition(a){const A=AREAS[a];if(!unlocked(a)){say(A.name+' opens at level '+A.lv);return}$('wait').hidden=false;freeArt([A.foes]);await Promise.all(['tiles_x',...A.foes].map(loadMon));$('wait').hidden=true;
  if(!img.tiles_x||!img.tiles_x.i){say('The area did not load. Try again.');return}
  trip={a,A,cx:32.5,cy:32.5,next:TRIP.first,most:P.level<6?6:TRIP.most,safe:0,kills:0,t:0,due:TRIP.boss,cap:P.deep,run:0,got:{xp:0,g:0,m:{},gem:0}};P.run=newRun(1,P.time);theme=A;clearStage();fl=tripStart();N=65;
  const r=rng(Math.random()*1e9|0),pk=L=>L[r()*L.length|0],C=32;col=grid(N,0);obj=grid(N,0);bg=grid(N,0);

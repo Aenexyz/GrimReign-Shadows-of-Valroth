@@ -15,11 +15,16 @@ const ORDER=[OA,OA,OA,OB,OB,OB,['feet','legs','hands','main','chest','head','off
 
 // ---------- loading ----------
 const img={};let atlas,tiles;
-const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Promise((r,j)=>{i.onload=()=>{const go=()=>{p.i=i;r(i)};i.decode?i.decode().then(go,go):go()};i.onerror=()=>j(new Error(n))}).catch(()=>{setTimeout(()=>{if(img[n]===p)delete img[n]},3000)});i.src='art/'+n+'.webp';return p};
-const pic=n=>(load(n),img[n].i);
+const load=n=>{if(img[n])return img[n];const i=new Image();let p;p=img[n]=new Promise((r,j)=>{i.onload=()=>{const go=()=>{p.i=i;if(!isMon(n)||typeof createImageBitmap!='function'){r(i);return}createImageBitmap(i).then(b=>{p.i=b;WARM.push(n);r(b)},()=>r(i))};i.decode?i.decode().then(go,go):go()};i.onerror=()=>j(new Error(n))}).catch(()=>{setTimeout(()=>{if(img[n]===p)delete img[n]},3000)});i.src='art/'+n+'.webp';return p};
+const pic=n=>{const p=load(n);p.s=performance.now();return img[n].i};
+// ---------- memory: the pictures of monsters are large. They are kept ready to paint while they are needed, and let go when he is on another floor ----------
+const WARM=[];let MONART=null;
+function isMon(n){if(!MONART){if(!atlas)return false;MONART=new Set;for(const L of[...THEMES.map(t=>t.foes),...(typeof AREAS!='undefined'?Object.values(AREAS).map(a=>a.foes||[]):[]),...[...BOSSES,...MINIS].map(b=>[b.k].concat(b.call||[]))])for(const k of L)MONART.add(atlas[k]&&atlas[k].i||k)}return MONART.has(n)}
+const loadMon=k=>load(atlas[k]&&atlas[k].i||k);
+function freeArt(keep){const K=new Set(keep.filter(Boolean).flat().map(k=>atlas[k]&&atlas[k].i||k)),t=performance.now();for(const n in img){const p=img[n];if(!p.i||K.has(n)||!isMon(n)||t-(p.s||0)<15000)continue;delete img[n];if(p.i.close)p.i.close()}}
 // ---------- sound ----------
 // what the player chose in the menu. It belongs to the device, not to a hero
-const OPT={mus:10,fx:10,shake:1,nums:1,left:0,size:1,warn:1,aim:1},OPTKEY='grimreign-options';
+const OPT={q:0,qa:-1,mus:10,fx:10,shake:1,nums:1,left:0,size:1,warn:1,aim:1},OPTKEY='grimreign-options';
 try{const o=JSON.parse(localStorage.getItem(OPTKEY)||'{}');for(const k in OPT)if(Number.isFinite(o[k]))OPT[k]=Math.max(0,Math.min(k=='mus'||k=='fx'?10:k=='size'?2:1,Math.round(o[k])))}catch(e){}
 let ac,mg=null,bufs={},tune='';const mus=new Audio();mus.loop=true;
 const SND='swing hurt herodie skhit skdie zhit zdie zgroan goblinhit goblindie antlionhit antliondie minotaurhit minotaurdie wyvernhit wyverndie gravehit gravedie metal cloth potion level loot step1 step2 shoot fireball ice shock heal roar coins page chest gate'.split(' ');
@@ -248,7 +253,7 @@ function town(){fl=0;if(P)P.at=0;theme=null;N=42;const B=33;clearStage();col=gri
 function place(x,y,d){hero={x,y,d,souls:hero&&hero.souls||0,unyU:hero&&fl?hero.unyU:0,dmT:hero&&fl?hero.dmT:undefined,a:'stance',t:0,hp:hero&&fl?hero.hp:S.maxhp,mp:hero&&fl?hero.mp:S.maxmp,cd:0,inv:1,step:0,spin:0,dash:0,buffs:[],pcd:0,mcd:0};if(!fl){hero.hp=S.maxhp;hero.mp=S.maxmp}over=false;for(const k in sksOf())cool[k]=0;cam=null}
 const cool={};
 // Rooms joined by corridors. Boss floors are one entry room and an arena.
-function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=f>P.deep;const again=P.at==f;fl=f;if(!P.at||!P.run)P.run=newRun(f,P.time);P.run.to=Math.max(P.run.to,f);P.at=f;P.deep=Math.max(P.deep,f);const ti=themeOf(f),T=theme=THEMES[ti],boss=f%10==0;clearStage();N=boss?38:Math.min(54,42+(f%10)+(f/20|0));
+function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=f>P.deep;const again=P.at==f;fl=f;if(!P.at||!P.run)P.run=newRun(f,P.time);P.run.to=Math.max(P.run.to,f);P.at=f;P.deep=Math.max(P.deep,f);const ti=themeOf(f),T=theme=THEMES[ti],boss=f%10==0;clearStage();freeArt([T.foes,BOSSES[ti].k,BOSSES[ti].call,MINIS[ti]&&MINIS[ti].k]);N=boss?38:Math.min(54,42+(f%10)+(f/20|0));
  const r=rng((Math.random()*1e9)|0),pickR=a=>a[r()*a.length|0],ri=(a,b)=>a+(r()*(b-a+1)|0);let rooms=[],fg;
  for(let tries=0;tries<40;tries++){rooms=[];fg=grid(N,0);
   if(boss)rooms=[{x:4,y:14,w:7,h:7},{x:15,y:8,w:19,h:19}];
@@ -275,10 +280,10 @@ function dungeon(f){const keep=hero&&fl?{hp:hero.hp,mp:hero.mp}:null;const newF=
  const L=quests().find(q=>q.on&&q.o.t=='find'&&q.o.f==f&&!q.done);if(L){const[x,y]=spotIn(boss?start:pickR(mid));loot.push({k:'find',x,y,t:0,what:L.o.what})}
  // monsters
  const kinds=T.foes.slice(0,f%10&&f%10<4?2:9);
- if(boss){const b=BOSSES[ti];bossRef=foe(b.k,exit.x,exit.y,f,b);foes.push(bossRef);total=1;T.foes.slice(0,2).concat(b.call||[]).forEach(load);load(b.k)}
+ if(boss){const b=BOSSES[ti];bossRef=foe(b.k,exit.x,exit.y,f,b);foes.push(bossRef);total=1;[b.k].concat(T.foes.slice(0,2),b.call||[]).forEach(loadMon)}
  else for(const m of rooms){if(m==start)continue;const n=ri(3,4)+(m.w*m.h>90?1:0)+(f>20?1:0);for(let i=0;i<n;i++){const[x,y]=spotIn(m);foes.push(foe(pickR(kinds),x,y,f,null,r()<.05+f*.0004))}}
  mb=null;if(f%10==5){mb={b:any(MINIS),at:0};load(mb.b.k)}
- total=foes.length;if(mb)mb.at=Math.max(3,Math.ceil(total*.4));kinds.forEach(load);lights.forEach(l=>l.p=R1(9));lights.push({x:exit.x,y:exit.y,z:6,r:330,c:3,p:0,ex:1});
+ total=foes.length;if(mb)mb.at=Math.max(3,Math.ceil(total*.4));kinds.forEach(loadMon);lights.forEach(l=>l.p=R1(9));lights.push({x:exit.x,y:exit.y,z:6,r:330,c:3,p:0,ex:1});
  place(start.cx+.5,start.cy+.5,5);if(keep){hero.hp=Math.max(keep.hp,S.maxhp*.3);hero.mp=keep.mp}
  seenMap=new Uint8Array(N*N);mini0=null;track(boss?(f==100?'lord':'boss'):T.mus);say(boss?BOSSES[ti].name:f%10==1?T.name+', floor '+f:'Floor '+f);if(newF)learned(f);if(boss)snd('roar',.7);gearSheets();prune(new Set(foes.map(q=>q.k).concat(kinds,mb?[mb.b.k]:[],boss?BOSSES[ti].call||[]:[])));hud();save()}
 // tells the player what a floor reached for the first time adds to the forge

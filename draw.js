@@ -1,14 +1,22 @@
 "use strict";
-const cv=$('game'),g=cv.getContext('2d'),lc=document.createElement('canvas'),lg=lc.getContext('2d');let W,H,Z,Z0,D,cam=null,mini0=null;
+const cv=$('game'),g=cv.getContext('2d',{alpha:false}),lc=document.createElement('canvas'),lg=lc.getContext('2d');let W,H,Z,Z0,D,cam=null,mini0=null;
 // the game is always sideways: when the phone is upright, the whole page is turned a quarter
 let rot=false;const pt=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
-function size(){D=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;rot=h>w;W=rot?h:w;H=rot?w:h;const a=$('app');a.classList.toggle('rot',rot);a.style.width=W+'px';a.style.height=H+'px';a.style.left=rot?w+'px':0;cv.width=W*D;cv.height=H*D;Z=Z0=Math.max(.5,Math.min(.85,Math.min(W,H)/710));lc.width=Math.ceil(W/5);lc.height=Math.ceil(H/5);if(typeof dollSize=='function')dollSize();if(typeof picked!='undefined'&&picked&&!$('title').hidden)titleCards()}
+// how finely the game paints. Auto starts at the best and steps down only on a phone that cannot keep up
+const QCAP=[2,1.6,1.25,1];let QA=OPT.qa>=0?OPT.qa:(navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<5?1:0;const qLev=()=>OPT.q?OPT.q-1:QA;
+let hzN=0,hzL=[],hzSkip=1,hzT=0,slowN=0,slowS=0,slowB=0,slowW=0,slowX=0;
+// screens of 120 or more pictures a second make a phone hot, and a hot phone slows down. 60 are enough
+function skipFrame(t){const d=t-hzT;hzT=t;if(d>2&&d<60){hzL.push(d);if(hzL.length>=48){hzL.sort((a,b)=>a-b);const hz=1000/hzL[12];hzSkip=hz>=105?Math.max(1,Math.round(hz/60)):1;hzL=[]}}return hzSkip>1&&++hzN%hzSkip>0}
+function watchSpeed(ms){if(OPT.q||slowX||ms>300||document.hidden)return;slowS+=ms;if(++slowN<75)return;const a=slowS/slowN;slowN=slowS=0;
+ if(slowB){const up=a>slowB*.92;if(up&&!slowW){slowW=1;return}slowW=0;if(up){QA--;slowX=1}slowB=0;OPT.qa=QA;applyOpt();if(up)size();return} // no better: the picture is not what holds it up, so he gets the good one back
+ if(a<24){slowW=0;return}if(slowW<1){slowW++;return}slowW=0;if(QA>2){slowX=1;return}slowB=a;QA++;size()}
+function size(){D=Math.min(QCAP[qLev()],devicePixelRatio||1);const w=innerWidth,h=innerHeight;rot=h>w;W=rot?h:w;H=rot?w:h;const a=$('app');a.classList.toggle('rot',rot);a.style.width=W+'px';a.style.height=H+'px';a.style.left=rot?w+'px':0;cv.width=W*D;cv.height=H*D;Z=Z0=Math.max(.5,Math.min(.85,Math.min(W,H)/710));lc.width=Math.ceil(W/5);lc.height=Math.ceil(H/5);if(typeof dollSize=='function')dollSize();if(typeof picked!='undefined'&&picked&&!$('title').hidden)titleCards()}
 addEventListener('resize',size);
 function glow(c){const s=document.createElement('canvas');s.width=s.height=256;const x=s.getContext('2d'),r=x.createRadialGradient(128,128,4,128,128,128);c.forEach(([p,k])=>r.addColorStop(p,k));x.fillStyle=r;x.fillRect(0,0,256,256);return s}
 const G1=glow([[0,'rgb(255,205,140)'],[.3,'rgb(215,138,76)'],[.65,'rgb(88,50,28)'],[1,'rgb(0,0,0)']]),GB=glow([[0,'rgb(150,190,255)'],[.35,'rgb(70,100,160)'],[1,'rgb(0,0,0)']]),GH=glow([[0,'rgb(245,228,204)'],[.35,'rgb(190,168,142)'],[.7,'rgb(66,54,46)'],[1,'rgb(0,0,0)']]),GF=glow([[0,'rgba(255,200,110,.75)'],[.25,'rgba(240,120,40,.3)'],[1,'rgba(200,60,10,0)']]),GN=glow([[0,'rgb(120,230,150)'],[.35,'rgb(44,120,66)'],[1,'rgb(0,0,0)']]),GP=glow([[0,'rgb(196,150,255)'],[.35,'rgb(98,56,160)'],[1,'rgb(0,0,0)']]),GV=glow([[0,'rgb(120,84,170)'],[.5,'rgb(48,30,72)'],[1,'rgb(0,0,0)']]),GY=glow([[0,'rgb(255,220,120)'],[.4,'rgb(140,100,30)'],[1,'rgb(0,0,0)']]);
 const frameOf=(an,t)=>{const n=an.f.length,p=an.d/1000;return t*n/p|0};
 function pick(n,a,t){const an=atlas[n][a],k=an.f.length;let i=frameOf(an,Math.max(0,t));if(a=='run')i%=k;else if(a=='stance'&&!an.b)i%=k;else if(a=='stance'){const c=2*k-2||1;i=i%c;if(i>=k)i=c-i}else i=Math.min(i,k-1);return an.f[i]}
-function layer(c,n,a,t,d,x,y){const i=pic(atlas[n].i||n);if(!i||!atlas[n][a])return;const p=pick(n,a,t),f=p[d]||n.startsWith('fx')&&p[0];if(!f)return;const z=atlas[n].z||1;c.drawImage(i,f[0],f[1],f[2],f[3],x-f[4]/z,y-f[5]/z,f[2]/z,f[3]/z)}
+function layer(c,n,a,t,d,x,y){const i=pic(atlas[n].i||n);if(!i||!atlas[n][a])return;const p=pick(n,a,t),f=p[d]||n.startsWith('fx')&&p[0];if(!f)return;const z=atlas[n].z||1;if(f[6]){c.translate(x,0);c.scale(-1,1);c.drawImage(i,f[0],f[1],f[2],f[3],-f[4]/z,y-f[5]/z,f[2]/z,f[3]/z);c.scale(-1,1);c.translate(-x,0);return}c.drawImage(i,f[0],f[1],f[2],f[3],x-f[4]/z,y-f[5]/z,f[2]/z,f[3]/z)}
 function wings(c,E,a,t,d,x,y,front){const n=E.back;if(!n)return;const i=pic(n);if(!i)return;const p=pick('back',a,t)[d],k=atlas[n].w,w=k[(now/(a=='run'?.62:1.7)%1)*k.length|0][d];c.save();if(a=='die')c.globalAlpha=Math.max(0,1-t*1.6);for(const f of w)if(f[6]==front)c.drawImage(i,f[0],f[1],f[2],f[3],x+p[0]-f[4],y+p[1]-f[5],f[2],f[3]);c.restore()}
 // E maps each slot to its art layer; off:1 marks a bow, held in the shield hand
 const GRED=glow([[0,'rgba(230,8,10,.6)'],[.35,'rgba(200,0,6,.28)'],[1,'rgba(140,0,0,0)']]),AFTER=[]; // AFTER: what still glows once the darkness lies over the picture
@@ -162,12 +170,13 @@ function caveMist(){const m=caveAt();if(!WISP){WISP=document.createElement('canv
 // Expeditions show four times as much ground as the dungeon, and none of it ever changes. So the ground and everything
 // standing on it is painted once, in square pieces kept at screen size, and only what stands in front of somebody is painted again.
 const CH=512;let scene=null;
-function each(x0,y0,x1,y1,fn){for(let s=Math.max(0,Math.floor((y0-60)/48));s<=(y1+600)/48;s++)for(let x=Math.max(0,s-N+1),e=Math.min(N,s+1);x<e;x++){const y=s-x,px=(x-y)*96;if(px>x0-370&&px<x1+370&&bg[y][x])fn(x,y,px,(s+1)*48,s+1)}}
+function each(x0,y0,x1,y1,fn,up=600){for(let s=Math.max(0,Math.floor((y0-60)/48));s<=(y1+up)/48;s++)for(let x=Math.max(0,s-N+1),e=Math.min(N,s+1);x<e;x++){const y=s-x,px=(x-y)*96;if(px>x0-370&&px<x1+370&&bg[y][x])fn(x,y,px,(s+1)*48,s+1)}}
 function piece(q,a,b){const c=document.createElement('canvas');c.width=c.height=CH;const k=c.getContext('2d'),x0=a*CH/q,y0=b*CH/q,x1=x0+CH/q,y1=y0+CH/q,L=[],put=(o,x,y)=>{const t=tiles[o];if(t&&x-t[4]<x1&&x-t[4]+t[2]>x0&&y-t[5]<y1&&y-t[5]+t[3]>y0)k.drawImage(img['tiles_'+o[0]].i,t[0],t[1],t[2],t[3],x-t[4],y-t[5],t[2],t[3])};
- k.setTransform(q,0,0,q,-a*CH,-b*CH);each(x0,y0,x1,y1,(x,y,px,py)=>{put(bg[y][x],px,py);const o=obj[y][x];if(o)L.push([o,px,py])});for(const f of[1,0])for(const[o,x,y]of L)if(FLAT.has(o)==f)put(o,x,y);return c}
-function ground(q,ox,oy){if(!scene||scene.t!==trip||scene.q!=q){if(scene)for(const c of scene.m.values())c.width=0;scene={t:trip,q,m:new Map}}
- const M=scene.m,X=Math.round(ox*q),Y=Math.round(oy*q),a0=Math.floor(-X/CH),b0=Math.floor(-Y/CH),a1=Math.floor((cv.width-X-1)/CH),b1=Math.floor((cv.height-Y-1)/CH),get=(a,b)=>{const n=a+','+b;let c=M.get(n);if(c)M.delete(n);else c=piece(q,a,b);M.set(n,c);return c};
- g.setTransform(1,0,0,1,0,0);for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)g.drawImage(get(a,b),a*CH+X,b*CH+Y);
+ k.setTransform(q,0,0,q,-a*CH,-b*CH);each(x0,y0,x1,y1,(x,y,px,py)=>{put(bg[y][x],px,py);const o=obj[y][x];if(o&&(trip||FLAT.has(o)&&o!='g265'))L.push([o,px,py])},trip?600:200);for(const f of[1,0])for(const[o,x,y]of L)if(FLAT.has(o)==f)put(o,x,y);return c}
+function ground(Q,ox,oy){const q=D*Z0*(trip?.5:1),z=Q/q; // painted at one size. The boss camera only shrinks it a little
+ if(!scene||scene.t!==bg||scene.q!=q){if(scene)for(const c of scene.m.values())c.width=0;scene={t:bg,q,m:new Map}}
+ const M=scene.m,X=Math.round(ox*Q),Y=Math.round(oy*Q),H1=CH*z,a0=Math.floor(-X/H1),b0=Math.floor(-Y/H1),a1=Math.floor((cv.width-X-1)/H1),b1=Math.floor((cv.height-Y-1)/H1),at=v=>Math.round(v*H1),get=(a,b)=>{const n=a+','+b;let c=M.get(n);if(c)M.delete(n);else c=piece(q,a,b);M.set(n,c);return c};
+ g.setTransform(1,0,0,1,0,0);for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){const c=get(a,b);if(z==1)g.drawImage(c,a*CH+X,b*CH+Y);else g.drawImage(c,at(a)+X,at(b)+Y,at(a+1)-at(a),at(b+1)-at(b))}
  // one more piece just outside the view each frame, so walking never waits for them
  edge:for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++)if(!M.has(a+','+b)){get(a,b);break edge}
  const most=(a1-a0+3)*(b1-b0+3)+4;for(const[n,c]of M){if(M.size<=most)break;c.width=0;M.delete(n)}}
@@ -211,13 +220,13 @@ const bossH=f=>{const a=atlas[f.k].stance.f[0],z=atlas[f.k].z||1;return f.sc*(f.
 function bossCam(hx,hy){const f=bossRef,on=f&&f.b&&!trip&&!pv&&fl&&live(f)&&f.awake&&dist(f,hero)<9,st=(a,b)=>a+(b-a)*.05;if(!cam.nz)cam.nz=1,cam.up=0;cam.nz=st(cam.nz,on?f.b.mini?.92:.84:1);if(Math.abs(cam.nz-(on?f.b.mini?.92:.84:1))<.002)cam.nz=on?f.b.mini?.92:.84:1;Z=Z0*cam.nz;
  let up=0;if(on&&!(f.dig>0)){const top=sY(f.x,f.y)-bossH(f),half=H/2/Z;up=Math.max(0,Math.min(half-(88+40)/Z,hy-40-half+62/Z-top))}cam.up=st(cam.up,up);if(cam.up<.3&&!up)cam.up=0}
 function draw(){
+ if(WARM.length){const i=img[WARM.pop()];if(i&&i.i){g.setTransform(1,0,0,1,0,0);g.drawImage(i.i,0,0,1,1,0,0,1,1)}} // a new monster's picture goes to the graphics chip now, not in the middle of the fight
  Z=Z0*(trip?.5:1);const hx=sX(hero.x,hero.y),hy=sY(hero.x,hero.y);if(!cam)cam={x:hx,y:hy-40};if(!trip)bossCam(hx,hy);cam.x=hx;cam.y=hy-40-(trip?0:cam.up);
- const sq=OPT.shake?shake:0,jx=(Math.random()-.5)*sq,jy=(Math.random()-.5)*sq,pix=v=>trip?Math.round(v*D*Z)/(D*Z):v,ox=pix(W/2/Z-cam.x+jx),oy=pix(H/2/Z-cam.y+jy);
+ const sq=OPT.shake?shake:0,jx=(Math.random()-.5)*sq,jy=(Math.random()-.5)*sq,pix=v=>Math.round(v*D*Z)/(D*Z),ox=pix(W/2/Z-cam.x+jx),oy=pix(H/2/Z-cam.y+jy);
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#050304';g.fillRect(0,0,cv.width,cv.height);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
  const L=-ox-200,R0=-ox+W/Z+200,T=-oy-120,Bt=-oy+H/Z+380,vis=[];
- if(!trip&&scene){for(const c of scene.m.values())c.width=0;scene=null}
- if(trip){ground(D*Z,ox,oy);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z)}
- else for(let s=Math.max(0,Math.floor(T/48));s<=Bt/48;s++)for(let x=Math.max(0,s-N+1);x<Math.min(N,s+1);x++){const y=s-x,px=(x-y)*96;if(px<L||px>R0||y<0||y>=N||!bg[y][x])continue;const py=(x+y+1)*48;tile(bg[y][x],px,py);const o=obj[y][x];if(o)vis.push([x+y+1,o,px,py,x,y])}
+ const vx=-ox-6,vX=-ox+W/Z+6,vy=-oy-6,vY=-oy+H/Z+6;ground(D*Z,ox,oy);g.setTransform(D*Z,0,0,D*Z,ox*D*Z,oy*D*Z);
+ if(!trip)for(let s=Math.max(0,Math.floor(T/48));s<=Bt/48;s++)for(let x=Math.max(0,s-N+1);x<Math.min(N,s+1);x++){const y=s-x,px=(x-y)*96;if(px<L||px>R0||y<0||y>=N||!bg[y][x])continue;const o=obj[y][x];if(!o||FLAT.has(o)&&o!='g265')continue;const py=(x+y+1)*48,t=tiles[o];if(t&&(o=='d151'||o=='g102'||px-t[4]<vX&&px-t[4]+t[2]>vx&&py-t[5]<vY&&py-t[5]+t[3]>vy))vis.push([x+y+1,o,px,py,x,y])}
  const list=[];
  for(const[k,o,px,py]of vis){if(FLAT.has(o)){if(o=='g265'&&fl&&!exit.on){g.globalAlpha=.28;tile(o,px,py);g.globalAlpha=1}else tile(o,px,py)}else list.push({k,f(){const t=tiles[o];if(!t)return;const hide=k>hero.x+hero.y+.2&&t[3]>150&&px-t[4]<hx+35&&px-t[4]+t[2]>hx-35&&py-t[5]<hy-10&&py>hy-20;if(hide)g.globalAlpha=.35;tile(o,px,py);g.globalAlpha=1;if(o=='d151')fire(px,py-34,96);else if(o=='g102')fire(px+1,py-2,158,()=>tile(o,px,py))}})}
  if(!fl){angelFloor();riseCircle();duelCircle()}if(pv)pvFloor();
@@ -282,7 +291,8 @@ function homeBeam(){const h=hero.home;if(!h||h.t<.7)return;const x=sX(hero.x,her
  for(const[k,a,c]of[[1.35,.22,'70,160,255'],[1,.42,'130,210,255'],[.5,.3+.7*e,'235,250,255']]){const W2=w*k,G=g.createLinearGradient(x-W2,0,x+W2,0);G.addColorStop(0,`rgba(${c},0)`);G.addColorStop(.3,`rgba(${c},${a})`);G.addColorStop(.7,`rgba(${c},${a})`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.beginPath();g.moveTo(x-W2,T);g.lineTo(x+W2,T);g.lineTo(x+W2,y);g.ellipse(x,y,W2,W2/2,0,0,Math.PI);g.fill()}
  g.fillStyle='#eaf8ff';for(let i=0;i<34;i++){const q=(now*(.9+i%5*.12)+i*.217)%1;g.globalAlpha=u*(1-q);g.fillRect(x+Math.sin(i*9.7)*w,y-q*560,3,9+i%4*5)}
  const f=ease((h.t-2.15)/.45);if(f){g.globalAlpha=f;g.fillStyle='#d9f1ff';g.fillRect(x-3000,y-3000,6000,6000)}g.restore()}
-function bossAura(f){const m=f.b.mini?1:0,A=auraPic(m),x=sX(f.x,f.y),y=sY(f.x,f.y),r=(m?104:158)*(trip?1:m?1.2:1.35),p=(m?.95:.66)+.2*Math.sin(now*2.4);g.save();g.translate(x,y);g.scale(1,.5);const G=g.createRadialGradient(0,0,r*.1,0,0,r*1.05);G.addColorStop(0,m?'rgba(255,150,30,.34)':'rgba(255,40,15,.42)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.beginPath();g.arc(0,0,r*1.05,0,7);g.fill();g.globalCompositeOperation='lighter';g.globalAlpha=p;A.forEach((c,i)=>{g.save();g.rotate(now*(i?-.35:.22)*(m?1.3:1));g.drawImage(c,-r,-r,r*2,r*2);g.restore()});g.restore()}
+const AURAG=[glow([[0,'rgba(255,40,15,.42)'],[.1,'rgba(255,40,15,.42)'],[1,'rgba(0,0,0,0)']]),glow([[0,'rgba(255,150,30,.34)'],[.1,'rgba(255,150,30,.34)'],[1,'rgba(0,0,0,0)']])];
+function bossAura(f){const m=f.b.mini?1:0,A=auraPic(m),x=sX(f.x,f.y),y=sY(f.x,f.y),r=(m?104:158)*(trip?1:m?1.2:1.35),p=(m?.95:.66)+.2*Math.sin(now*2.4);g.save();g.translate(x,y);g.scale(1,.5);g.drawImage(AURAG[m],-r*1.05,-r*1.05,r*2.1,r*2.1);g.globalCompositeOperation='lighter';g.globalAlpha=p;A.forEach((c,i)=>{g.save();g.rotate(now*(i?-.35:.22)*(m?1.3:1));g.drawImage(c,-r,-r,r*2,r*2);g.restore()});g.restore()}
 // a boss under the ground (loose earth runs to where he comes up) or high in the air (only his shadow)
 function digThing(list,f){const T=f.up?.95:1.35,u=Math.min(1,1-f.dig/T),X=f.x+(f.dx-f.x)*u,Y=f.y+(f.dy-f.y)*u,x=sX(X,Y),y=sY(X,Y);
  if(f.up){const h=Math.sin(u*Math.PI)*190;list.push({k:X+Y+.4,b:[x-190,y-h-260,x+190,y+60],f(){g.save();g.globalAlpha=.4;g.fillStyle='#000';g.beginPath();g.ellipse(x,y,46*(f.vk||1),20*(f.vk||1),0,0,7);g.fill();g.restore();const k=f.sc*(f.vk||1)*(atlas[f.k].k||1);g.save();g.translate(x,y-h);g.scale(k,k);layer(g,f.k,atlas[f.k].run?'run':'stance',f.t,f.d,0,0);g.restore()}});return}
