@@ -273,10 +273,10 @@ const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
 const up=(m,n)=>m*(1+.2*(n-1));
 // the Knight's Divine Shield: what it takes, how hard it bursts, how much it heals
 const DIV={every:20,dur:8,heal:.2,r:3.2,hp:n=>300+150*(n-1),m:n=>up(1.2,n)};
-// numbers of the Assassin: Death Mark (all damage, critical damage), Shadow Veil (critical hit in all)
+// numbers of the Assassin: Shadow Daggers (how many, how far, seconds in the ground, damage on the way back), Shadow Veil (critical hit in all)
 // the Gravecaller's passives, most of them about the dead he calls
 const GR={leg:n=>.02+.01*n,hin:n=>.08+.03*n,hout:n=>.06+.02*n,price:n=>.15+.05*n,soulm:n=>.01+.004*n,soul:n=>.15+.07*n,souls:8};
-const AS={gdN:n=>3+n,gdC:n=>32-2*n,gdM:.5,omC:n=>22-2*n,mark:n=>.4+.05*(n-1),markc:n=>.5+.1*(n-1),veil:n=>2+.2*(n-1)};
+const AS={gdN:n=>3+n,gdC:n=>32-2*n,gdM:.5,omC:n=>22-2*n,sdN:n=>Math.min(16,6+2*n),sdR:2.5,sdT:4,sdB:1.5,veil:n=>2+.2*(n-1)};
 // numbers of the Warrior
 const pct2t=v=>String(Math.round(v*100)/100);
 const WA={feast:n=>.03+.005*(n-1),feastas:n=>.05+.01*(n-1),vigor:n=>.1+.05*(n-1),fury:n=>.25+.07*(n-1),weak:n=>.2+.03*(n-1),next:n=>.2+.05*(n-1),prim:n=>.01+.0025*(n-1),thick:n=>.02+.005*(n-1),wind:n=>.1+.02*(n-1),windr:n=>.03+.005*(n-1),undr:n=>.3+.03*(n-1),und:n=>90-5*(n-1)};
@@ -382,9 +382,8 @@ Object.assign(CLASSES,{
   // sh marks the shadow skills. The numbers that are more than a single stat are in AS
   blades6:{n:'Blade Tempest',ic:23,b:0,t:0,mp:14,cd:15,act:{t:'tempest',r:4.4,m:.8},d:n=>`Six spinning blades fly out around you. Each cuts every enemy in its path for ${pc(up(.8,n))} damage.`},
   precise:{n:'Lethal Precision',ic:16,b:0,t:0,pas0:{crit:.06},pas:{crit:.02},d:n=>`+${6+2*n}% critical chance.`},
-  mark:{n:'Death Mark',ic:6,b:0,t:1,mp:12,cd:20,act:{t:'mark'},d:n=>`Mark one enemy for 6 seconds. It takes ${pc(AS.mark(n))} more damage from you, and your critical hits on it deal ${pc(AS.markc(n))} more.`},
-  omen:{n:'Raven’s Omen',ix:20,b:0,t:1,pas:{omen:1},d:n=>`Every ${AS.omC(n)} seconds a random enemy near you is marked. Your next hit on it is a sure critical hit.`},
-  instinct:{n:'Deadly Instinct',ic:5,b:0,t:2,pas0:{cd:.2},pas:{cd:.1},d:n=>`+${20+10*n}% critical damage.`},
+  sdag:{n:'Shadow Daggers',b:0,t:1,mp:20,cd:30,act:{t:'sdag',r:2.5,m:.4,sh:1},d:n=>`Throw ${AS.sdN(n)} shadow daggers around you. Each cuts what it passes for ${pc(up(.4,n))} damage and sticks in the ground ${AS.sdR} meters away. Use it again to call them back to you, wherever you are, for ${pc(up(.4,n)*AS.sdB)} damage each. After ${AS.sdT} seconds they return on their own.`},
+  omen:{n:'Raven’s Omen',b:0,t:2,pas:{omen:1},d:n=>`Every ${AS.omC(n)} seconds a random enemy near you is marked. Your next hit on it is a sure critical hit.`},
   execute2:{n:'Execution',ic:33,b:0,t:3,mp:22,cd:18,act:{t:'execute',r:6,m:3},d:n=>`Leap out of the shadows at one enemy and strike for ${pc(up(3,n))} damage. Below 30% life it takes twice as much.`},
   merc:{n:'Merciless Executioner',ic:12,b:0,t:3,pas0:{merc:.19},pas:{merc:.06},d:n=>`Your skills and critical hits deal ${19+6*n}% more damage to enemies below 30% life.`},
   sdash:{n:'Shadow Dash',ic:9,b:1,t:0,mp:12,cd:12,act:{t:'dash',dist:5,m:1,back:1,sh:1},d:n=>`Dash up to 5 meters for ${pc(up(1,n))} damage and leave a shadow behind. Use it again within 4 seconds to return, for ${pc(up(1.8,n))} on the way. The return always strikes critically, or poisons instead while Venomous Blades is active.`},
