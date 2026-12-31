@@ -76,12 +76,16 @@ function inFist(c,E,p,a,t,d,x,y){const W=E.wp,im=pic(W.k);if(!im)return;const s=
  const late=C=>{if(p[6])glow1(C,.55);C.save();C.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const T=now*(.8+i*.11)+i*.37,K=T|0,u=T-K,z=Math.abs(Math.sin(K*12.9+i*78)*43758)%1,r=W.len*L*(z-W.g);C.globalAlpha=b*(1-u)*.9*(p[6]?1:.4);C.fillStyle=u<.4?'#ffd080':'#ff6a1c';C.beginPath();C.arc(x+gx+ax*r+Math.sin(u*5+i)*4*u,y+gy+ay*r-u*24,1.3*(1.15-u),0,7);C.fill()}C.restore()};
  if(c===g){if(b>.9)AFTER.push(()=>late(g))}else late(c)}
 // the shield: its own icon on the arm. atlas.bs holds, for every frame, its middle, one metre up, one metre across, and 1 when the face is seen
-const shieldOf=(it,c)=>{if(!it||it.s!='off'||isMag(it)||isBlade(it))return null;const G=gearPic(it,c);return G&&G[1]==3?{k:G[0],h:it.t==8?.6:.68}:null},SHBACK={};
-function shieldBack(k,m){if(SHBACK[k])return SHBACK[k];const c=document.createElement('canvas');c.width=c.height=128;const y=c.getContext('2d');y.drawImage(m,384,0,128,128,0,0,128,128);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(36,26,19,.9)';y.fillRect(0,0,128,128);y.strokeStyle='#5d432b';y.lineWidth=9;y.beginPath();y.moveTo(30,50);y.lineTo(98,50);y.moveTo(34,78);y.lineTo(94,78);y.stroke();return SHBACK[k]=c}
-function onArm(c,E,a,t,d,x,y,side){const W=E.sh,im=pic(W.k),Z=atlas.bs[a],F=Z&&Z[Math.max(0,idx('default_chest',a,t))];if(!im||!F)return;let[X,Y,ux,uy,sx,sy,f]=F[d];if(side!=null&&side!=f)return; // its back is seen: it is on the far side of him
- if(f?ux*sy-uy*sx>0:0){sx=-sx;sy=-sy}
- const l=Math.hypot(ux,uy)||1,nx=-uy/l,ny=ux/l,w=sx*nx+sy*ny,k=(w<0?-1:1)*Math.max(20,Math.abs(w))-w,s=W.h/122;sx+=nx*k;sy+=ny*k; // seen edge-on it stays a thin rim
- c.save();c.transform(sx*s,sy*s,-ux*s,-uy*s,x+X,y+Y);if(f)c.drawImage(im,384,0,128,128,-64,-64,128,128);else c.drawImage(shieldBack(W.k,im),-64,-64);c.restore()}
+const shieldOf=(it,c)=>{if(!it||it.s!='off'||isMag(it)||isBlade(it))return null;const G=gearPic(it,c);return G&&G[1]==3?{k:'shields3d',t:it.t,h:it.t==8?.62:.7}:null};
+// the shield on the arm: thick and turned with the arm. art/shields3d.webp: the icon of each area (rows) raised into a solid, seen from 24 sides (15 degrees each).
+// how it lies in space is worked out once for each pose from how all 8 views show it: [frame, angle on the screen, length seen]
+const SHPOSE={},shPose=(()=>{const K=92,CAM=[];for(let d=0;d<8;d++){const t=(-d*45+269)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);CAM.push([[c,-s,0],[s*.5,c*.5,.8660254],[-s*.8660254,-c*.8660254,.5]])}
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},NN=[0,0,0];for(const[r,u]of CAM)for(let i=0;i<3;i++)NN[i]+=r[i]*r[i]+u[i]*u[i];
+ const axis=(L,i)=>{const o=[0,0,0];for(let d=0;d<8;d++){const p=L[d],[r,u]=CAM[d];for(let j=0;j<3;j++)o[j]+=(p[i]*r[j]-p[i+1]*u[j])/K}return unit(o.map((v,j)=>v/NN[j]))};
+ return(a,F,L,d)=>{const k=a+F;if(!SHPOSE[k]){const u=axis(L,2),v=axis(L,4);let n=unit([v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]]),s=0;CAM.forEach((c,i)=>{s+=dot(n,c[2])*(L[i][6]?1:-1)});if(s<0)n=n.map(q=>-q);
+  SHPOSE[k]=CAM.map(c=>{const U=[dot(u,c[0]),dot(u,c[1])],l=Math.hypot(...U)||.01,x=[U[1]/l,-U[0]/l],nx=dot(n,c[0])*x[0]+dot(n,c[1])*x[1],nz=dot(n,c[2]),ny=(dot(n,c[0])*U[0]+dot(n,c[1])*U[1])/l;return[((Math.round(Math.atan2(nx,(nz<0?-1:1)*Math.hypot(nz,ny))/Math.PI*12)%24)+24)%24,Math.atan2(U[0],U[1]),Math.max(.62,l)]})}return SHPOSE[k][d]}})();
+function onArm(c,E,a,t,d,x,y,side){const W=E.sh,im=pic('shields3d'),Z=atlas.bs[a],Fi=Math.max(0,idx('default_chest',a,t)),F=Z&&Z[Fi];if(!im||!F)return;const[X,Y,,,,,f]=F[d];if(side!=null&&side!=f)return; // its back is seen: it is on the far side of him
+ const[i,r,l]=shPose(a,Fi,F,d),s=W.h*92*112/97.4;c.save();c.translate(x+X,y+Y);c.rotate(r);c.drawImage(im,i*112,W.t*112,112,112,-s/2,-s*l/2,s,s*l);c.restore()}
 // where the held weapon is in this frame
 const heldPose=(E,a,t,d)=>{const Z=E.wp&&(E.wp.bow?atlas.bw:atlas.bl)[a],F=Z&&Z[Math.max(0,idx('default_chest',a,t))];return F?E.wp.bow?F[d]:F[d][0]:null};
 // two blades, two cuts: the swing is played twice in the time of one, first with the right hand, then mirrored, so that the left hand cuts. The mirror of direction d is 4-d
