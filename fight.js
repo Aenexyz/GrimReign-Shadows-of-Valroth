@@ -48,16 +48,17 @@ function windHit(){if(!S.windrun||over)return;(hero.wr=hero.wr||[]).push(RA.wrT)
 // every stack runs out by itself
 function windSet(){const L=hero.wr;hero.buffs=hero.buffs.filter(b=>b.k!='windrun');if(L.length)hero.buffs.push({k:'windrun',n:L.length,t:L[L.length-1],T:RA.wrT,spd:L.length*RA.wrS(S.windrun)})}
 function windTick(dt){const L=hero.wr;if(!L||!L.length)return;for(let i=0;i<L.length;i++)L[i]-=dt;const n=L.length;while(L.length&&L[0]<=0)L.shift();if(L.length!=n)windSet()}
-// Spectral Daggers: they circle the Assassin until she attacks, then fly off one by one. The wait for new ones starts when the last has struck
+// Spectral Daggers: they float over the Assassin's head and point where she looks until she attacks, then fly off one by one. The wait for new ones starts when the last has struck
 let gdT=0,omT=0;
 const gdAim=()=>hero.aim&&live(hero.aim)&&foes.includes(hero.aim)&&!hero.aim.hid&&dist(hero.aim,hero)<9?hero.aim:near(hero,6)[0]||null,
- gdAt=(G,d)=>{const a=G.t*1.7+d.i*6.2832/G.L.length;return[Math.cos(a)*56,Math.sin(a)*24-66-5*Math.sin(G.t*3+d.i*2),a]};
+ // they hang in an arc over her head. Each bobs up and down at its own pace, every second one the other way round
+ gdAt=(G,d)=>{const n=G.L.length,a=(hero.d-4)*Math.PI/4;if(G.vw==null)G.vw=Math.atan2(Math.sin(a)*.62,Math.cos(a));const h=(n-1)/2,m=d.i-h,i=d.i,q=G.t*(2+(i*37%10)*.16)+i*2.3+(i%2?Math.PI:0);return[m*(n>5?15:19),-146-20*(1-(m/(h+.6))**2)-6.5*Math.sin(q)-2.5*Math.sin(G.t*1.3+i*4.1),G.vw]};
 function gdGo(){const G=hero.gd;if(G&&!G.go&&G.t>.35&&gdAim()){G.go=1;G.k=0;G.f=gdAim()}}
 function ghostTick(dt){const G=hero.gd;if(!S.gdag||over||!fl){if(G)hero.gd=null;return}
  if(!G){if(gdT>0){gdT-=dt;return}hero.gd={t:0,go:0,k:0,L:Array.from({length:AS.gdN(S.gdag)},(_,i)=>({i,s:0,t:0,x:0,y:0,h:0,w:0}))};snd('shadow',.35);return}
- G.t+=dt;if(G.go&&(G.k-=dt)<=0){const d=G.L.find(d=>!d.s);if(d){const f=G.f&&live(G.f)&&foes.includes(G.f)&&!G.f.hid?G.f:G.f=gdAim();if(f){const[X,Y]=gdAt(G,d),b=Y+66;d.s=1;d.t=0;d.f=f;d.x=hero.x+(X/96+b/48)/2;d.y=hero.y+(b/48-X/96)/2;d.h=66;G.k=.15;snd('swing',.4)}else if(!G.L.some(d=>d.s==1))G.go=0}}
+ G.t+=dt;{const a=(hero.d-4)*Math.PI/4,w=Math.atan2(Math.sin(a)*.62,Math.cos(a));if(G.vw==null)G.vw=w;G.vw+=Math.atan2(Math.sin(w-G.vw),Math.cos(w-G.vw))*Math.min(1,dt*14)}if(G.go&&(G.k-=dt)<=0){const d=G.L.find(d=>!d.s);if(d){const f=G.f&&live(G.f)&&foes.includes(G.f)&&!G.f.hid?G.f:G.f=gdAim();if(f){const[X,Y]=gdAt(G,d);d.s=1;d.t=0;d.f=f;d.x=hero.x+X/192;d.y=hero.y-X/192;d.h=-Y;G.k=.15;snd('swing',.4)}else if(!G.L.some(d=>d.s==1))G.go=0}}
  for(const d of G.L){if(d.s!=1)continue;d.t+=dt;if(!live(d.f)||!foes.includes(d.f)){d.f=near(d,7,0)[0]||null;if(!d.f){d.s=2;continue}}
-  const f=d.f,l=dist(f,d)||.01,v=(9+d.t*30)*dt,q=46*(f.sc||1);d.w=Math.atan2(sY(f.x,f.y)-q-sY(d.x,d.y)+d.h,sX(f.x,f.y)-sX(d.x,d.y));if(l<=.3+v){d.s=2;d.f=null;snd('hit',.3);waves.push({k:'slit',x:f.x,y:f.y,sc:f.sc,t:0,l:.3,c:['#6a2cff','#b48aff','#fff']});hurt(f,dmgNow()*AS.gdM,(f.x-d.x)/l,(f.y-d.y)/l,{skill:1,ally:1,clone:1})}else{d.x+=(f.x-d.x)/l*v;d.y+=(f.y-d.y)/l*v;d.h+=(q-d.h)*Math.min(1,v/l)}}
+  const f=d.f,l=dist(f,d)||.01,v=(9+d.t*30)*dt,q=46*(f.sc||1);d.w=Math.atan2(sY(f.x,f.y)-q-sY(d.x,d.y)+d.h,sX(f.x,f.y)-sX(d.x,d.y));if(l<=.3+v){d.s=2;d.f=null;snd('hit',.3);waves.push({k:'slit',x:f.x,y:f.y,sc:f.sc,t:0,l:.3,c:['#6a2cff','#b48aff','#fff']});hurt(f,dmgNow()*AS.gdM,0,0,{skill:1,ally:1,clone:1})}else{d.x+=(f.x-d.x)/l*v;d.y+=(f.y-d.y)/l*v;d.h+=(q-d.h)*Math.min(1,v/l)}}
  if(G.L.every(d=>d.s==2)){hero.gd=null;gdT=AS.gdC(S.gdag)}}
 // Raven's Omen: now and then one enemy near her is marked, and her next hit on it is critical
 function omenTick(dt){if(!S.omen||over||!fl)return;if(omT>0){omT-=dt;return}const L=near(hero,8);if(!L.length)return;for(const f of foes)f.om=0;const f=any(L);f.om=now;omT=AS.omC(S.omen);snd('shadow',.4)}
@@ -65,7 +66,7 @@ function strike(){gdGo();flickHit();windHit();if(hero.veil&&hero.veil.mir)unveil
  if(w){const b=hero.aim;let[dx,dy]=fwd();if(b&&live(b)){const l=dist(b,hero)||1;dx=(b.x-hero.x)/l;dy=(b.y-hero.y)/l}
   if(w.fx=='arrows'&&hero.buffs.some(q=>q.k=='rapid')){const L=near(hero,9.5);if(L.length){const from=flickArm(muzzle());for(const f of L){const l=dist(f,hero)||1;shoot(hero.x,hero.y,(f.x-hero.x)/l,(f.y-hero.y)/l,'arrows',17,D,0,{proc:1,k:w.k||1,gl:flickOn()?'mirage':'pale',seek:f,from,to:f})}return}}
   shoot(hero.x,hero.y,dx,dy,w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:flickArm(muzzle()),...(flickOn()&&w.fx=='arrows'?{gl:'mirage'}:0),to:b&&live(b)?b:0});if(R1()<S.multi){const a=Math.atan2(dy,dx)+(R1()<.5?-.12:.12);shoot(hero.x,hero.y,Math.cos(a),Math.sin(a),w.fx,w.sp,D,0,{aoe:w.aoe,pierce:w.pierce,...(S.quiver&&!w.pierce&&w.fx=='arrows'?{thru:1,keep:RA.keep(S.quiver)}:0),proc:1,k:w.k||1,from:flickArm(muzzle()),...(flickOn()&&w.fx=='arrows'?{gl:'mirage'}:0),to:b&&live(b)?b:0})}return}
- const W=wep(),cut=q=>{const cl=buff('cleave'),got=[];for(const f of near(hero,W.reach||1.85)){const d=dist(f,hero),df=Math.abs(((face(f.x-hero.x,f.y-hero.y)-hero.d+12)&7)-4);if(df>(W.reach?2:1)&&d>.7)continue;hurt(f,D*q,(f.x-hero.x)/(d||1),(f.y-hero.y)/(d||1),{proc:1});hitN++;got.push(f)}
+ const W=wep(),cut=q=>{const cl=buff('cleave'),got=[];for(const f of near(hero,W.reach||1.85)){const d=dist(f,hero),df=Math.abs(((face(f.x-hero.x,f.y-hero.y)-hero.d+12)&7)-4);if(df>(W.reach?2:1)&&d>.7)continue;const kb=L2.length?0:1/(d||1);hurt(f,D*q,(f.x-hero.x)*kb,(f.y-hero.y)*kb,{proc:1});hitN++;got.push(f)}
   // Blood Rage: half of the blow also reaches whoever stands next to the one that was struck
   if(cl)for(const f of [...got])for(const e of near(f,1.9))if(!got.includes(e)){got.push(e);const d=dist(e,f)||1;waves.push({k:'slit',x:e.x,y:e.y,sc:e.sc,t:0,l:.3,c:BLOODC});hurt(e,D*q*cl,(e.x-f.x)/d,(e.y-f.y)/d,{})}};let hitN=0;
  const L2=bladesOn();if(L2.length>1){const[p,q]=L2.map(power),m=(p+q)/2;cut(.55*p/m);hero.second=.11;hero.cut2=()=>cut(.55*q/m)}else cut(1);if(hitN)manaHit();

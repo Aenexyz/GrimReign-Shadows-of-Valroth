@@ -128,9 +128,9 @@ const WEAPONS={
  staff:{n:'Staff',cls:'mage',note:'Balanced venom bolts',m:1.03,as:1,rng:{a:'swing',fx:'spit',k:.7,sp:10,s:'shock'},look:rep(['staff',10])},
  greatstaff:{n:'Greatstaff',cls:'mage',note:'Slow, wide bursts',m:1.22,as:.74,rng:{a:'swing',fx:'plasmaball',k:.7,sp:9,s:'shock',aoe:2},look:rep(['greatstaff',10])},
  // blades: one hand each, right or left. with one in each hand every swing lands twice. bl: row in art/blades.webp, len: metres. two-handed swords: long reach, wide arc
- twin:{n:'Shortsword',cls:'assassin',note:'Fast',m:.98,as:1.12,bl:0,len:.58,look:rep(['shortsword',10])},
- fangs:{n:'Venom dagger',cls:'assassin',note:'Fast, poisons',m:.89,as:1.12,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
- reds:{n:'Bloodletter',cls:'assassin',note:'+4% critical chance',m:1.02,as:1,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
+ twin:{n:'Shortsword',cls:'assassin',note:'1.5 attacks a second',m:1.25,as:.69,bl:0,len:.58,look:rep(['shortsword',10])},
+ fangs:{n:'Venom dagger',cls:'assassin',note:'1.8 attacks a second, poisons',m:1.25,as:.828,poison:.08,bl:1,len:.47,look:rep(['as_venom',10])},
+ reds:{n:'Bloodletter',cls:'assassin',note:'2 attacks a second, +4% critical chance',m:1.25,as:.92,crit:.04,bl:2,len:.52,look:rep(['as_blood',10])},
  gsword:{n:'Greatsword',cls:'warrior',note:'Two hands, long reach',m:1.42,as:.78,reach:2.35,look:rep(['zweihander',1],['greatsword',9])},
  zwei:{n:'Zweihander',cls:'warrior',note:'Very slow, hits the hardest',m:1.8,as:.6,reach:2.55,look:rep(['zweihander',10])},
  claymore:{n:'Black claymore',cls:'warrior',note:'Heals 2% of damage dealt',m:1.3,as:.8,ls:.02,reach:2.35,look:rep(['wa_black',10])}};
@@ -385,7 +385,7 @@ Object.assign(CLASSES,{
   affin:{n:'Shadow Affinity',ic:13,b:1,t:0,pas0:{spd:.085,shadow:.09},pas:{spd:.015,shadow:.06},d:n=>`+${pct2(8.5+1.5*n)}% run speed, +${9+6*n}% damage with shadow skills.`},
   veil2:{n:'Shadow Veil',ic:29,b:1,t:1,mp:16,cd:20,act:{t:'veil',dur:4,durr:.5,sh:1},d:n=>`Enemies cannot see you for ${pct2(4+.5*(n-1))} seconds. Your next attack is a sure critical hit for ${pc(AS.veil(n))} damage or more, and ends the veil.`},
   silent:{n:'Silent Predator',ic:41,b:1,t:2,pas0:{fresh:.19,invis:.15},pas:{fresh:.06,invis:.05},d:n=>`+${19+6*n}% damage to enemies above 70% life, +${15+5*n}% damage while invisible.`},
-  gdag:{n:'Spectral Daggers',ix:19,b:1,t:2,pas:{gdag:1},d:n=>`${AS.gdN(n)} ghostly daggers circle you. When you attack, they fly at your target one after another, each for ${pc(AS.gdM)} damage. New ones appear ${AS.gdC(n)} seconds after the last one has struck.`},
+  gdag:{n:'Spectral Daggers',ix:19,b:1,t:2,pas:{gdag:1},d:n=>`${AS.gdN(n)} ghostly daggers float above your head. When you attack, they fly at your target one after another, each for ${pc(AS.gdM)} damage. New ones appear ${AS.gdC(n)} seconds after the last one has struck.`},
   phantom:{n:'Phantom Strike',ic:20,b:1,t:3,mp:26,cd:25,act:{t:'clones',r:9,m:1,dur:4,sh:1},d:n=>`Two shadow clones attack your target together for 4 seconds, once each second, for ${pc(up(1,n))} damage each. They go for a marked enemy first.`},
   linger:{n:'Lingering Shadow',ic:27,b:1,t:3,pas:{linger:1},d:n=>`A shadow skill leaves a shadow that cuts nearby enemies for ${pc(up(.5,n))} damage each second for 3 seconds. Once every 8 seconds.`},
   venblade:{n:'Venomous Blades',ic:38,b:2,t:0,mp:14,cd:18,act:{t:'buff',dur:8,durr:.5,coat:.2,coatr:.03},d:n=>`For ${pct2(8+.5*(n-1))} seconds your attacks and skills poison enemies for ${20+3*(n-1)}% damage each second for 5 seconds. Stacks up to 5 times.`},

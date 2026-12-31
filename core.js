@@ -69,7 +69,9 @@ const sureStats=(s,v)=>!v?[]:s=='ring'&&v==1?['luck']:ACCX[s]&&v==2?['luck',cls(
 // v: 0 plain, 1 the class's better make, 2 made from a boss. both of those always carry the class's own attribute
 function mk(b,s,t,l,q,v=0){const it={b,s,t,l,q,st:isMag({b})?rollStats(s,magLines(q),v?[[MAGSURE[b],roll1()]]:[],1):rollStats(s,q+1,sureStats(s,v).map(k=>[k,roll1()])),u:0,...(v?{v}:{})};if(!isAcc(it)){const[c,a,z]=SOCK[q];it.so=R1()<c?Array(a+(R1()*(z-a+1)|0)).fill(null):[]}else it.so=[];if(isSec(it))it.x=newS(it);if(P&&tagOf(it,P.cls))it.c=P.cls;return it}
 // every enhancement lifts each stat the piece has by 6 percent, but never by less than a step you can see
-const STEP={gf:.005,mdmg:.003,cdr:.001,as:.002,dodge:.001,reg:.1},statV=(it,k,r)=>{const v=Math.max(STEP[k]?0:1,STAT[k].v(it.l,r)*(isMag(it)?MAGQ[it.q]*MAGV[it.v||0]*(MAGK[k]||1):1));return v+it.u*Math.max(STEP[k]||1,v*.06)+1e-7};
+const STEP={gf:.005,mdmg:.003,cdr:.001,as:.002,dodge:.001,reg:.1},// the blades of the Assassin: 5 to 30 percent attack speed. Half of it is the roll, half the rarity, and enhancing never lifts it over 30
+ bladeAs=(it,r)=>{const v=.05+.25*(Math.max(0,Math.min(1,(r-.75)/.5))*.5+it.q*.125);return Math.min(.3,v+it.u*v*.06)},
+ statV=(it,k,r)=>{if(k=='as'&&isBlade(it))return bladeAs(it,r);const v=Math.max(STEP[k]?0:1,STAT[k].v(it.l,r)*(isMag(it)?MAGQ[it.q]*MAGV[it.v||0]*(MAGK[k]||1):1));return v+it.u*Math.max(STEP[k]||1,v*.06)+1e-7};
 const statsOf=it=>{const m={};for(const[k,r]of it.st)m[k]=(m[k]||0)+r;return Object.entries(m)};
 // how good a ring or amulet is, or the damage or armor of anything else
 const worth=it=>isMag(it)?statsOf(it).reduce((a,[k,r])=>a+20*statV(it,k,r)/STAT[k].v(it.l,1)/(MAGK[k]||1),0)+it.l:isAcc(it)?statsOf(it).reduce((a,[k,r])=>a+statV(it,k,r)*(k=='gf'?20:1),0):power(it);
