@@ -277,7 +277,7 @@ const RA={smkT:n=>3+.5*(n-1),smkD:n=>.5+.025*(n-1),smkC:n=>.3+.05*(n-1),chg:n=>3
 // growth of an ultimate, ten ranks
 const ug=(m,n)=>m*(1+.1*(n-1));
 // other numbers of the Knight: Aura Echo, Perfect Guard, Unyielding (seconds between uses), Holy Ground (life a second)
-const KN={echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
+const KN={fort:30,ward:.02,wards:5,wardT:10,echo:n=>.5+.1*n,parry:.8,uny:n=>300-30*(n-1),holy:n=>.015+.005*(n-1)};
 const CLASSES={
  knight:{n:'Knight',main:'str',arm:'knight',wep:['sword','axe','hammer'],hp:1.12,dmg:1,ic:4,blurb:'Steel, shield and stubbornness. Stands in the middle and does not move.',start:{main:'sword',off:1},trees:['Blade','Bulwark','Crusade'],sk:{
   // pas0 is given once with the first rank, pas with every rank. A passive that is only a count (echo, unyield, divine) is worked out in fight.js
@@ -288,9 +288,10 @@ const CLASSES={
   blades:{n:'Circle of Blades',ic:40,b:0,t:3,mp:32,cd:24,act:{t:'orbit',r:2.4,m:.3,dur:8},d:n=>`${['','Three','Three','Four','Four','Five'][n]} swords of aura circle you for 8 seconds and cut whatever they touch for ${pc(up(.3,n))} damage.`},
   relent:{n:'Relentless',ic:10,b:0,t:3,pas:{relent:.2},d:n=>`Each kill makes all your skills ready ${n==5?'1 second':pct2(.2*n)+' seconds'} sooner.`},
   smash:{n:'Shield Smash',ic:39,b:1,t:0,mp:14,cd:12,act:{t:'nova',r:2.8,m:1.3,fx:'smash',stun:1.2},d:n=>`Jump up and slam your shield into the ground for ${pc(up(1.3,n))} damage and stun nearby enemies for 1.2 seconds.`},
-  iron:{n:'Iron Fortress',ic:4,b:1,t:1,pas0:{arm:.07},pas:{arm:.08},d:n=>`+${7+8*n}% armor.`},
+  iron:{n:'Iron Fortress',ic:4,b:1,t:1,pas0:{arm:.07,fort:1},pas:{arm:.08},d:n=>`Every ${KN.fort} seconds you are sure to block the next attack. Also gives +${7+8*n}% armor.`},
   parry:{n:'Perfect Guard',ic:17,b:1,t:1,pas:{parry:.04},d:n=>`${4*n}% chance to block a blow or shot completely. Whoever struck you up close takes ${pc(KN.parry)} damage back.`},
   ashield:{n:'Aura Shield',ic:15,b:1,t:2,mp:18,cd:15,act:{t:'buff',dur:5,durr:.5,armf:50,armfr:35,block:1},d:n=>`For ${pct2(5+.5*(n-1))} seconds a shield floats around you. It blocks every projectile and gives ${50+35*(n-1)} armor.`},
+  steel:{n:'Steel Resolve',ix:19,b:1,t:2,max:1,pas:{steel:1},d:n=>`Every attack you block gives you a shield worth ${pct2(KN.ward*100)}% of your maximum life. It stacks up to ${KN.wards} times and lasts ${KN.wardT} seconds after the last block.`},
   throw:{n:'Shield Throw',ic:13,b:1,t:3,mp:22,cd:12,act:{t:'bounce',n:2,m:1.6,stun:.5},d:n=>`Throw your shield. It leaps between up to ${2+n} enemies for ${pc(up(1.6,n))} damage each, stuns them for half a second and flies back to you.`},
   unyield:{n:'Unyielding',ic:12,b:1,t:3,pas:{unyield:1},d:n=>`A blow that would kill you leaves you with 20% life instead, and nothing can hurt you for 2 seconds. Works once every ${KN.uny(n)} seconds.`},
   charge:{n:'Righteous Charge',ic:9,b:2,t:0,mp:14,cd:10,act:{t:'dash',dist:5,m:2},d:n=>`Charge up to 5 meters forward, straight through enemies, for ${pc(up(2,n))} damage to each one.`},
@@ -415,4 +416,4 @@ const TREEC={knight:'#e6b64e',ranger:'#86cc70',sorcerer:'#74b0ff',gravecaller:'#
 const BEARGEAR=['','No armor yet.','Wears cloth and straps: 10% less damage taken.','Adds a steel plate: 20% less damage taken.','Full back armor: 30% less damage taken.','Warbear in full armor: 40% less damage taken, and every 5 seconds it slams the ground for 150% damage within 3 meters.'];
 const topOf=k=>sksOf()[k].max||TOP,cdOf=(K,n)=>(K.cd-(K.cdr||0)*(Math.max(1,n)-1))*(K.act&&K.act.trap&&S&&S.tcd?1-S.tcd:1),TOP=5,TIERREQ=[0,3,8,14];
 // every skill has its own picture: art/sk_<class>.webp, 6 across and 4 down, the 18 skills in the order they stand above, then the ultimate
-for(const c in CLASSES){let n=0;for(const k in CLASSES[c].sk){const K=CLASSES[c].sk[k];K.ic='sk:'+c+':'+(K.ult?18:n++)}}
+for(const c in CLASSES){let n=0;for(const k in CLASSES[c].sk){const K=CLASSES[c].sk[k];K.ic='sk:'+c+':'+(K.ult?18:K.ix??n++)}}

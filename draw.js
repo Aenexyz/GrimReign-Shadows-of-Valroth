@@ -666,6 +666,7 @@ function divineOrb(h,x,y,v){const u=Math.min(1,v.up/.45),e=1-(1-u)**3,end=v.x?v.
 function knightAura(h,x,y){orbSwords(h,x,y);if(h&&hero.uny>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,hero.uny)*.7;const c=pillar('#ffcf5a');g.drawImage(c,x-75,y-220,150,235);g.restore()}if(hero.blk>0)hero.blk-=1/60;const b=hero.buffs.find(q=>q.block);
  if(b){const o=Math.min(1,b.t/.4,(b.T-b.t)/.25),a=now*3.4,X=Math.cos(a)*66,Y=Math.sin(a)*25;if(!h){ringAt(4,x,y,58,o*.75,now*1.4,'#9aa6b5')}if(Y>=0==!!h)auraShield(x+X,y-58+Y+Math.sin(now*4)*3,a,o);
   if(h&&hero.blk>0){g.save();g.globalCompositeOperation='lighter';g.translate(x,y-55);g.scale(1,1.16);ringArt(2,60,hero.blk*2.2,0,'#cfd8e4');g.restore()}}
+ const wd=hero.ward;if(wd&&h){const n=Math.ceil(wd.hp/wd.one),o=Math.min(1,wd.t)*(.5+(wd.flash>0?.5:0));for(let i=0;i<n;i++){g.save();g.globalCompositeOperation='lighter';g.translate(x,y-58);g.scale(.62+i*.07,1.05+i*.06);ringArt(4,44,o*(.85-.08*i),now*(i%2?-1:1)*(.7+i*.15)+i,'#ffd070');g.restore()}}
  if(hero.ds)divineOrb(h,x,y,hero.ds);else if(hero.dsb)divineOrb(h,x,y,hero.dsb)}
 function label(s,x,y,c){const u=1/Z;g.font='700 '+13.5*u+'px "Alegreya Sans",sans-serif';const w=g.measureText(s).width+10*u;g.fillStyle='#000a';g.fillRect(x-w/2,y-13*u,w,18*u);g.fillStyle=c;g.fillText(s,x,y)}
 // fire: 40 frames of a simulated flame (art/campfire.webp), wood glowing through it, and embers. (x, y) is where it burns, w how wide
