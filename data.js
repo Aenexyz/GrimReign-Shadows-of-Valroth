@@ -248,14 +248,14 @@ const GRADE=['','Chipped','Flawed','Polished'];
 // Gems change the basic attack. v = strength at each quality, the same stones add up, cap = most you can stack.
 const FIRE=new Set(['fire_ant','cinder_imp','skeleton_mage_fire','wyvern_fire']); // these can set you on fire
 const GEMS={
- ruby:{n:'Ruby',ic:70,c:'#ff6a55',k:'gbn',v:[0,.05,.08,.10],cap:1,d:p=>`${p}% chance with each basic attack to burn the enemy for ${GEMX.dot*100}% of your damage every second, for ${GEMX.dotT} seconds. Burns stack without limit, and each new one starts the ${GEMX.dotT} seconds again.`,t:'burn chance'},
+ ruby:{n:'Ruby',ic:70,c:'#ff6a55',k:'gbn',v:[0,.05,.08,.10],cap:1,d:p=>`${p}% chance with each basic attack to burn the enemy for ${GEMX.burn*100}% of its max life every second, for ${GEMX.dotT} seconds. Burns stack up to ${GEMX.burnN} times, and each new one starts the ${GEMX.dotT} seconds again.`,t:'burn chance'},
  topaz:{n:'Topaz',ic:910,c:'#ffc84a',k:'gli',v:[0,.05,.08,.10],cap:1,d:p=>`${p}% chance with each basic attack to call chain lightning. It deals ${GEMX.zap*100}% of your damage and jumps up to ${GEMX.jumps} times.`,t:'lightning chance'},
- sapphire:{n:'Sapphire',ic:68,c:'#6fa8ff',k:'gsl',v:[0,.10,.20,.33],cap:.6,d:p=>`Each basic attack makes the enemy move ${p}% slower for ${GEMX.slowT} seconds. Half as much on bosses, and never more than 60%.`,t:'slow'},
- emerald:{n:'Emerald',ic:69,c:'#5fd07a',k:'glf',v:[0,.05,.08,.10],cap:9,d:p=>`Each basic attack that hits gives you life equal to ${p}% of your damage.`,t:'life per attack'},
- amethyst:{n:'Amethyst',ic:911,c:'#c08aff',k:'gpo',v:[0,.05,.08,.10],cap:1,d:p=>`${p}% chance with each basic attack to poison the enemy for ${GEMX.dot*100}% of your damage every second, for ${GEMX.dotT} seconds. Poison stacks without limit, and each new one starts the ${GEMX.dotT} seconds again.`,t:'poison chance'},
+ sapphire:{n:'Sapphire',ic:68,c:'#6fa8ff',k:'gsl',v:[0,.001,.002,.0033],cap:9,d:p=>`Each basic attack that hits makes the enemy move ${p}% slower for ${GEMX.slowT} seconds. This stacks without limit, and each hit starts the ${GEMX.slowT} seconds again. Bosses are slowed half as much.`,t:'slow'},
+ emerald:{n:'Emerald',ic:69,c:'#5fd07a',k:'gpo',v:[0,.05,.08,.10],cap:1,d:p=>`${p}% chance with each basic attack to poison the enemy for ${GEMX.dot*100}% of your damage every second, for ${GEMX.dotT} seconds. Poison stacks without limit, and each new one starts the ${GEMX.dotT} seconds again.`,t:'poison chance'},
+ amethyst:{n:'Amethyst',ic:911,c:'#c08aff',k:'glf',v:[0,.05,.08,.10],k2:'gms',v2:[0,.5,.8,1],cap:9,d:(p,g)=>`Each basic attack that hits gives you life equal to ${p}% of your damage and steals ${GEMS.amethyst.v2[g]} mana.`,t:'life and mana per attack'},
  diamond:{n:'Diamond',ic:71,c:'#f2f6ff',k:'gas',v:[0,.05,.08,.10],cap:.5,d:p=>`After ${GEMX.asN} basic attacks you attack ${p}% faster for ${GEMX.asT} seconds. Ready again after ${GEMX.asCd} seconds.`,t:'attack speed'}};
-// dot: damage a second of one stack, zap: damage of the lightning, all as a part of the player's damage
-const GEMX={dot:.5,dotT:5,zap:1,jumps:5,slowT:2,asN:5,asT:5,asCd:10};
+// burn: a second of one stack as a part of the enemy's max life, burnN: most stacks. dot: a second of one stack of poison, zap: the lightning, both as a part of the player's damage. slowX: nobody is slowed more than this
+const GEMX={burn:.005,burnN:10,dot:.5,dotT:5,zap:1,jumps:5,slowT:3,slowX:.9,asN:5,asT:5,asCd:10};
 // gems used to come with different effects (ruby2, topaz3 and so on). They all count as the plain stone now; the old names still find it, but nothing lists them
 const gemK=k=>String(k).replace(/\d$/,'');for(const k of['ruby2','topaz2','topaz3','sapphire2','emerald2','amethyst2','diamond2'])Object.defineProperty(GEMS,k,{value:GEMS[gemK(k)]});
 const gemJoin=(G,lim=1e6)=>{const r={};for(const k0 of Object.keys(G||{})){const k=gemK(k0);if(!Object.hasOwn(GEMS,k)||!G[k0])continue;const a=r[k]||(r[k]=[0,0,0,0]);for(let g=1;g<4;g++)a[g]=Math.min(lim,a[g]+(Math.max(0,+G[k0][g]||0)|0))}return r};
@@ -264,7 +264,7 @@ const GEMCOL=k=>['ruby','topaz','sapphire','emerald','amethyst','diamond'].index
 // a random gem: every kind equally likely, then one of its effects
 const anyGem=n=>{const K=Object.keys(GEMS);n=n||K.filter(k=>!/\d/.test(k))[Math.random()*6|0];const L=K.filter(k=>GEMS[k].n==GEMS[n].n);return L[Math.random()*L.length|0]};
 const lootQ=o=>o.k=='gear'?o.i.q:o.k=='tro'?troQ(o.i):o.k=='gem'?o.g:0,lootC=o=>o.k=='bs'?'#ff5a5a':RAR[lootQ(o)][1];
-const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100));
+const gemT=(k,g)=>GEMS[k].d(pct2(GEMS[k].v[g]*100),g);
 
 // ===================== CLASSES =====================
 // act.t: nova, fan, strike, blast, rain, dash, heal, buff, summon. m = damage per hit, grows 20% per rank.

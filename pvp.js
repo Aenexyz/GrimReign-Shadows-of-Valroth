@@ -25,15 +25,15 @@ function pvThings(list){const L=[],f=pv.op,x=sX(f.x,f.y),y=sY(f.x,f.y);if(!pv.go
  pvAs(()=>{smokePuffs(L);flyShield(L);assThings(L);spellThings(L)});for(const a of foes)if(a.pv>1&&a.decoy&&live(a))pvAs(()=>ghost(L,a));for(const o of L)list.push({...o,f:()=>pvAs(()=>o.f())});
  list.push({k:f.x+f.y+.05,f(){pvMarks(x,y,f.fz>0,f.st>0);if(!pv.gone&&live(f)){hexes(f,x,y,1);if(f.cu>0)triRing('hex',f.x,f.y,58,Math.min(1,f.cu/.5)*.8,1.1)}}});if(pv.bag)list.push({k:pv.bag.x+pv.bag.y,f:pvBagDraw});if(pv.st>0)list.push({k:hero.x+hero.y+.05,f(){pvMarks(sX(hero.x,hero.y),sY(hero.x,hero.y),pv.fz>0,1)}})}
 function pvMarks(x,y,ice,st){if(ice)layer(g,'fx_freeze','power',0,0,x,y-26);else if(st){g.fillStyle='#ffe39a';for(let i=0;i<3;i++){const a=now*5+i*2.1;g.beginPath();g.arc(x+Math.cos(a)*20,y-112+Math.sin(a)*7,4,0,7);g.fill()}}}
-function pvOver(){const f=pv.op;if(pv.gone||!live(f)||f.hid)return;const x=sX(f.x,f.y),y=sY(f.x,f.y)-128,w=64;label(f.n,x,y-7/Z,'#ff9a80');g.fillStyle='#000b';g.fillRect(x-w/2-1,y-1,w+2,5/Z+2);g.fillStyle=f.gpo?'#9a62e0':f.pois||f.ven?'#6fae3a':f.burn||f.gbn?'#e07a2a':'#c02a22';g.fillRect(x-w/2,y,w*Math.max(0,f.hp/f.mhp),5/Z)}
+function pvOver(){const f=pv.op;if(pv.gone||!live(f)||f.hid)return;const x=sX(f.x,f.y),y=sY(f.x,f.y)-128,w=64;label(f.n,x,y-7/Z,'#ff9a80');g.fillStyle='#000b';g.fillRect(x-w/2-1,y-1,w+2,5/Z+2);g.fillStyle=f.gpo||f.pois||f.ven?'#6fae3a':f.burn||f.gbn?'#e07a2a':'#c02a22';g.fillRect(x-w/2,y,w*Math.max(0,f.hp/f.mhp),5/Z)}
 // ---------- what I do to him ----------
 function pvQ(e){pv.hq.push([++pv.hi,...e]);if(pv.hq.length>90)pv.hq.shift()}
 function pvHit(f,n,crit,o){pvQ(['d',n,crit?1:0,o.dot?1:0,f.pid||0,o.ally?1:0])}
 const pvMage=()=>pv.P&&CLASSES[pv.P.cls]&&CLASSES[pv.P.cls].arm=='mage'?1:0;
 function pvWall(n){pvQ(['w',Math.max(1,Math.round(n))])}
 const PVST=['st','fz','chl','slw','root','cf'];
-function pvMob(f,dt){f.t+=dt;if(!live(f)){if(f===pv.op){pv.h.t+=dt;for(const b of pv.h.buffs)b.t-=dt;for(const w of pv.waves)w.t+=dt;pv.waves=pv.waves.filter(w=>w.t<w.l)}return}for(const k of['cu','hn','mk','wk','trp'])if(f[k]>0)f[k]-=dt;
- for(const[k,c]of[['gbn','#ff7a3a'],['gpo','#b98aff'],['burn','#ff9a4a'],['cin','#ff8a3a'],['pois','#8fd35a'],['ven','#8fd35a'],['plg','#c3dc4a'],['bleed','#ff5040']]){const q=f[k];if(!q)continue;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hurt(f,q.d*.75*(q.n||1),0,0,{dot:1,c})}if(q.t<=0)f[k]=0}
+function pvMob(f,dt){f.t+=dt;if(!live(f)){if(f===pv.op){pv.h.t+=dt;for(const b of pv.h.buffs)b.t-=dt;for(const w of pv.waves)w.t+=dt;pv.waves=pv.waves.filter(w=>w.t<w.l)}return}for(const k of['cu','hn','mk','wk','trp'])if(f[k]>0)f[k]-=dt;if(f.gsl&&(f.gsl.t-=dt)<=0)f.gsl=0;
+ for(const[k,c]of[['gbn','#ff7a3a'],['gpo','#8fd35a'],['burn','#ff9a4a'],['cin','#ff8a3a'],['pois','#8fd35a'],['ven','#8fd35a'],['plg','#c3dc4a'],['bleed','#ff5040']]){const q=f[k];if(!q)continue;q.t-=dt;q.a=(q.a||0)+dt;if(q.a>=.75){q.a-=.75;hurt(f,q.d*.75*(q.n||1),0,0,{dot:1,c})}if(q.t<=0)f[k]=0}
  if(f.pv>1){for(const k of PVST)if(f[k]>0)f[k]-=dt;f.x+=(f.tx-f.x)*Math.min(1,dt*12);f.y+=(f.ty-f.y)*Math.min(1,dt*12);return}
  const s={};let any=0;for(const k of PVST){if((f[k]||0)>(f.sv[k]||0)+.03){s[k]=pvNum(f[k]);any=1}f[k]=f.sv[k]=Math.max(0,(f[k]||0)-dt)}if(any)pvQ(['s',s]);if(f.kb){pvQ(['k',pvNum(f.kb.x),pvNum(f.kb.y),pvNum(Math.min(2.2,f.kb.v*f.kb.t))]);f.kb=0}
  const h=pv.h,d=Math.hypot(pv.tx-h.x,pv.ty-h.y),q=d>2.6?1:Math.min(1,dt*13);h.x+=(pv.tx-h.x)*q;h.y+=(pv.ty-h.y)*q;h.t+=dt;f.x=h.x;f.y=h.y;f.d=h.d;
@@ -41,7 +41,8 @@ function pvMob(f,dt){f.t+=dt;if(!live(f)){if(f===pv.op){pv.h.t+=dt;for(const b o
 // ---------- what he does to me ----------
 function pvTake(e){const[i,t,...a]=e;if(i<=pv.got)return;pv.got=i;if(over||!pv.go)return;
  if(t=='d'){const n=Math.max(0,Math.min(1e7,+a[0]||0))*pvRage(),al=a[3]&&allies.find(q=>q.pid===a[3]);if(a[3]){if(al&&live(al)){wound(n,0,al);if(al.dop)addle(pv.op,RA.dpS)}return}pv.dot=a[2];pv.crit=a[1]&&!a[2]?1:0;magicIn=pvMage();const h0=hero.hp;wound(Math.min(n,S.maxhp*.3)*(pv.dw>S.maxhp*.09?.4:1),a[2]||a[4]?0:pv.op,hero,pv.op);pv.dot=pv.crit=magicIn=0;pv.dw=(pv.dw||0)+Math.max(0,h0-hero.hp)} // dw: life lost in about the last second. Whoever is being burst down takes less, so nobody dies in a few seconds
- else if(t=='g'){pv.gsv=Math.max(0,Math.min(.5,+a[0]||0));pv.gsu=now+2}
+ else if(t=='g'){pv.gsv=Math.max(0,Math.min(GEMX.slowX,+a[0]||0));pv.gsu=now+GEMX.slowT}
+ else if(t=='m'){const v=Math.max(0,Math.min(60,+a[0]||0));if(v)hero.mp=Math.max(0,hero.mp-v)}
  else if(t=='w'){if(wall&&!wall.ow)crack(+a[0]||1)}
  else if(t=='k'){if(hero.inv>0&&hero.dash>0)return;pv.push=[+a[0]||0,+a[1]||0,Math.min(2.2,+a[2]||0)]}
  else if(t=='s')for(const k of PVST){const v=+a[0][k];if(!(v>0))continue;const m=Math.min(pvCap[k],v)*(k=='cf'?1:uShort());if(k=='chl'||k=='slw'){pv.chl=Math.max(pv.chl||0,m);continue}if(k=='cf'){pv.cf=Math.max(pv.cf||0,m);continue}const im=k=='root'?'imr':'im';if(now<(pv[im]||0)&&!(k=='fz'&&now-pv.stAt<.05))continue; // no endless stuns: afterwards he is safe for a while
