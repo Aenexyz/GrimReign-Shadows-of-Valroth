@@ -39,8 +39,10 @@ function swing(){if(hero.night||hero.tc||hero.wb||pv&&!pvFree())return;if(hero.h
 const fwd=()=>{const a=(hero.d-4)*Math.PI/4;let dx=Math.cos(a)/2+Math.sin(a),dy=Math.sin(a)-Math.cos(a)/2;const l=Math.hypot(dx,dy);return[dx/l,dy/l]};
 // topaz: one roll for each attack or damaging skill, one enemy struck
 // ---------- gems: what a basic attack does besides its damage. Once for every swing or shot that lands ----------
-function gemStack(f,k,d,top=1e9){const q=f[k];f[k]={t:GEMX.dotT,d:Math.max(d,q?q.d:0),n:Math.min(top,(q?q.n:0)+1),a:q?q.a:0}}
-function gemHit(f,o){if(S.gsl){const q=f.gsl;f.gsl={t:GEMX.slowT,n:(q?q.n:0)+1,v:Math.min(GEMX.slowX,(q?q.v:0)+S.gsl*(f.b?.5:1))};if(f.pv==1)pvQ(['g',Math.round(f.gsl.v*1e4)/1e4])}if(o.proc.g)return;o.proc.g=1;
+// bosses and mini bosses resist the burn, poison and slow of gems: 30% on floor 10 and before, up to 90% on floor 100. This is the part that is left
+const bossRes=f=>f.b?1-(.3+.6*Math.max(0,Math.min(1,(f.th-10)/90))):1;
+function gemStack(f,k,d,top=1e9){d*=bossRes(f);const q=f[k];f[k]={t:GEMX.dotT,d:Math.max(d,q?q.d:0),n:Math.min(top,(q?q.n:0)+1),a:q?q.a:0}}
+function gemHit(f,o){if(S.gsl){const q=f.gsl;f.gsl={t:GEMX.slowT,n:(q?q.n:0)+1,v:Math.min(GEMX.slowX,(q?q.v:0)+S.gsl*bossRes(f))};if(f.pv==1)pvQ(['g',Math.round(f.gsl.v*1e4)/1e4])}if(o.proc.g)return;o.proc.g=1;
  if(S.glf)steal(dmgNow()*S.glf);if(S.gms){hero.mp=Math.min(S.maxmp,hero.mp+S.gms);if(f.pv==1)pvQ(['m',pvNum(S.gms)])}if(!live(f))return;if(R1()<S.gbn){gemStack(f,'gbn',f.mhp*GEMX.burn/(f.pv?pvScale():1),GEMX.burnN);snd('fireball',.25)}if(R1()<S.gpo){gemStack(f,'gpo',dmgNow()*GEMX.dot);snd('potion',.25)}if(R1()<S.gli)hero.gz=f}
 function gemZap(){const f0=hero.gz;if(!f0)return;hero.gz=null;if(over||!foes.includes(f0))return;const L=[f0],P0=[[hero.x,hero.y,70],[f0.x,f0.y,50]];while(L.length<=GEMX.jumps){const c=near(L[L.length-1],4.5,0).find(f=>!L.includes(f));if(!c)break;L.push(c);P0.push([c.x,c.y,50])}snd('shock',.6);waves.push({k:'zap',p:P0,t:0,l:.34});for(const f of L){burst('fx_spark_blue',f.x,f.y,1,20);if(live(f))hurt(f,dmgNow()*GEMX.zap,0,0,{skill:1,ally:1,clone:1})}}
 // Diamond: five attacks, then faster for a while
