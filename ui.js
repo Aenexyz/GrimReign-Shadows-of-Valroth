@@ -556,3 +556,17 @@ setInterval(()=>{if(tipNow&&(!P||tipNow.P!==P||!running))return tipEnd(0);if(!ru
  if(tipNow){tipNow.t+=.4;if(tipNow.fl!=fl)tipEnd(tipNow.i>4||tipNow.i==3);else if(tipNow.t>1.5&&TIPS[tipNow.i][1](tipNow)||tipNow.t>25)tipEnd(1);return}
  const i=TIPS.findIndex((t,i)=>!((P.seen.tp||0)>>i&1)&&t[0]());if(i<0)return;tipNow={i,P,fl,t:0,x:hero.x,y:hero.y,n:slain};$('tipc').firstChild.textContent=TIPS[i][2]();$('tipc').hidden=false},400);
 $('tipc').lastChild.onclick=e=>{e.stopPropagation();tipEnd(1)};
+// ---------- scroll bars in the art of the game: everything that scrolls up and down gets one beside it, and it can be dragged ----------
+const SBQ='#body,.scr,.dl,.g8,.smg,.hs,.obc,#talk>div,#net,#net form,.frl,.frc,.nml,.pgd',SBARS=new Map;let sbl=null,sbDrag=null;
+const sbBox=r=>rot?[r.top,innerWidth-r.right,r.bottom,innerWidth-r.left]:[r.left,r.top,r.right,r.bottom];
+function sbPut(e,b){const m=e.scrollHeight-e.clientHeight,h=b.h,t=Math.max(Math.min(48,h*.5),Math.min(h*.7,h*e.clientHeight/e.scrollHeight));b.m=m;b.t=t;b.i.style.height=t+'px';b.i.style.transform=`translateY(${m>0?(h-t)*Math.max(0,Math.min(1,e.scrollTop/m)):0}px)`}
+function sbScan(){const on=new Set;for(const e of document.querySelectorAll(SBQ)){const ch=e.clientHeight;if(ch<56||e.scrollHeight-ch<8)continue;const cs=getComputedStyle(e);if(!/auto|scroll/.test(cs.overflowY)||cs.visibility=='hidden'||cs.opacity==0||e.matches('.hs')&&document.querySelector('.scr.top'))continue;const r=e.getBoundingClientRect(),[x0,y0,x1,y1]=sbBox(r);if(x1-x0<40)continue;
+  // not while something else lies over it
+  const mx=x1-Math.max(10,parseFloat(cs.paddingRight)||0),my=(y0+y1)/2,q=rot?document.elementFromPoint(innerWidth-my,mx):document.elementFromPoint(mx,my);if(!q||!(e.contains(q)||q.closest('#sbl')))continue;
+  let b=SBARS.get(e);if(!b){if(!sbl){sbl=document.createElement('div');sbl.id='sbl';sbl.setAttribute('aria-hidden','true');$('app').append(sbl)}const d=document.createElement('div');d.innerHTML='<i></i>';sbl.append(d);b={d,i:d.firstChild};b.i.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();sbDrag={id:v.pointerId,e,b,y:pt(v)[1],s:e.scrollTop};b.i.setPointerCapture(v.pointerId)});SBARS.set(e,b)}
+  on.add(e);const pr=parseFloat(cs.paddingRight)||0,P=e.closest('.pop>div,#box,#net form,#talk>div,#pvg>div'),lim=P&&P!==e?sbBox(P.getBoundingClientRect())[2]-2:x1,x=pr>=10?x1-pr/2-5:x1+11<=lim?x1+1:x1-10,top=Math.max(2,y0+3),h=Math.min(H-2,y1-3)-top,k=[x|0,top|0,h|0].join();b.h=h;if(b.k!=k){b.k=k;b.d.style.cssText=`left:${x}px;top:${top}px;height:${h}px`}sbPut(e,b)}
+ for(const[e,b]of SBARS)if(!on.has(e)&&!(sbDrag&&sbDrag.e===e)){b.d.remove();SBARS.delete(e)}}
+addEventListener('pointermove',v=>{const g=sbDrag;if(!g||v.pointerId!=g.id)return;const r=g.b.h-g.b.t;if(r>0)g.e.scrollTop=g.s+(pt(v)[1]-g.y)*g.b.m/r});
+for(const n of['pointerup','pointercancel'])addEventListener(n,v=>{if(sbDrag&&v.pointerId==sbDrag.id)sbDrag=null});
+document.addEventListener('scroll',v=>{const b=SBARS.get(v.target);if(b)sbPut(v.target,b)},{capture:true,passive:true});
+setInterval(sbScan,150);
